@@ -171,7 +171,7 @@ select { font: inherit; font-size: 13px; color: var(--fg); background: var(--pan
 .icons img.lost { opacity: .25; filter: grayscale(1); }
 .formation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .colhead { font-family: var(--font-display); font-size: 9px; letter-spacing: .08em; color: var(--muted); text-align: center; text-transform: uppercase; }
-.cell { aspect-ratio: 1.6; display: grid; place-items: center; align-content: center; gap: 1px; font-size: 10px; color: var(--muted); min-width: 0;
+.cell { height: 64px; display: grid; place-items: center; align-content: center; gap: 1px; font-size: 10px; color: var(--muted); min-width: 0;
   background: repeating-linear-gradient(45deg, #0d1229 0 6px, #0f152f 6px 12px); border: 2px dashed var(--line); }
 .cell.filled { background: #141c3e; border-style: solid; color: var(--fg); }
 .cell.picked { border-color: var(--gold); background: #2a2a10; }
@@ -3270,7 +3270,7 @@ function fleetCard(f) {
     <div class="row between"><b>${esc(f.name)}</b><span class="muted">${squads(f)} squadrons · ${fleetPts(f)} pts</span></div>
     <div class="formation"><div class="colhead">Rear</div><div class="colhead">Line</div><div class="colhead">Vanguard ▸</div></div>
     <div class="formation">${cells}</div>
-    <p class="muted">Click two slots to swap them. Fleet settings are free and apply to every battle this fleet fights.</p>
+    <p class="muted">Click a ship, then click another slot to swap them (the picked slot turns gold).${ui.fsaved ? ' <b style="color:var(--good)">Saved ✓ (no order used)</b>' : ''}</p>
     <div class="row"><span class="muted">Doctrine</span><select data-fset="doctrine">${Object.entries(DOCTRINES).map(([k, d]) => `<option value="${k}"${f.doctrine === k ? ' selected' : ''}>${d.name}</option>`).join('')}</select>
       <span class="muted">Retreat</span><select data-fset="retreat"${f.house === 'synod' ? ' disabled' : ''}>${RETREATS.map(([v, l]) => `<option value="${v}"${f.retreat === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
     ${mv ? `<span class="muted">Moving to <b style="color:var(--gold)">${esc(sysAt(mv.to).name)}</b> (part A)</span>` : ''}
@@ -3317,7 +3317,7 @@ function ordersHtml() {
   for (let i = ui.orders.actions.length; i < ordersFor(game, human()); i++) items.push(`<li class="empty"><span class="n">${i + 1}</span><span>Free order slot</span><span></span></li>`);
   return `${mlevel(game, human()) === 'revolt' ? '<p class="muted" style="color:var(--bad)">Your house is in revolt: you have only 2 orders this round.</p>' : ''}<ol class="orders">${items.join('')}</ol>`;
 }
-const FSUB = [['move', 'A · Move'], ['build', 'B · Build'], ['formation', 'C · Formation']];
+const FSUB = [['move', 'A · Move'], ['build', 'B · Build'], ['formation', 'C · Formation (free)']];
 // The toll this fleet would pay to reach `to`, and whether this round's fuel covers it
 function moveCheck(f, to) {
   const mv = canMove(game, f, to);
@@ -3367,11 +3367,11 @@ function fleetsHtml() {
       ${yards.length ? `<div class="row">${yards.map(s => `<button class="btn small${s.id === bs ? ' primary' : ''}" data-yard="${s.id}">${esc(s.name)}${buildOrderAt(s.id) ? ' ✓' : ''}</button>`).join('')}</div>` : '<p class="muted">You hold no system you can build at.</p>'}
       ${bs != null ? buildHtml(bs) : yards.length ? '<p class="muted">Pick one of your systems to build there.</p>' : ''}`;
   } else {
-    body = `<p class="muted">Formation, doctrine and retreat are <b>free</b> and apply to every battle the fleet fights. Try ideas in the Fleet Battle prototype.</p>
+    body = `<p class="muted">Formation, doctrine and retreat are <b>free</b>: they don't use an order and won't appear in Your orders. Changes are kept as soon as you make them and apply to every battle the fleet fights. This part is optional; the starting setup is fine. Try ideas in the Fleet Battle prototype.</p>
       ${mine.length ? `<div class="fleets">${mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${!!sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)} <small>at ${esc(sysAt(f.sys).name)}</small><br><small>${squads(f)} squadrons · ${DOCTRINES[f.doctrine].name}</small></span><small></small></button>`).join('')}</div>` : '<p class="muted">You have no fleets.</p>'}
       ${sel ? fleetCard(sel) : mine.length ? '<p class="muted">Pick a fleet.</p>' : ''}`;
   }
-  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b> this round: moving a fleet or building at a system uses one each (gifts and governing use them too). Work through the three parts below.</div>
+  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b> this round: moving a fleet or building at a system uses one each (gifts and governing use them too). Part C, formation, is <b>free</b>: it never uses an order, so it won't appear in this list.</div>
     <div><h3>Your orders</h3>${ordersHtml()}</div>
     ${tabs}${body}`;
 }
@@ -3810,7 +3810,7 @@ document.addEventListener('click', e => {
   if (d.act === 'betrayConfirm') { ui.confirmBetray = false; ui.orders.diplo = ui.orders.diplo.filter(x => x.with !== ui.talk); ui.orders.diplo.push({ type: 'betray', with: ui.talk }); save(); renderAll(); return; }
   if (d.act === 'undiplo') { ui.orders.diplo = ui.orders.diplo.filter(x => x.with !== ui.talk); save(); renderAll(); return; }
   if (d.act === 'closeDiplo') { $('diplo').close(); return; }
-  if (d.fleet) { ui.selFleet = +d.fleet; const f = game.fleets.find(x => x.id === ui.selFleet); if (f) { ui.sel = f.sys; centreOn(f.sys); } ui.pick = null; ui.mode = null; ui.step = 'fleets'; if (!t.closest('#stepBody')) ui.fsub = 'move'; Sfx.play('select'); renderAll(); return; }
+  if (d.fleet) { ui.selFleet = +d.fleet; const f = game.fleets.find(x => x.id === ui.selFleet); if (f) { ui.sel = f.sys; centreOn(f.sys); } ui.pick = null; ui.fsaved = false; ui.mode = null; ui.step = 'fleets'; if (!t.closest('#stepBody')) ui.fsub = 'move'; Sfx.play('select'); renderAll(); return; }
   if (d.yard) { ui.sel = +d.yard; centreOn(ui.sel); ui.mode = null; ui.step = 'fleets'; ui.fsub = 'build'; Sfx.play('select'); renderAll(); return; }
   if (d.mvfleet) { const f = game.fleets.find(x => x.id === +d.mvfleet); if (!f) return; if (!moveOrderFor(f.id) && ordersLeft() <= 0) { toast('No orders left. Remove an order (✕ in the list) to free one.'); return; } const again = ui.mode === 'move' && ui.selFleet === f.id; ui.selFleet = f.id; ui.sel = f.sys; centreOn(f.sys); ui.mode = again ? null : 'move'; Sfx.play('select'); renderAll(); return; }
   if (d.moveto) { const f = game.fleets.find(x => x.id === ui.selFleet); if (f && setMove(f, +d.moveto)) renderAll(); return; }
@@ -3827,7 +3827,7 @@ document.addEventListener('click', e => {
   if (d.cell) {
     const f = game.fleets.find(x => x.id === ui.selFleet); if (!f) return;
     const i = +d.cell;
-    if (ui.pick == null) ui.pick = i; else { [f.grid[ui.pick], f.grid[i]] = [f.grid[i], f.grid[ui.pick]]; ui.pick = null; save(); }
+    if (ui.pick == null) { ui.pick = i; ui.fsaved = false; } else { [f.grid[ui.pick], f.grid[i]] = [f.grid[i], f.grid[ui.pick]]; ui.pick = null; ui.fsaved = true; Sfx.play('place'); save(); }
     renderAll(); return;
   }
   if (d.build) {
@@ -3868,7 +3868,7 @@ document.addEventListener('change', e => {
   if (t.dataset.fset) {
     const f = game.fleets.find(x => x.id === ui.selFleet); if (!f) return;
     if (t.dataset.fset === 'doctrine') f.doctrine = t.value; else f.retreat = +t.value;
-    save(); renderAll();
+    ui.fsaved = true; save(); renderAll();
   }
 });
 
