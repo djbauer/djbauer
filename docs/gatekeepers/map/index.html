@@ -76,6 +76,12 @@ b.v { font-variant-numeric: tabular-nums; }
 .steps button b { font-size: 15px; color: var(--fg); font-weight: 400; }
 .steps button[aria-current="step"] { border-color: var(--gold); color: var(--gold); background: #1d2756; }
 .steps button.done b::after { content: " ✓"; color: var(--good); font-size: 11px; }
+.steps button:disabled { opacity: .45; cursor: not-allowed; }
+.steps button .lock { font-size: 9px; color: var(--muted); text-transform: none; letter-spacing: 0; }
+.learn { display: grid; gap: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--good) 10%, var(--panel)); border: 2px solid var(--good); font-size: 14px; }
+.learn h3 { margin: 0; color: var(--good); }
+.learn ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.learn .row { justify-content: flex-end; }
 .steps button .badge { position: absolute; top: -6px; right: -4px; background: var(--gold); color: #1a1205; font-size: 9px; padding: 1px 4px; border: 2px solid #050713; }
 .stepintro { font-size: 14px; color: var(--fg); background: #0d1229; border-left: 4px solid var(--gold); padding: 7px 10px; }
 .stepbody { display: grid; gap: 12px; min-width: 0; }
@@ -368,6 +374,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
 <dialog id="how" aria-labelledby="h-how"><div class="dlg">
   <h2 id="h-how">How to play</h2>
   <p class="lead">Lead your house to the most prestige while the jump gates fail around you. Each round you work through five steps, then everyone's orders resolve together.</p>
+  <p class="muted">New to the game? Pick <b>Learning game</b> on the start screen: you begin with just fleets and the map, and the other parts switch on one at a time (the Dimming in round 4, diplomacy in round 6, the home front in round 8, the council in round 10), each with a short note.</p>
   <div class="howgrid">
     <section><h3>Winning</h3><ul>
       <li>Most <b>prestige</b> after the last round wins.</li>
@@ -1065,6 +1072,12 @@ const OBJECTIVES = {
 };
 
 // ---------- Helpers ----------
+// Learning game: parts of the game switch on over the first rounds, so new players learn one thing at a time.
+// Until a part is on: no gate fails (gates), computer houses make no treaties and send no envoys or ultimatums (diplomacy),
+// nobody's mandate moves and taxes stay normal (home), and the council holds no vote and takes no motions (council).
+// Once a part is on, its rules are exactly the full game's.
+const LEARN = { gates: 4, diplomacy: 6, home: 8, council: 10 };
+function learnOn(g, k) { return !g.learn || !LEARN[k] || g.round >= LEARN[k]; }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 function rngFor(g, tag) { return mulberry32(hashStr(g.seed + '|' + g.round + '|' + tag)); }
 function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -1557,6 +1570,7 @@ function aiPropose(g, x, r) {
 // opening: the pass before round 1. Nobody starts the game with a treaty or an ultimatum, so computer houses
 // only send envoys to players then (something to answer in the first turn).
 function aiDiplomacy(g, log, opening) {
+  if (!learnOn(g, 'diplomacy')) return; // learning game: no envoys, treaties or ultimatums yet
   const r = rngFor(g, 'diplo');
   for (const x of shuffle(houseKeys(g).filter(h => g.houses[h].ai), r)) {
     const u = opening ? null : aiUltimatum(g, x, r);
@@ -1848,7 +1862,7 @@ function startGrid(h) {
 }
 function newGame(opts) {
   const map = makeMap(opts.seed);
-  const g = { v: 3, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || null, over: false, result: null,
+  const g = { v: 3, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || null, learn: !!opts.learn, over: false, result: null,
     systems: map.systems, lanes: map.lanes, houses: {}, fleets: [], nextFleet: 1, effects: {}, log: [], last: null, decree: null, dim: -1, dimNext: -1, need: 0, darkCount: 0,
     treaties: [], nextTreaty: 1, inbox: [], nextEnvoy: 1, counters: {}, pendingEv: [], autoMotions: [], agenda: null, dlog: [], history: [], mandateQ: [] };
   const r = mulberry32(hashStr('setup' + opts.seed));
@@ -1886,6 +1900,8 @@ function setupRound(g) {
   const a = g.agenda;
   g.decree = a && (!AIMED.includes(a.type) || g.houses[a.target]) ? { type: a.type, target: a.target, by: a.by, inf: a.inf, why: a.why } : drawDecree(g, r);
   g.agenda = null;
+  if (!learnOn(g, 'gates')) g.dim = -1;       // learning game: no gate fails yet
+  if (!learnOn(g, 'council')) g.decree = null; // learning game: no council vote yet
   g.counters = {};
 }
 function drawDecree(g, r) {
@@ -1917,13 +1933,13 @@ function decreeText(g, d) {
 function voteWeight(g, h, v) {
   const me = g.houses[h];
   let w = 1 + (h === 'solenne' ? 1 : 0) + Math.min(v.inf || 0, me.influence) + (h === 'meridian' ? Math.floor(Math.min(v.cr || 0, me.credits) / 2) : 0);
-  if (h === 'varkas' && DECREES[g.decree.type].war) w *= 2;
+  if (h === 'varkas' && g.decree && DECREES[g.decree.type].war) w *= 2;
   return w;
 }
 // Who (if anyone) the house's council votes are bound to this round by a backing clause.
 function boundTo(g, h) {
   const d = g.decree;
-  if (AIMED.includes(d.type) && d.target === h) return null;
+  if (d && AIMED.includes(d.type) && d.target === h) return null;
   const t = g.treaties.find(t => t.terms.backing === h && (t.a === h || t.b === h));
   return t ? (t.a === h ? t.b : t.a) : null;
 }
@@ -1931,6 +1947,7 @@ function boundTo(g, h) {
 // ---------- AI ----------
 function aiVote(g, h) {
   const r = rngFor(g, 'vote' + h), d = g.decree, me = g.houses[h], st = STRAT[h];
+  if (!d) return { yes: false, inf: 0, cr: 0 };
   const aimed = AIMED.includes(d.type), targeted = aimed && d.target === h;
   let yes;
   if (aimed) {
@@ -2119,6 +2136,7 @@ function resolveRound(g, humanOrders) {
       : (me.missed === 1 || g.absence === 'standing') ? standingOrders(g, h) : caretakerOrders(g, h);
   }
   for (const h of hs) orders[h].actions = (orders[h].actions || []).slice(0, ordersFor(g, h));
+  if (!learnOn(g, 'home')) for (const h of hs) { orders[h].taxes = 'normal'; orders[h].actions = orders[h].actions.filter(a => a.type !== 'govern'); }
   for (const h of hs) if (TAXES.includes(orders[h].taxes)) g.houses[h].taxes = orders[h].taxes;
   // Mandate changes are collected through the round and applied together at the end (step 10)
   const md = {};
@@ -2237,6 +2255,8 @@ function resolveRound(g, humanOrders) {
   const pending = {};
   const votes = {};
   const d = g.decree;
+  let yes = 0, no = 0, passed = false;
+  if (d) { // no decree in the early rounds of a learning game
   for (const h of hs) {
     const v = orders[h].vote || { yes: true };
     const w = voteWeight(g, h, v);
@@ -2252,9 +2272,8 @@ function resolveRound(g, humanOrders) {
     votes[h].yes = !shield && py > pn; votes[h].absent = true;
   }
   for (const h of hs) { const lead = boundTo(g, h); if (lead && votes[lead]) { votes[h].yes = votes[lead].yes; votes[h].bound = lead; } }
-  let yes = 0, no = 0;
   for (const h of hs) { if (votes[h].yes) yes += votes[h].w; else no += votes[h].w; }
-  let passed = yes > no;
+  passed = yes > no;
   if (passed && d.type === 'censure' && d.target === 'synod') { passed = false; say('The Ember Synod invokes its sanctity: the censure fails.', 'all', 'council'); }
   say('Decree "' + decreeTitle(g) + '" ' + (passed ? 'passes' : 'fails') + ', ' + yes + ' votes to ' + no + '.', 'all', 'council');
   if (passed) {
@@ -2271,10 +2290,11 @@ function resolveRound(g, humanOrders) {
     bump(d.target, -1, { embargo: 'an embargo', censure: 'a censure', sanction: 'sanctions', crusade: 'a crusade against it' }[d.type]);
     for (const k of hs) if (k !== d.target) addClaim(g, k, d.target, d.type === 'crusade' ? RULES.CLAIM.crusade : RULES.CLAIM.decree);
   }
-  const motions = g.autoMotions.slice();
+  }
+  const motions = learnOn(g, 'council') ? g.autoMotions.slice() : [];
   g.autoMotions = [];
   for (const h of hs) {
-    const m = orders[h].motion;
+    const m = learnOn(g, 'council') ? orders[h].motion : null;
     if (!m || !DECREES[m.type]) continue;
     if (AIMED.includes(m.type) && !g.houses[m.target]) continue;
     if (m.type === 'ceasefire' && !(m.target >= 0 && m.target < 7)) continue;
@@ -2292,7 +2312,7 @@ function resolveRound(g, humanOrders) {
     say('Next round the council debates "' + decreeTitle(g, win) + '", tabled ' + (win.by ? 'by ' + hname(win.by) : 'by the Concord') + ' with ' + win.inf + ' influence' + (motions.length > 1 ? ' (' + (motions.length - 1) + ' rival motion' + (motions.length > 2 ? 's' : '') + ' lost)' : '') + '.', 'all', 'council');
   }
   // Solenne's writ: seal a gate next round to everyone except Solenne and its treaty partners
-  if (g.houses.solenne && orders.solenne && orders.solenne.writ != null) {
+  if (g.houses.solenne && orders.solenne && orders.solenne.writ != null && learnOn(g, 'council')) {
     const l = g.lanes[orders.solenne.writ];
     if (l && l.gate && l.lit && g.houses.solenne.influence >= RULES.GAMBIT.writ) {
       g.houses.solenne.influence -= RULES.GAMBIT.writ; pending.closed = l.id;
@@ -2304,10 +2324,10 @@ function resolveRound(g, humanOrders) {
   let total = 0;
   for (const h of hs) {
     const req = partnersOf(g, h, 'compact').reduce((m, p) => Math.max(m, treatyBetween(g, h, p).terms.compact), 0);
-    const n = Math.min(Math.max(orders[h].repair | 0, req), g.houses[h].fuel);
+    const n = gate ? Math.min(Math.max(orders[h].repair | 0, req), g.houses[h].fuel) : 0;
     g.houses[h].fuel -= n; contrib[h] = n; g.houses[h].stats.repaired += n;
     total += n * (h === 'solenne' ? RULES.TWIST.solenneRepair : 1);
-    if (n < req) for (const p of partnersOf(g, h, 'compact')) breach(g, h, p, 'repair compact', say);
+    if (gate && n < req) for (const p of partnersOf(g, h, 'compact')) breach(g, h, p, 'repair compact', say);
     if (n && gate) say((orders[h].steward ? 'Your steward sent ' : orders[h].majority ? 'Your standing orders sent ' : 'You sent ') + n + ' fuel to repair ' + gate.name + ' (secret).', [h], orders[h].majority ? 'care' : 'repair');
   }
   for (const t of g.treaties) if (t.terms.compact && gate) say('Under your repair compact, ' + hname(t.a) + ' sent ' + contrib[t.a] + ' fuel and ' + hname(t.b) + ' sent ' + contrib[t.b] + '.', [t.a, t.b], 'treaty');
@@ -2404,7 +2424,7 @@ function resolveRound(g, humanOrders) {
   // 10. The home front: apply this round's mandate changes. Restless conquests break away from a house in revolt.
   for (const h of hs) {
     const me = g.houses[h], list = md[h];
-    if (!list.length) continue;
+    if (!list.length || !learnOn(g, 'home')) continue;
     const before = me.mandate, sum = list.reduce((a, x) => a + x.d, 0);
     me.mandate = Math.max(mandateFloor(h), Math.min(mandateCap(h), before + sum));
     const capped = before + sum > mandateCap(h) ? ' (' + hname(h) + "'s mandate cannot rise above " + mandateCap(h) + ')' : before + sum < mandateFloor(h) ? ' (' + hname(h) + "'s mandate cannot fall below " + mandateFloor(h) + ')' : '';
@@ -2419,7 +2439,7 @@ function resolveRound(g, humanOrders) {
   // Grudges and goodwill fade a little each round
   for (const h of hs) for (const o in g.houses[h].rel) { const R = g.houses[h].rel[o]; R.att = Math.round(R.att * 9) / 10; }
   // 10. End of round
-  g.last = { round, events: ev, reports, moves, votes, yes, no, passed, decree: { ...d, title: decreeTitle(g) }, gate: gate ? gate.id : -1, saved, total, need: g.need, income };
+  g.last = { round, events: ev, reports, moves, votes, yes, no, passed, decree: d ? { ...d, title: decreeTitle(g) } : null, gate: gate ? gate.id : -1, saved, total, need: g.need, income };
   g.log.push(...ev);
   if (g.log.length > 400) g.log.splice(0, g.log.length - 400);
   if (g.darkCount >= RULES.DARK_LIMIT) {
@@ -2464,7 +2484,8 @@ function resolveRound(g, humanOrders) {
 }
 // Ascendancy: the early victory. From the halfway round, a house whose prestige is at least
 // RULES.ASCEND.ratio times every rival's wins at the end of that round.
-function ascendFrom(g) { return Math.ceil(g.maxRounds * RULES.ASCEND.from); }
+// In a learning game, ascendancy waits until the full game has run for a few rounds
+function ascendFrom(g) { const f = Math.ceil(g.maxRounds * RULES.ASCEND.from); return g.learn ? Math.max(f, LEARN.council + 4) : f; }
 function ascendTarget(g, h) {
   const best = Math.max(0, ...houseKeys(g).filter(k => k !== h).map(k => g.houses[k].prestige));
   return Math.max(1, Math.ceil(best * RULES.ASCEND.ratio));
@@ -2774,6 +2795,43 @@ let game = null;
 const ui = { sel: null, selFleet: null, mode: null, hover: null, pick: null, gift: null, anim: null, pre: null, orders: null, talk: null, draft: null, reply: null, confirmBetray: false, showTreaties: true, step: 'council', seen: new Set() };
 // The turn is walked through in five steps; any step can be revisited before confirming in Review.
 const STEPS = [['council', 'Council'], ['fleets', 'Fleets'], ['diplomacy', 'Diplomacy'], ['home', 'At home'], ['review', 'Review']];
+// Learning game: which part of the game each step needs, and the note that introduces each part
+const STEP_NEEDS = { council: 'gates', diplomacy: 'diplomacy', home: 'home' };
+function stepLocked(k) { return !!STEP_NEEDS[k] && !learnOn(game, STEP_NEEDS[k]); }
+function stepLabel(k, l) { return k === 'council' && !learnOn(game, 'council') ? 'Gates' : l; }
+function on(k) { return learnOn(game, k); }
+const LESSONS = {
+  gates: { title: 'New this round: the Dimming', step: 'council', items: () => [
+    'Each round one jump gate starts to fail. It flashes amber on the map, marked <b>FAILING</b>.',
+    `All houses together must send enough fuel, in secret, or it goes dark for good: its lane closes and the houses beside it lose heart. If ${RULES.DARK_LIMIT} gates go dark, <b>everyone loses</b>.`,
+    `Every fuel you send earns ${RULES.P.repair} prestige, and the biggest giver gets ${RULES.P.topRepair} more. But fuel also pays your gate tolls.`,
+    'That is the tension of the game: keeping the gates open helps everyone, but only one house wins, so each house hopes the others will pay.',
+    'You’ll find it in step 1, now called <b>Gates</b>.'] },
+  diplomacy: { title: 'New this round: diplomacy and influence', step: 'diplomacy', items: () => [
+    'You can now make treaties: <b>peace</b> (your fleets won’t fight), <b>trade</b> (credits every round), shared sight, gate repair pacts and more.',
+    'Sealing a treaty costs <b>influence</b> (from purple planets). The computer houses will start sending you envoys too.',
+    '<b>Honour</b> (0 to 10) is your reputation. Keep treaties and it rises; break one and it falls hard, and everyone sees it.',
+    'Why fight at all? Taking systems is the quickest road to prestige, so peace is a choice you make with each house, not a given.',
+    'You’ll find it in step 3, <b>Diplomacy</b>.'] },
+  home: { title: 'New this round: the home front', step: 'home', items: () => [
+    '<b>Mandate</b> (0 to 10) is how firmly your people back you. Until now it stayed put; from this round it moves.',
+    'Winning battles raises it. Losing systems, a dark gate beside you, and wars without a good reason (a <b>claim</b>) lower it.',
+    'High mandate brings more influence and tougher defences. At 1 or 0 your house is in revolt and loses an order.',
+    'Taxes are free to set each round; a festival or proclamation uses an order and adds 1.',
+    'You’ll find it in step 4, <b>At home</b>.'] },
+  council: { title: 'New this round: the council and your secret objective', step: 'council', items: () => [
+    'Each round the Concord council votes on one decree, such as an embargo on the leader or a gate levy. Everyone votes; influence buys extra votes.',
+    'You can also spend influence to table a motion: the best-backed one is next round’s decree.',
+    `You now see your <b>secret objective</b>, worth ${RULES.P.objective} prestige at the end. Check it under Your house.`,
+    'That’s the whole game. Step 1 is the <b>Council</b> again, with the vote added to gate repairs.'] },
+};
+function newThisRound() { return game.learn ? Object.keys(LEARN).filter(k => LEARN[k] === game.round) : []; }
+function nextUnlock() { const k = Object.keys(LEARN).find(k => LEARN[k] > game.round); return k ? { k, round: LEARN[k] } : null; }
+const LEARN_NAME = { gates: 'the Dimming', diplomacy: 'diplomacy', home: 'the home front', council: 'the council' };
+function lessonHtml(k, withButton) {
+  const L = LESSONS[k];
+  return `<div class="learn"><h3>${L.title}</h3><ul>${L.items().map(x => `<li>${x}</li>`).join('')}</ul>${withButton ? `<div class="row"><button class="btn small" data-learnok="1">Got it</button></div>` : ''}</div>`;
+}
 const blankDraft = () => ({ nap: false, trade: false, sight: false, compact: 0, backing: 'none', tribute: 'none', tribRes: 'credits', tribAmt: 2, gift: 'none', giftRes: 'credits', giftAmt: 3, loan: 0, rounds: 5 });
 const DECREE_LABEL = { embargo: 'Embargo a house', censure: 'Censure a house', sanction: 'Sanction a house', bounty: 'War bounty', ceasefire: 'Ceasefire in a region', levy: 'Gate levy', openLanes: 'Open lanes', crusade: 'Crusade against a house' };
 const CLAUSE_SHORT = { nap: 'Peace', trade: 'Trade', sight: 'Sight', compact: 'Compact', backing: 'Backing', tribute: 'Tribute', loan: 'Loan' };
@@ -3053,6 +3111,15 @@ function presentMap() {
     const col = hot ? '#ffffff' : s.owner === human() ? HOUSES[human()].pal.light : '#c4cbea';
     label(s.name, sx(s.x), sy(s.y + sysR(s) + 2), (hot ? 14 : 12) * fit, col, true);
   }
+  // each house's name above its home (or another system it holds), so it's clear who is where
+  for (const h of houseKeys(game)) {
+    const p = housePos(h); if (!p) continue;
+    const size = 12 * fit;
+    label(HOUSES[h].short + (h === human() ? ' (you)' : ''), sx(p.x), sy(p.y - sysR(p) - 8) - size * dpr - 2 * dpr, size, HOUSES[h].pal.light, true);
+  }
+  // the failing gate
+  const fl = game.lanes[game.dim];
+  if (fl && fl.lit) { const a = sysAt(fl.a), b = sysAt(fl.b); label('FAILING', sx((a.x + b.x) / 2), sy((a.y + b.y) / 2 + 6), 11 * fit, '#ffb03a', true); }
 }
 const mapFx = [];
 function housePos(h) { const home = sysAt(game.houses[h].home); if (home.owner === h) return home; return game.systems.find(s => s.owner === h) || null; }
@@ -3203,12 +3270,12 @@ function renderStatus() {
     <div class="sgroup res"><span class="glabel">Resources · you spend these</span><div class="row">
       <span class="stat" title="Credits: build ships, hold festivals, pay tribute and gifts. Next round: ${tip('c')}."><i>Credits</i>${ch(m.credits, p.c, fc.c)}</span>
       <span class="stat" title="Fuel: gate tolls and gate repairs. Next round: ${tip('f')}. Fuel comes only from fuel worlds (blue) and from tolls other houses pay you."><i>Fuel</i>${ch(m.fuel, p.f, fc.f)}</span>
-      <span class="stat" title="Influence: extra votes, motions, sealing treaties, proclamations and gambits. Next round: ${tip('i')}."><i>Influence</i>${ch(m.influence, p.i, fc.i)}</span></div></div>
+      ${on('diplomacy') ? `<span class="stat" title="Influence: extra votes, motions, sealing treaties, proclamations and gambits. Next round: ${tip('i')}."><i>Influence</i>${ch(m.influence, p.i, fc.i)}</span>` : ''}</div></div>
     <div class="sgroup score"><span class="glabel">Standing · prestige wins the game</span><div class="row">
       <span class="stat" title="Prestige decides the winner. You are ranked #${rank}."><i>Prestige</i><b class="v">${m.prestige}</b><small>#${rank} of ${houseKeys(game).length}</small></span>
-      <span class="stat" title="${honourLabel(m.honour)}: your reputation with other houses. Worth ±${RULES.HONOUR.endBonus} prestige per point from 5 at the end."><i>Honour</i><b class="v">${m.honour}</b><small>/10</small></span>
-      <span class="stat" title="${mandateLevel(m.mandate)[2]}: ${mandateLevel(m.mandate)[3]} Worth ±${RULES.MANDATE.endBonus} prestige per point from 5 at the end."><i>Mandate</i><b class="v" style="color:${mcolor(m.mandate)}">${m.mandate}</b><small>${mandateLevel(m.mandate)[2]}</small></span></div></div>
-    <div class="sgroup" title="If ${RULES.DARK_LIMIT} gates go dark, the empire collapses and everyone loses."><span class="glabel">Shared threat</span><div class="row"><span class="stat"><i>Dark gates</i><span class="gatebar">${Array.from({ length: RULES.DARK_LIMIT }, (_, i) => `<span class="${i < game.darkCount ? 'off' : ''}"></span>`).join('')}</span><small>${game.darkCount}/${RULES.DARK_LIMIT}</small></span></div></div>`;
+      ${on('diplomacy') ? `<span class="stat" title="${honourLabel(m.honour)}: your reputation with other houses. Worth ±${RULES.HONOUR.endBonus} prestige per point from 5 at the end."><i>Honour</i><b class="v">${m.honour}</b><small>/10</small></span>` : ''}
+      ${on('home') ? `<span class="stat" title="${mandateLevel(m.mandate)[2]}: ${mandateLevel(m.mandate)[3]} Worth ±${RULES.MANDATE.endBonus} prestige per point from 5 at the end."><i>Mandate</i><b class="v" style="color:${mcolor(m.mandate)}">${m.mandate}</b><small>${mandateLevel(m.mandate)[2]}</small></span>` : ''}</div></div>
+    ${on('gates') ? `<div class="sgroup" title="If ${RULES.DARK_LIMIT} gates go dark, the empire collapses and everyone loses."><span class="glabel">Shared threat</span><div class="row"><span class="stat"><i>Dark gates</i><span class="gatebar">${Array.from({ length: RULES.DARK_LIMIT }, (_, i) => `<span class="${i < game.darkCount ? 'off' : ''}"></span>`).join('')}</span><small>${game.darkCount}/${RULES.DARK_LIMIT}</small></span></div></div>` : ''}`;
 }
 function councilHtml() {
   const gate = game.lanes[game.dim], v = ui.orders.vote, h = human(), d = game.decree, bound = boundTo(game, h);
@@ -3239,7 +3306,7 @@ function councilHtml() {
       <div class="row"><span class="muted">Your secret repair:</span>${stepper('repair', ui.orders.repair)}<span class="muted">fuel${h === 'solenne' ? ' (counts 1.5×)' : ''}</span></div>
       ${partnersOf(game, h, 'compact').length ? `<span class="muted">Your repair compact sends at least ${partnersOf(game, h, 'compact').reduce((mx, p) => Math.max(mx, treatyBetween(game, h, p).terms.compact), 0)} fuel automatically.</span>` : ''}
     </div>
-    ${h === 'solenne' ? `<div class="decree" style="border-color:var(--line)"><h3>Gatewarden's Writ (${RULES.GAMBIT.writ} influence)</h3>
+    ${!d ? '' : `${h === 'solenne' ? `<div class="decree" style="border-color:var(--line)"><h3>Gatewarden's Writ (${RULES.GAMBIT.writ} influence)</h3>
       <div class="row"><select data-writ="1" aria-label="Gate to seal next round"><option value="">Seal no gate</option>${game.lanes.filter(l => l.gate && l.lit).map(l => `<option value="${l.id}"${ui.orders.writ === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div>
       <span class="muted">Next round the sealed gate is closed to every fleet except yours and your treaty partners'. Houses that want passage have a reason to deal with you.</span></div>` : ''}
     <div class="decree">
@@ -3260,7 +3327,7 @@ function councilHtml() {
       ${m ? motionHelpHtml(m.type) : ''}
       <span class="muted">Whichever motion has the most influence behind it becomes next round's decree, and the council votes on it then. Ties go to the more honourable house. The influence is spent either way, and motions are public.</span>
       <details><summary>What each motion does</summary><dl class="motions">${Object.keys(DECREES).filter(k => k !== 'crusade' || h === 'synod').map(k => `<dt>${DECREE_LABEL[k]}</dt><dd>${esc(helpText(DECREE_HELP[k].what))} <i>Why:</i> ${esc(helpText(DECREE_HELP[k].why))}</dd>`).join('')}</dl></details>
-    </div>`;
+    </div>`}`;
 }
 function fleetCard(f) {
   const mine = f.house === human();
@@ -3371,7 +3438,7 @@ function fleetsHtml() {
       ${mine.length ? `<div class="fleets">${mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${!!sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)} <small>at ${esc(sysAt(f.sys).name)}</small><br><small>${squads(f)} squadrons · ${DOCTRINES[f.doctrine].name}</small></span><small></small></button>`).join('')}</div>` : '<p class="muted">You have no fleets.</p>'}
       ${sel ? fleetCard(sel) : mine.length ? '<p class="muted">Pick a fleet.</p>' : ''}`;
   }
-  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b> this round: moving a fleet or building at a system uses one each (gifts and governing use them too). Part C, formation, is <b>free</b>: it never uses an order, so it won't appear in this list.</div>
+  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b> this round: moving a fleet or building at a system uses one each${on('diplomacy') ? ' (gifts and governing use them too)' : ''}. Part C, formation, is <b>free</b>: it never uses an order, so it won't appear in this list.</div>
     <div><h3>Your orders</h3>${ordersHtml()}</div>
     ${tabs}${body}`;
 }
@@ -3400,24 +3467,24 @@ function renderBoard() {
     const H_ = game.houses[k], tg = ascendTarget(game, k), pct = Math.min(100, Math.round(100 * H_.prestige / tg));
     return `<tr class="${k === h ? 'mine' : ''}"><td>${i + 1}</td><td style="text-align:left"><span class="who">${swatch(k)}${HOUSES[k].short}${k === h ? ' <span class="tag you">You</span>' : ''}${H_.missed >= 2 ? ' <span class="tag away">Steward</span>' : ''}</span>
       <span class="bar" title="${H_.prestige} of the ${tg} prestige ${HOUSES[k].short} needs for ascendancy"><i class="${i === 0 ? 'lead' : ''}" style="width:${pct}%"></i></span></td>
-      <td><b>${H_.prestige}</b></td><td>${systemsOf(game, k).length}</td><td title="${honourLabel(H_.honour)}">${H_.honour}</td><td title="${mandateLevel(H_.mandate)[2]}" style="color:${mcolor(H_.mandate)}">${H_.mandate}</td></tr>`;
+      <td><b>${H_.prestige}</b></td><td>${systemsOf(game, k).length}</td>${on('diplomacy') ? `<td title="${honourLabel(H_.honour)}">${H_.honour}</td>` : ''}${on('home') ? `<td title="${mandateLevel(H_.mandate)[2]}" style="color:${mcolor(H_.mandate)}">${H_.mandate}</td>` : ''}</tr>`;
   }).join('');
   const asc = game.over ? '' : game.round < from
     ? `<b>Ascendancy</b> from round ${from}: a house with ${pc}% more prestige than every rival wins at the end of that round. The bars show how close each house is.`
     : `<b>Ascendancy is live:</b> a house with ${pc}% more prestige than every rival wins at the end of the round. ${lead === h ? `You lead: reach <b>${ascendTarget(game, h)}</b> prestige to win now.` : `${HOUSES[lead].short} needs ${ascendTarget(game, lead)}; you need ${ascendTarget(game, h)}.`}`;
-  $('boardCard').innerHTML = `<table class="board"><thead><tr><th>#</th><th style="text-align:left">House</th><th>Prestige</th><th title="Systems held">Systems</th><th title="Honour out of 10: reputation abroad">Honour</th><th title="Mandate out of 10: support at home">Mandate</th></tr></thead><tbody>${rows}</tbody></table>
+  $('boardCard').innerHTML = `<table class="board"><thead><tr><th>#</th><th style="text-align:left">House</th><th>Prestige</th><th title="Systems held">Systems</th>${on('diplomacy') ? '<th title="Honour out of 10: reputation abroad">Honour</th>' : ''}${on('home') ? '<th title="Mandate out of 10: support at home">Mandate</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
     ${asc ? `<p class="muted">${asc}</p>` : ''}
-    <p class="muted">Otherwise the game ends after round ${game.maxRounds} and the most prestige wins (honour, mandate and secret objectives add to it at the end). If ${RULES.DARK_LIMIT} gates go dark, everyone loses.</p>`;
+    <p class="muted">Otherwise the game ends after round ${game.maxRounds} and the most prestige wins${on('council') ? ' (honour, mandate and secret objectives add to it at the end)' : ''}.${on('gates') ? ` If ${RULES.DARK_LIMIT} gates go dark, everyone loses.` : ''}</p>`;
 }
 function renderYou() {
   const h = human(), H_ = HOUSES[h], o = objectiveStatus(game, h), m = me();
   $('youCard').innerHTML = `<div class="row">${swatch(h)}<b>${H_.name}</b></div>
     <p class="muted">${H_.tag}. ${PROFILE[h].style}</p>
     ${profileHtml(h)}
-    <div class="objective" style="border-color:var(--line)"><h3>Honour: ${m.honour} of 10 (${honourLabel(m.honour)})</h3><div class="meter"><i style="width:${m.honour * 10}%;background:var(--good)"></i></div>
-      <span class="muted">Your reputation with the other houses. Binding treaties of ${RULES.HONOUR.minRounds}+ rounds that run their full term: +1. Shortfalls: −1. Betrayal: −3. At the end, each point above 5 is worth +${RULES.HONOUR.endBonus} prestige (below 5 costs ${RULES.HONOUR.endBonus}). At ${RULES.HONOUR.lowFee} or less, treaties cost you 1 more influence to seal. At ${RULES.HONOUR.untrusted} or less, nobody will sign peace with you.</span></div>
+    ${on('diplomacy') ? `<div class="objective" style="border-color:var(--line)"><h3>Honour: ${m.honour} of 10 (${honourLabel(m.honour)})</h3><div class="meter"><i style="width:${m.honour * 10}%;background:var(--good)"></i></div>
+      <span class="muted">Your reputation with the other houses. Binding treaties of ${RULES.HONOUR.minRounds}+ rounds that run their full term: +1. Shortfalls: −1. Betrayal: −3. At the end, each point above 5 is worth +${RULES.HONOUR.endBonus} prestige (below 5 costs ${RULES.HONOUR.endBonus}). At ${RULES.HONOUR.lowFee} or less, treaties cost you 1 more influence to seal. At ${RULES.HONOUR.untrusted} or less, nobody will sign peace with you.</span></div>` : ''}
     ${incomeHtml()}
-    <div class="objective"><h3>Secret objective (+${RULES.P.objective} prestige)</h3><span>${o.text}</span><div class="meter"><i style="width:${Math.min(100, 100 * o.prog / o.goal)}%"></i></div><span class="muted">${o.prog} of ${o.goal}</span></div>`;
+    ${on('council') ? `<div class="objective"><h3>Secret objective (+${RULES.P.objective} prestige)</h3><span>${o.text}</span><div class="meter"><i style="width:${Math.min(100, 100 * o.prog / o.goal)}%"></i></div><span class="muted">${o.prog} of ${o.goal}</span></div>` : `<p class="muted">Learning game: your secret objective is revealed in round ${LEARN.council}.</p>`}`;
 }
 function incomeHtml() {
   const fc = incomeForecast(), rows = r => fc.parts.filter(x => x.res === r).map(x => `<tr><td>${esc(cap(x.why))}</td><td class="amt" style="color:${x.amt < 0 ? 'var(--bad)' : 'var(--fg)'}">${x.amt > 0 ? '+' : '−'}${Math.abs(x.amt)}</td></tr>`).join('');
@@ -3464,7 +3531,7 @@ function homeHtml() {
 function reviewHtml() {
   const h = human(), o = ui.orders, p = proj(), bound = boundTo(game, h), gate = game.lanes[game.dim];
   const sec = (step, title, items) => `<section><div class="row between"><h3>${title}</h3><button class="btn small" data-goto="${step}">Change</button></div><ul>${items.length ? items.map(x => `<li>${x}</li>`).join('') : '<li class="muted">Nothing this round</li>'}</ul></section>`;
-  const council = [bound ? `Your votes go with ${hname(bound)} (council backing)` : `Vote <b>${o.vote.yes ? 'yes' : 'no'}</b> on ${esc(decreeTitle(game))}: ${voteWeight(game, h, o.vote)} votes${o.vote.inf ? `, ${o.vote.inf} influence spent` : ''}${o.vote.cr ? `, ${o.vote.cr} credits spent` : ''}`];
+  const council = !game.decree ? [] : [bound ? `Your votes go with ${hname(bound)} (council backing)` : `Vote <b>${o.vote.yes ? 'yes' : 'no'}</b> on ${esc(decreeTitle(game))}: ${voteWeight(game, h, o.vote)} votes${o.vote.inf ? `, ${o.vote.inf} influence spent` : ''}${o.vote.cr ? `, ${o.vote.cr} credits spent` : ''}`];
   if (gate) council.push(`Send <b>${o.repair} fuel</b> to repair ${esc(gate.name)} (it needs ${game.need} from everyone)`);
   if (o.motion) council.push(`Table a motion: ${DECREE_LABEL[o.motion.type]}${o.motion.target != null ? ' (' + (AIMED.includes(o.motion.type) ? hname(o.motion.target) : CLUSTER_NAMES[o.motion.target]) + ')' : ''}, backed by ${o.motion.inf} influence`);
   if (o.writ != null && game.lanes[o.writ]) council.push(`Seal ${esc(game.lanes[o.writ].name)} next round (${RULES.GAMBIT.writ} influence)`);
@@ -3479,36 +3546,39 @@ function reviewHtml() {
   const home = [`${cap(tx)} taxes`, ...o.actions.filter(a => a.type === 'govern').map(a => actionText(a) + ' (1 order)')];
   const warns = [];
   if (p.c < 0 || p.f < 0 || p.i < 0) warns.push('Your choices cost more than you have. Change something before you can confirm.');
-  if (ordersLeft() > 0) warns.push(`You have ${ordersLeft()} unused order${ordersLeft() > 1 ? 's' : ''}. You could move a fleet, build ships, send a gift or govern.`);
+  if (ordersLeft() > 0) warns.push(`You have ${ordersLeft()} unused order${ordersLeft() > 1 ? 's' : ''}. You could move a fleet${on('diplomacy') || on('home') ? ', build ships' + (on('diplomacy') ? ', send a gift' : '') + (on('home') ? ' or govern' : '') : ' or build ships'}.`);
   if (game.inbox.length) warns.push(`Envoys from ${[...new Set(game.inbox.map(e => HOUSES[e.from].short))].join(', ')} are waiting. Unanswered, they leave and take it as a snub.`);
   if (gate && !o.repair && !partnersOf(game, h, 'compact').length) warns.push(`You are sending no fuel to ${esc(gate.name)}. If too little arrives, it goes dark for good.`);
   if (game.inbox.some(e => e.ultimatum != null)) warns.push('An ultimatum is waiting. Ignoring it counts as refusing.');
   return `<div class="stepintro">Check your choices. When you confirm, everyone's orders resolve together and you get the round report.</div>
     <div class="review">
       ${warns.length ? `<section class="warns"><h3>Before you confirm</h3><ul>${warns.map(w => `<li>${w}</li>`).join('')}</ul></section>` : ''}
-      ${sec('council', '1 · Council', council)}
+      ${stepLocked('council') ? '' : sec('council', '1 · ' + stepLabel('council', 'Council'), council)}
       ${sec('fleets', '2 · Fleets', fleets)}
-      ${sec('diplomacy', '3 · Diplomacy', dip)}
-      ${sec('home', '4 · At home', home)}
+      ${stepLocked('diplomacy') ? '' : sec('diplomacy', '3 · Diplomacy', dip)}
+      ${stepLocked('home') ? '' : sec('home', '4 · At home', home)}
+      ${game.learn && nextUnlock() ? `<p class="muted">Learning game: ${LEARN_NAME[nextUnlock().k]} switches on in round ${nextUnlock().round}.</p>` : ''}
       <p class="muted">Orders used: ${o.actions.length} of ${ordersFor(game, h)}. After this round's spending you keep ${p.c} credits, ${p.f} fuel and ${p.i} influence, before next round's income.</p>
     </div>`;
 }
 function renderSteps() {
-  if (!STEPS.some(s => s[0] === ui.step)) ui.step = 'council';
+  if (!STEPS.some(s => s[0] === ui.step) || stepLocked(ui.step)) ui.step = stepLocked('council') ? 'fleets' : 'council';
   ui.seen.add(ui.step);
   const i = STEPS.findIndex(s => s[0] === ui.step), p = proj(), bad = p.c < 0 || p.f < 0 || p.i < 0;
   $('turnLbl').textContent = game.over ? 'Game over' : `Round ${game.round} of ${game.maxRounds} · ${ordersLeft()} order${ordersLeft() === 1 ? '' : 's'} left`;
-  $('steps').innerHTML = STEPS.map(([k, l], j) => `<button data-goto="${k}"${k === ui.step ? ' aria-current="step"' : ''} class="${ui.seen.has(k) && k !== ui.step ? 'done' : ''}"><b>${j + 1}</b>${l}${k === 'diplomacy' && game.inbox.length ? `<span class="badge" title="Envoys waiting">${game.inbox.length}</span>` : ''}</button>`).join('');
+  $('steps').innerHTML = STEPS.map(([k, l], j) => stepLocked(k) ? `<button disabled title="Learning game: switches on in round ${LEARN[STEP_NEEDS[k]]}"><b>${j + 1}</b>${stepLabel(k, l)}<span class="lock">🔒 round ${LEARN[STEP_NEEDS[k]]}</span></button>` : `<button data-goto="${k}"${k === ui.step ? ' aria-current="step"' : ''} class="${ui.seen.has(k) && k !== ui.step ? 'done' : ''}"><b>${j + 1}</b>${stepLabel(k, l)}${k === 'diplomacy' && game.inbox.length ? `<span class="badge" title="Envoys waiting">${game.inbox.length}</span>` : ''}</button>`).join('');
   if (game.over) {
     $('stepBody').innerHTML = `<div class="stepintro">The game is over. ${game.result.type === 'dark' ? 'The empire fell dark.' : hname(game.result.ranking[0].h) + ' won.'} Press New game to play again.</div>`;
     $('stepNav').innerHTML = '<button class="btn primary" id="newFromSide">New game</button>';
     return;
   }
   const notice = game.inbox.length && ui.step !== 'diplomacy' && ui.step !== 'review' ? `<div class="notice">Envoys are waiting for your answer in <button class="btn small" data-goto="diplomacy">3 · Diplomacy</button></div>` : '';
-  const body = { council: () => `<div class="stepintro">The council votes on one decree each round, and a jump gate is failing. Decide your vote, any motion for next round, and how much fuel to send secretly.</div>${councilHtml()}`,
+  const fresh = newThisRound().filter(k => ui.learnSeen !== game.round + ':' + k);
+  const lesson = fresh.length ? lessonHtml(fresh[0], true) : '';
+  const body = { council: () => `<div class="stepintro">${on('council') ? 'The council votes on one decree each round, and a jump gate is failing. Decide your vote, any motion for next round, and how much fuel to send secretly.' : 'A jump gate is failing. Decide how much fuel to send, secretly, to help repair it.'}</div>${councilHtml()}`,
     fleets: fleetsHtml, diplomacy: diploHtml, home: homeHtml, review: reviewHtml }[ui.step];
-  $('stepBody').innerHTML = notice + body();
-  const prev = STEPS[i - 1], next = STEPS[i + 1];
+  $('stepBody').innerHTML = lesson + notice + body();
+  const open = STEPS.filter(s => !stepLocked(s[0])), oi = open.findIndex(s => s[0] === ui.step), prev = open[oi - 1], next = open[oi + 1];
   const fi = FSUB.findIndex(s => s[0] === (ui.fsub || 'move'));
   const back = ui.step === 'fleets' && fi > 0 ? `<button class="btn" data-fsub="${FSUB[fi - 1][0]}">‹ ${FSUB[fi - 1][1]}</button>` : prev ? `<button class="btn" data-goto="${prev[0]}">‹ ${prev[1]}</button>` : '<span></span>';
   const fwd = ui.step === 'fleets' && fi < FSUB.length - 1 ? `<button class="btn primary" data-fsub="${FSUB[fi + 1][0]}">Next: ${FSUB[fi + 1][1]} ›</button>`
@@ -3581,6 +3651,7 @@ function showAwayReport(lasts, before) {
   if (reps.length) html += battlesHtml(reps);
   html += list('Your treaties', pacts);
   html += list('Across the empire', empire);
+  if (!game.over) for (const k of newThisRound()) html = html.replace('</h2>', '</h2>' + lessonHtml(k, false));
   html += endHtml();
   $('reportBody').innerHTML = html;
   showReport.reps = reps;
@@ -3815,6 +3886,7 @@ document.addEventListener('click', e => {
   if (d.mvfleet) { const f = game.fleets.find(x => x.id === +d.mvfleet); if (!f) return; if (!moveOrderFor(f.id) && ordersLeft() <= 0) { toast('No orders left. Remove an order (✕ in the list) to free one.'); return; } const again = ui.mode === 'move' && ui.selFleet === f.id; ui.selFleet = f.id; ui.sel = f.sys; centreOn(f.sys); ui.mode = again ? null : 'move'; Sfx.play('select'); renderAll(); return; }
   if (d.moveto) { const f = game.fleets.find(x => x.id === ui.selFleet); if (f && setMove(f, +d.moveto)) renderAll(); return; }
   if (d.unmove) { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && a.fleet === +d.unmove)); ui.mode = null; save(); renderAll(); return; }
+  if (d.learnok) { const k = newThisRound().find(x => ui.learnSeen !== game.round + ':' + x); if (k) { ui.learnSeen = game.round + ':' + k; ui.step = LESSONS[k].step; } Sfx.play('step'); renderAll(); return; }
   if (d.fsub) { ui.fsub = d.fsub; ui.mode = null; Sfx.play('step'); renderAll(); return; }
   if (d.goto) { if (d.goto !== ui.step) Sfx.play('step'); if (d.goto === 'fleets' && ui.step !== 'fleets') ui.fsub = ui.step === 'diplomacy' && t.closest('#stepNav') ? 'formation' : 'move'; ui.step = d.goto; ui.mode = null; renderAll(); const top = $('h-turn'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' }); return; }
   if (d.zoom) {
@@ -3950,7 +4022,7 @@ function endHtml() {
       <table><thead><tr><th>House</th><th style="text-align:left">Secret objective</th><th>Honour</th><th>Mandate</th><th>Prestige</th></tr></thead><tbody>${game.result.ranking.map(r => `<tr><td><span class="who">${swatch(r.h)}${HOUSES[r.h].short}</span></td><td style="text-align:left" class="muted">${esc(r.objective)} ${r.done ? '✓ +' + RULES.P.objective : '✗'}</td><td>${r.honour} (${signed(r.honourBonus)})</td><td>${r.mandate} (${signed(r.mandateBonus)})</td><td>${r.prestige}</td></tr>`).join('')}</tbody></table>`;
     html += `<div class="row"><button class="btn primary" id="reportNew">New game</button><button class="btn" id="reportClose">Look at the map</button></div>`;
   } else {
-    html += `<div class="decree" style="border-color:#ffb03a"><h3>Next: round ${game.round}</h3><span>${esc(game.lanes[game.dim] ? game.lanes[game.dim].name : '')} is failing and needs ${game.need} fuel. Decree on the table: <b>${esc(decreeTitle(game))}</b>.</span></div>
+    html += `<div class="decree" style="border-color:#ffb03a"><h3>Next: round ${game.round}</h3><span>${game.lanes[game.dim] ? `${esc(game.lanes[game.dim].name)} is failing and needs ${game.need} fuel.` : 'No gate is failing yet.'}${game.decree ? ` Decree on the table: <b>${esc(decreeTitle(game))}</b>.` : ''}${game.learn && nextUnlock() ? ` Learning game: ${LEARN_NAME[nextUnlock().k]} switches on in round ${nextUnlock().round}.` : ''}</span></div>
       <div class="row"><button class="btn primary" id="reportClose">Plan round ${game.round}</button></div>`;
   }
   return html;
@@ -3963,9 +4035,9 @@ function showReport(last, seen) {
   const gate = game.lanes[last.gate];
   let html = `<h2 id="h-report">Round ${last.round} report</h2>
     <div class="big2">
-      <div class="decree" style="border-color:${last.saved ? 'var(--good)' : '#ff4a6a'}"><h3>The Dimming</h3><b>${gate ? esc(gate.name) + (last.saved ? ' holds' : ' goes dark') : '—'}</b><span class="muted">${Math.round(last.total * 10) / 10} of ${last.need} fuel arrived. Your share stays secret. ${game.darkCount} of ${RULES.DARK_LIMIT} gates are dark.</span></div>
-      <div class="decree"><h3>Council</h3><b>${esc(last.decree.title)}: ${last.passed ? 'passed' : 'failed'}</b><span class="muted">${last.yes} votes for, ${last.no} against.</span>
-        ${h === 'nyx' ? `<span class="muted">Your spies saw: ${Object.entries(last.votes).map(([k, v]) => `${HOUSES[k].short} ${v.absent ? 'with the majority' : v.yes ? 'yes' : 'no'} (${v.w})`).join(', ')}</span>` : ''}</div>
+      ${gate ? `<div class="decree" style="border-color:${last.saved ? 'var(--good)' : '#ff4a6a'}"><h3>The Dimming</h3><b>${gate ? esc(gate.name) + (last.saved ? ' holds' : ' goes dark') : '—'}</b><span class="muted">${Math.round(last.total * 10) / 10} of ${last.need} fuel arrived. Your share stays secret. ${game.darkCount} of ${RULES.DARK_LIMIT} gates are dark.</span></div>` : ''}
+      ${last.decree ? `<div class="decree"><h3>Council</h3><b>${esc(last.decree.title)}: ${last.passed ? 'passed' : 'failed'}</b><span class="muted">${last.yes} votes for, ${last.no} against.</span>
+        ${h === 'nyx' ? `<span class="muted">Your spies saw: ${Object.entries(last.votes).map(([k, v]) => `${HOUSES[k].short} ${v.absent ? 'with the majority' : v.yes ? 'yes' : 'no'} (${v.w})`).join(', ')}</span>` : ''}</div>` : ''}
     </div>`;
   const homeEv = evs.filter(e => e.kind === 'home' && Array.isArray(e.vis));
   if (reps.length) html += battlesHtml(reps);
@@ -3975,6 +4047,7 @@ function showReport(last, seen) {
   if (replies.length) html += `<div class="homebox" style="border-color:var(--gold)"><h3>Replies to your envoys</h3>${replies.map(e => `<span>${esc(e.text)}</span>`).join('')}</div>`;
   const rest = evs.filter(e => !homeEv.includes(e) && e.kind !== 'reply');
   if (rest.length) html += `<h3>What happened</h3><ul class="events">${rest.map(e => `<li class="${e.kind}">${esc(e.text)}</li>`).join('')}</ul>`;
+  if (!game.over) for (const k of newThisRound()) html = html.replace('</h2>', '</h2>' + lessonHtml(k, false));
   html += endHtml();
   $('reportBody').innerHTML = html;
   showReport.reps = reps;
@@ -3999,7 +4072,7 @@ $('report').addEventListener('close', () => { replayToken++; stopReplay(); });
 
 mountSfxControl($('sfxCtl'));
 // ---------- Setup ----------
-const setup = { house: 'varkas', n: 7, rounds: 20 };
+const setup = { house: 'varkas', n: 7, rounds: 20, learn: true };
 function openSetup() {
   const saved = loadSaved();
   $('setupBody').innerHTML = `<h2 id="h-setup">Gatekeepers: new game</h2>
@@ -4008,7 +4081,9 @@ function openSetup() {
       <span class="rates"><span>Fleets</span>${pips(PROFILE[k].rate.fleets)}<span>Diplomacy</span>${pips(PROFILE[k].rate.diplomacy)}<span>Home front</span>${pips(PROFILE[k].rate.home)}</span></button>`).join('')}</div>
     <div class="box"><div class="row">${swatch(setup.house)}<b>${HOUSES[setup.house].name}</b><span class="muted">${PROFILE[setup.house].style}</span></div>${profileHtml(setup.house)}</div>
     <div class="row"><span class="muted">Houses in play</span><div class="seg" role="group" aria-label="Houses in play">${[4, 5, 6, 7].map(n => `<button data-n="${n}" aria-pressed="${setup.n === n}">${n}</button>`).join('')}</div>
-      <span class="muted">Length</span><div class="seg" role="group" aria-label="Game length">${[12, 20, 30, 40].map(n => `<button data-rounds="${n}" aria-pressed="${setup.rounds === n}">${n} rounds</button>`).join('')}</div></div>
+      <span class="muted">Length</span><div class="seg" role="group" aria-label="Game length">${[12, 20, 30, 40].map(n => `<button data-rounds="${n}" aria-pressed="${setup.rounds === n}"${setup.learn && n < 20 ? ' disabled title="A learning game needs at least 20 rounds"' : ''}>${n} rounds</button>`).join('')}</div></div>
+    <div class="row"><span class="muted">Mode</span><div class="seg" role="group" aria-label="Mode"><button data-learn="1" aria-pressed="${setup.learn}">Learning game</button><button data-learn="0" aria-pressed="${!setup.learn}">Full game</button></div>
+      <span class="muted">${setup.learn ? `Recommended for a first game. You start with just fleets and the map; the Dimming switches on in round ${LEARN.gates}, diplomacy in round ${LEARN.diplomacy}, the home front in round ${LEARN.home} and the council in round ${LEARN.council}.` : 'Everything is on from round 1.'}</span></div>
     <div class="row"><button class="btn primary" id="startGame">Start game</button>${saved && saved.game && !saved.game.over ? `<button class="btn" id="continueGame">Continue saved game (round ${saved.game.round}, ${HOUSES[saved.game.human].short})</button>` : ''}<button class="btn" id="setupHow">How to play</button></div>`;
   if (!$('setup').open) $('setup').showModal();
 }
@@ -4017,8 +4092,9 @@ $('setup').addEventListener('click', e => {
   if (t.dataset.house) setup.house = t.dataset.house;
   if (t.dataset.n) setup.n = +t.dataset.n;
   if (t.dataset.rounds) setup.rounds = +t.dataset.rounds;
+  if (t.dataset.learn) { setup.learn = t.dataset.learn === '1'; if (setup.learn && setup.rounds < 20) setup.rounds = 20; }
   if (t.id === 'setupHow') { $('how').showModal(); return; }
-  if (t.id === 'startGame') { begin(newGame({ seed: Math.floor(Math.random() * 1e9), human: setup.house, nHouses: setup.n, rounds: setup.rounds }), blankOrders(), true); return; }
+  if (t.id === 'startGame') { begin(newGame({ seed: Math.floor(Math.random() * 1e9), human: setup.house, nHouses: setup.n, rounds: setup.rounds, learn: setup.learn }), blankOrders(), true); return; }
   if (t.id === 'continueGame') { const s = loadSaved(); begin(s.game, s.orders || blankOrders(), false); return; }
   openSetup();
 });
@@ -4035,6 +4111,24 @@ function begin(g, orders, fresh) {
 }
 function briefing() {
   const h = human(), o = objectiveStatus(game, h);
+  if (game.learn) {
+    $('reportBody').innerHTML = `<h2 id="h-report">Round 1: ${HOUSES[h].name}</h2>
+    <p>Your home is <b>${esc(sysAt(me().home).name)}</b> in the ${CLUSTER_NAMES[sysAt(me().home).cluster]}, with one fleet. ${PROFILE[h].style}</p>
+    <div class="learn"><h3>A learning game</h3><ul>
+      <li>New parts of the game switch on over the first rounds, each with a short note like this one: the Dimming in round ${LEARN.gates}, diplomacy in round ${LEARN.diplomacy}, the home front in round ${LEARN.home}, and the council in round ${LEARN.council}.</li>
+      <li>For now there are just your fleets and the map. Until each part switches on, nobody else uses it either.</li></ul></div>
+    <h3>Rounds 1 to ${LEARN.gates - 1}: grow</h3>
+    <ul class="plain">
+      <li><b>The goal is prestige.</b> Every system you hold earns ${RULES.P.system} prestige each round, and every battle you win earns ${RULES.P.win}. The most prestige after round ${game.maxRounds} wins.</li>
+      <li><b>You have 3 orders a round.</b> Each one moves a fleet one step along a lane, or builds ships at a system you hold.</li>
+      <li><b>Claim systems.</b> End a round with a fleet in an unclaimed system and it becomes yours. Start with the ones next to your home.</li>
+      <li><b>Planets pay resources:</b> gold ones credits (to build ships), blue ones fuel (for gate tolls), purple ones influence (used later).</li>
+      <li><b>Who holds what:</b> a small flag in a house's colour sits on each system it holds, a ring marks each home, and each house's name is written at its home.</li>
+      <li><b>Gates</b> (spinning rings on the long lanes) are shortcuts between regions. Crossing one costs a fuel toll, paid to whoever holds the far side.</li>
+      <li>Rival fleets that end a round in the same system fight automatically. Each turn, the panel on the right walks you through the steps.</li></ul>
+    <div class="row"><button class="btn primary" id="reportClose">Start planning</button><button class="btn" id="briefHow">How to play</button></div>`;
+    $('report').showModal(); return;
+  }
   $('reportBody').innerHTML = `<h2 id="h-report">Round 1: ${HOUSES[h].name}</h2>
     <p>Your home is <b>${esc(sysAt(me().home).name)}</b> in the ${CLUSTER_NAMES[sysAt(me().home).cluster]}, with one fleet. ${PROFILE[h].style}</p>
     <div class="objective"><h3>Your secret objective (+${RULES.P.objective} prestige at the end)</h3><span>${o.text}</span></div>
