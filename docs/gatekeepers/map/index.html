@@ -340,7 +340,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
         <span><i class="dot" style="background:#c9955a"></i>Credits world</span>
         <span><i class="dot" style="background:#4a9ad8"></i>Fuel world</span>
         <span><i class="dot" style="background:#9a6ad8"></i>Influence world</span>
-        <span><i class="dot" style="background:#7fd4ff"></i>Jump gate</span>
+        <span title="Each gate has a station you can hold: crossing takes two moves, and fleets entering pay its holder a toll"><i class="dot" style="background:#7fd4ff"></i>Jump gate (holdable station)</span>
         <span><i class="dot" style="background:#ffb03a"></i>Failing gate</span>
         <span><i class="dot" style="background:#3a2030"></i>Dark gate</span>
         <span><i class="dot" style="background:#7fe0a0"></i>Treaty link</span>
@@ -408,7 +408,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
     <li><b>Claims:</b> your people back a war against a house that took your system, fought you at home, raided you, betrayed you or defied your ultimatum (8 rounds), or that the council censured, embargoed, sanctioned or crusaded against (3 rounds). Taking a system without a claim costs 1 mandate. Conquered systems pay nothing for 3 rounds.</li>
     <li><b>Seven houses:</b> each is stronger at some of fleets, diplomacy and the home front, with its own ship and gambit (see Your house, under the map).</li>
     <li><b>Leaving a treaty:</b> denounce it (ends after this round, no penalty) or betray it (ends before tonight's battles; −3 honour, −10 prestige and a sanction motion against you).</li>
-    <li><b>Gate tolls:</b> crossing a gate costs fuel, paid to whoever holds the far side. Trade partners cross free.</li>
+    <li><b>Gates:</b> each gate has a station in the middle that can be held like a system (it yields 1 fuel). Crossing takes two moves, in and out. Entering a station costs a fuel toll, paid to whoever holds it. Trade partners cross free.</li>
     <li><b>Fog of war:</b> you only see fleets in and next to your systems and fleets.</li>
     <li><b>Nobody is knocked out:</b> a house with no systems can build at the Concord capital.</li>
     <li><b>Missing a round:</b> standing orders cover the first missed round; from the second, a Concord steward runs your house (settings in "While you're away", under the map).</li>
@@ -946,8 +946,9 @@ const RULES = {
   GARRISON: { base: 2, varkas: 3 },
   // prestige awards and penalties
   P: { system: 1, win: 5, capture: 2, repair: 2, topRepair: 3, objective: 25, synod: 1, censure: 10, betray: 10, sanction: 5 },
-  // gate tolls: fuel paid to whoever holds the system on the far side of a gate
+  // gate tolls: fuel paid to whoever holds the gate station (in old saves without stations, the system on the far side)
   TOLL: 1,
+  STATION_FUEL: 1, // fuel a gate station yields each round
   // diplomacy
   // honour: +1 when a binding treaty (non-aggression, compact, tribute or backing) of 5+ rounds runs its full term
   HONOUR: { start: 5, max: 10, complete: 1, minRounds: 5, breach: -1, betray: -3, endBonus: 3, lowFee: 3, untrusted: 2 },
@@ -1097,12 +1098,14 @@ function laneBetween(g, a, b) { return g.lanes.find(l => (l.a === a && l.b === b
 function neighbours(g, id) {
   const out = [];
   for (const l of g.lanes) {
+    if (l.via != null) continue;                     // a gate with a station: fleets go through the station
     if (l.gate && !l.lit) continue;
+    if (l.spur != null && !g.lanes[l.spur].lit && id !== g.lanes[l.spur].via) continue; // a dark gate: you can leave its station, not enter
     if (l.a === id) out.push(l.b); else if (l.b === id) out.push(l.a);
   }
   return out;
 }
-// Toll for house h arriving at system `to` through a gate: paid in fuel to the system's holder.
+// Toll for house h arriving at system `to` through a gate (the gate station, where there is one): paid in fuel to its holder.
 function tollFor(g, h, to) {
   if (g.effects.openLanes) return { toll: 0, payee: null };
   const owner = g.systems[to].owner;
@@ -1113,12 +1116,18 @@ function tollFor(g, h, to) {
 }
 function canMove(g, f, to) {
   const l = laneBetween(g, f.sys, to);
-  if (!l) return { ok: false, why: 'not connected' };
-  if (l.gate && !l.lit) return { ok: false, why: 'the gate is dark' };
-  if (l.gate && g.effects.embargo === f.house && f.house !== 'kestrel') return { ok: false, why: 'your house is under embargo' };
-  if (l.gate && g.effects.closed === l.id && f.house !== 'solenne' && !treatyBetween(g, f.house, 'solenne')) return { ok: false, why: "the gate is sealed by Solenne's writ" };
-  const t = l.gate ? tollFor(g, f.house, to) : { toll: 0, payee: null };
-  return { ok: true, toll: t.toll, payee: t.payee, gate: l.gate };
+  if (!l || l.via != null) return { ok: false, why: 'not connected' };
+  let G = l.gate ? l : null;                         // the gate this move enters, if any
+  if (l.spur != null) {
+    const gl = g.lanes[l.spur];
+    if (to === gl.via) G = gl;                       // entering a gate station: the gate's rules and toll apply
+    else return { ok: true, toll: 0, payee: null, gate: false }; // leaving a station is free, even through a dark gate
+  }
+  if (G && !G.lit) return { ok: false, why: 'the gate is dark' };
+  if (G && g.effects.embargo === f.house && f.house !== 'kestrel') return { ok: false, why: 'your house is under embargo' };
+  if (G && g.effects.closed === G.id && f.house !== 'solenne' && !treatyBetween(g, f.house, 'solenne')) return { ok: false, why: "the gate is sealed by Solenne's writ" };
+  const t = G ? tollFor(g, f.house, to) : { toll: 0, payee: null };
+  return { ok: true, toll: t.toll, payee: t.payee, gate: !!G };
 }
 function baseVisible(g, h) {
   const v = new Set([0]);
@@ -1813,7 +1822,7 @@ function noteAggressor(g, victim, attacker) {
 }
 
 // ---------- Map ----------
-function makeMap(seed) {
+function makeMap(seed, stations) {
   const r = mulberry32(hashStr('map' + seed));
   const cx = W / 2, cy = H / 2 + 6;
   const systems = [{ id: 0, name: 'Concord', x: cx, y: cy, cluster: -1, capital: true, yields: { c: 0, f: 0, i: 0 }, owner: null, since: 0 }];
@@ -1850,6 +1859,16 @@ function makeMap(seed) {
     const [a, b] = closest([systems[0]], inCluster(c));
     lanes.push({ id: lanes.length, a, b, gate: true, lit: true, name: GATE_NAMES[gi++] + ' Gate' });
   }
+  // Gate stations (John's playtest, Dec 2026): each gate gets a holdable station at its middle, so crossing takes two steps
+  // and a neighbour's first conquest can be the gate rather than your doorstep. The gate lane itself stays as the record of
+  // the gate (lit or dark, failing, sealed); `via` marks that fleets go through the station, along two `spur` lanes.
+  if (stations) for (const l of lanes.filter(x => x.gate)) {
+    const A = systems[l.a], B = systems[l.b];
+    const st = { id: systems.length, name: l.name, cluster: -1, station: l.id, owner: null, since: 0,
+      x: Math.round((A.x + B.x) / 2), y: Math.round((A.y + B.y) / 2), yields: { c: 0, f: RULES.STATION_FUEL, i: 0 } };
+    systems.push(st); l.via = st.id;
+    lanes.push({ id: lanes.length, a: l.a, b: st.id, gate: false, spur: l.id }, { id: lanes.length + 1, a: st.id, b: l.b, gate: false, spur: l.id });
+  }
   return { systems, lanes };
 }
 
@@ -1861,7 +1880,7 @@ function startGrid(h) {
   return grid;
 }
 function newGame(opts) {
-  const map = makeMap(opts.seed);
+  const map = makeMap(opts.seed, opts.stations !== false);
   const g = { v: 3, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || null, learn: !!opts.learn, over: false, result: null,
     systems: map.systems, lanes: map.lanes, houses: {}, fleets: [], nextFleet: 1, effects: {}, log: [], last: null, decree: null, dim: -1, dimNext: -1, need: 0, darkCount: 0,
     treaties: [], nextTreaty: 1, inbox: [], nextEnvoy: 1, counters: {}, pendingEv: [], autoMotions: [], agenda: null, dlog: [], history: [], mandateQ: [] };
@@ -2190,7 +2209,7 @@ function resolveRound(g, humanOrders) {
     }
     if (built.length) say((orders[h].steward ? 'Your steward built ' : hname(h) + ' builds ') + built.join(', ') + ' at ' + sys.name + '.', [h], orders[h].steward ? 'care' : 'build', a.sys);
   }
-  // 3. Moves (simultaneous). Gate tolls go to whoever holds the far side.
+  // 3. Moves (simultaneous). Gate tolls go to whoever holds the gate station (or the far side, in old saves).
   const tolls = {};
   for (const h of hs) for (const a of orders[h].actions) if (a.type === 'move') {
     const f = g.fleets.find(x => x.id === a.fleet && x.house === h);
@@ -2341,7 +2360,7 @@ function resolveRound(g, humanOrders) {
       if (g.houses.synod) { const S = g.houses.synod; S.faith = (S.faith || 0) + 1; if ((S.faith - 1) % RULES.TWIST.faithPrestigeEvery === 0) S.prestige += RULES.P.synod; if (S.faith % RULES.TWIST.faithEvery === 0) bump('synod', 1, 'pilgrims at ' + gate.name); }
     } else {
       gate.lit = false; gate.darkRound = round; g.darkCount++;
-      for (const o of new Set([g.systems[gate.a].owner, g.systems[gate.b].owner])) if (o) bump(o, -1, gate.name + ' went dark');
+      for (const o of new Set([g.systems[gate.a].owner, g.systems[gate.b].owner, gate.via != null ? g.systems[gate.via].owner : null])) if (o) bump(o, -1, gate.name + ' went dark');
       say(gate.name + ' goes dark: only ' + (Math.round(total * 10) / 10) + ' of ' + g.need + ' fuel arrived. ' + g.darkCount + ' of ' + RULES.DARK_LIMIT + ' gates are dark.', 'all', 'dark');
     }
   }
@@ -2976,6 +2995,7 @@ function drawMap(dt) {
   C.globalAlpha = 1;
   // lanes
   for (const l of game.lanes) {
+    if (l.spur != null) continue; // a station sits on its gate lane, which is drawn whole
     const a = sysAt(l.a), b = sysAt(l.b);
     if (!l.gate) dline(a.x, a.y, b.x, b.y, '#2c3a72', 3, 0);
     else if (!l.lit) dline(a.x, a.y, b.x, b.y, '#3a2030', 5, 0);
@@ -3010,7 +3030,7 @@ function drawMap(dt) {
   for (const s of game.systems) {
     const r = sysR(s), seen = V.has(s.id);
     if (s.capital) { pellipse(s.x, s.y + 1, r + 6, 3, '#8a5a14', 1); }
-    C.drawImage(planetSprite(sysKind(s), r, !seen), s.x - r - 1, s.y - r - 1);
+    if (s.station == null) C.drawImage(planetSprite(sysKind(s), r, !seen), s.x - r - 1, s.y - r - 1); // a station is drawn as its gate ring
     if (s.capital) { C.fillStyle = '#e8b33c'; for (let k = -r - 6; k <= r + 6; k++) if (Math.abs(k) > r) C.fillRect(s.x + k, s.y + 1, 1, 1); }
     if (s.owner) {
       const pal = HOUSES[s.owner].pal;
@@ -3119,12 +3139,13 @@ function presentMap() {
   }
   // the failing gate
   const fl = game.lanes[game.dim];
-  if (fl && fl.lit) { const a = sysAt(fl.a), b = sysAt(fl.b); label('FAILING', sx((a.x + b.x) / 2), sy((a.y + b.y) / 2 + 6), 11 * fit, '#ffb03a', true); }
+  if (fl && fl.lit) { const a = sysAt(fl.a), b = sysAt(fl.b); label('FAILING', sx((a.x + b.x) / 2), sy((a.y + b.y) / 2 + (fl.via != null ? -20 : 6)), 11 * fit, '#ffb03a', true); }
 }
 const mapFx = [];
 function housePos(h) { const home = sysAt(game.houses[h].home); if (home.owner === h) return home; return game.systems.find(s => s.owner === h) || null; }
 function drawGateRing(l) {
   const a = sysAt(l.a), b = sysAt(l.b), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  if (l.via != null) { const st = sysAt(l.via); C.fillStyle = '#0b1028'; C.fillRect(mx - 6, my - 6, 13, 13); pellipse(mx, my, 7, 7, st.owner ? HOUSES[st.owner].pal.mid : '#33407a', 1); } // the station's dock, edged in its holder's colour
   if (!l.lit) { for (let i = 0; i < 10; i += 2) { const an = i / 10 * 6.2832 + 0.3; px(mx + Math.cos(an) * 4, my + Math.sin(an) * 4, '#5a3a4a'); } return; }
   const failing = l.id === game.dim, spin = reduceMotion ? 0 : now * (failing ? 2.5 : 0.8);
   C.fillStyle = OUTLINE; C.fillRect(mx - 1, my - 1, 3, 3);
@@ -3351,7 +3372,7 @@ function renderSel() {
   const rivals = seen ? game.fleets.filter(f => f.sys === s.id && f.house !== h && squads(f) > 0) : [];
   const sel = game.fleets.find(f => f.id === ui.selFleet && f.house === h);
   let html = `<div class="row between"><b style="font-size:16px">${esc(s.name)}</b>${s.owner ? `<span class="row">${swatch(s.owner)}<span class="muted">${HOUSES[s.owner].short}${s.owner === h ? ' (you)' : ''}</span></span>` : '<span class="muted">Unclaimed</span>'}</div>
-    <dl class="kv"><dt>Region</dt><dd>${s.capital ? 'The Concord capital (neutral, no battles)' : CLUSTER_NAMES[s.cluster]}</dd><dt>Yields</dt><dd>${yl} a round</dd>${!seen ? '<dt>Scouting</dt><dd>Out of sight: fleets here are hidden</dd>' : ''}
+    <dl class="kv"><dt>Region</dt><dd>${s.capital ? 'The Concord capital (neutral, no battles)' : s.station != null ? `Gate station between ${esc(sysAt(game.lanes[s.station].a).name)} and ${esc(sysAt(game.lanes[s.station].b).name)}${game.lanes[s.station].lit ? '' : ' (the gate is dark: fleets can leave, not enter)'}` : CLUSTER_NAMES[s.cluster]}</dd>${s.station != null ? '<dt>Toll</dt><dd>Fleets entering pay its holder a fuel toll</dd>' : ''}<dt>Yields</dt><dd>${yl} a round</dd>${!seen ? '<dt>Scouting</dt><dd>Out of sight: fleets here are hidden</dd>' : ''}
       ${s.owner && !s.capital ? `<dt>Militia</dt><dd>${militiaNeed(game, s.owner)}+ squadrons needed to take it${s.owner !== h ? (hasClaim(game, h, s.owner) || s.prev === h ? ' (you have a claim)' : ' (no claim: costs you 1 mandate)') : ''}</dd>` : ''}
       ${isRestless(game, s) ? `<dt>Restless</dt><dd>Recently conquered: yields nothing until round ${s.restless + 1}</dd>` : ''}</dl>`;
   if (mine.length) html += `<h3>Your fleets here</h3><div class="fleets">${mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)}<br><small>${squads(f)} squadrons · ${DOCTRINES[f.doctrine].name}</small></span><small>${moveOrderFor(f.id) ? '→ ' + esc(sysAt(moveOrderFor(f.id).to).name) : ''}</small></button>`).join('')}</div>`;
@@ -3422,7 +3443,7 @@ function fleetsHtml() {
   const tabs = `<div class="substeps" role="group" aria-label="Fleet orders">${FSUB.map(([k, l]) => `<button data-fsub="${k}" aria-pressed="${sub === k}">${l}${k === 'move' && moves ? ` <span class="ok">${moves}</span>` : k === 'build' && builds ? ' <span class="ok">✓</span>' : ''}</button>`).join('')}</div>`;
   let body = '';
   if (sub === 'move') {
-    body = `<p class="muted">Moving a fleet one step along a lane uses <b>1 order</b>. Crossing a gate costs a fuel toll, paid to whoever holds the far side. Fleets that end the round with a rival fight it.</p>
+    body = `<p class="muted">Moving a fleet one step along a lane uses <b>1 order</b>. Crossing a gate takes two moves: into its station, then out. Entering the station costs a fuel toll, paid to whoever holds it. Fleets that end the round with a rival fight it.</p>
       ${mine.length ? mine.map(f => {
         const mv = moveOrderFor(f.id), active = ui.mode === 'move' && ui.selFleet === f.id;
         return `<div class="mvrow${active ? ' active' : ''}"><img alt="" src="${iconURL(h, topHull(f))}"><span><b>${esc(f.name)}</b> <small class="muted">at ${esc(sysAt(f.sys).name)} · ${squads(f)} squadrons</small><br><small>${mv ? `<span style="color:var(--gold)">Moving to ${esc(sysAt(mv.to).name)}</span>` : '<span class="muted">Holding position</span>'}</small></span>
@@ -4124,7 +4145,7 @@ function briefing() {
       <li><b>Claim systems.</b> End a round with a fleet in an unclaimed system and it becomes yours. Start with the ones next to your home.</li>
       <li><b>Planets pay resources:</b> gold ones credits (to build ships), blue ones fuel (for gate tolls), purple ones influence (used later).</li>
       <li><b>Who holds what:</b> a small flag in a house's colour sits on each system it holds, a ring marks each home, and each house's name is written at its home.</li>
-      <li><b>Gates</b> (spinning rings on the long lanes) are shortcuts between regions. Crossing one costs a fuel toll, paid to whoever holds the far side.</li>
+      <li><b>Gates</b> (spinning rings on the long lanes) are shortcuts between regions. Each has a <b>station</b> in the middle that you can hold like a system: crossing takes two moves, and entering the station costs a fuel toll, paid to whoever holds it. A station is a good first line of defence.</li>
       <li>Rival fleets that end a round in the same system fight automatically. Each turn, the panel on the right walks you through the steps.</li></ul>
     <div class="row"><button class="btn primary" id="reportClose">Start planning</button><button class="btn" id="briefHow">How to play</button></div>`;
     $('report').showModal(); return;
