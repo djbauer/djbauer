@@ -1253,14 +1253,14 @@ function settleUltimatum(g, h, o, sid, accept, log) {
     queueMandate(g, o, -1, 'ceded ' + s.name);
     remember(g, o, h, -2, hname(h) + ' forced us to cede ' + s.name);
     log(hname(o) + ' bows to the ultimatum and cedes ' + s.name + ' to ' + hname(h) + '.', 'all', 'capture', sid);
-    if (g.human === h || g.human === o) dnote(g, g.human === h ? o : h, hname(o) + ' ceded ' + s.name + ' under the ultimatum.');
+    dnoteBoth(g, h, o, hname(o) + ' ceded ' + s.name + ' under the ultimatum.');
     return true;
   }
   addClaim(g, h, o, RULES.CLAIM.attack);
   queueMandate(g, h, 1, hname(o) + ' defied our ultimatum');
   remember(g, o, h, -1.5, hname(h) + ' threatened us');
   log(hname(o) + ' rejects the ultimatum over ' + s.name + '. ' + hname(h) + ' now has a claim on ' + hname(o) + ', and its people rally.', 'all', 'council');
-  if (g.human === h || g.human === o) dnote(g, g.human === h ? o : h, hname(o) + ' rejected the ultimatum over ' + s.name + '.');
+  dnoteBoth(g, h, o, hname(o) + ' rejected the ultimatum over ' + s.name + '.');
   return false;
 }
 // Deliver now. A computer house answers at once; a player answers from the envoy inbox during their turn.
@@ -1291,7 +1291,9 @@ function remember(g, h, o, d, text) {
 }
 function honourLabel(n) { return n <= RULES.HONOUR.untrusted ? 'Oathbreaker' : n <= 4 ? 'Doubted' : n <= 7 ? 'Respected' : 'Renowned'; }
 function sealFee(g, h) { return (g.houses[h].honour <= RULES.HONOUR.lowFee ? 2 : 1) + (h === 'synod' ? 1 : 0); }
-function dnote(g, other, text) { if (g.human && other !== g.human) { g.dlog.push({ round: g.round, with: other, text }); if (g.dlog.length > 150) g.dlog.shift(); } }
+// Diplomacy notes: each player's private record of dealings with each house (the Talk dialog shows it). Computer houses keep none.
+function dnoteFor(g, me, other, text) { if (g.houses[me] && !g.houses[me].ai && me !== other) { g.dlog.push({ round: g.round, h: me, with: other, text }); if (g.dlog.length > 150 * Math.max(1, houseKeys(g).filter(k => !g.houses[k].ai).length)) g.dlog.shift(); } }
+function dnoteBoth(g, a, b, text) { dnoteFor(g, a, b, text); dnoteFor(g, b, a, text); }
 function turnLog(g) { return (text, vis = 'all', kind = 'info', sys = null) => g.pendingEv.push({ text, vis, kind, sys, round: g.round }); }
 function ongoingClauses(terms) { return ['nap', 'trade', 'sight', 'compact', 'backing', 'tribute', 'loan'].filter(c => terms[c]); }
 // Each round's repayment on a Meridian loan: the loan plus interest, spread over the treaty's rounds.
@@ -1349,7 +1351,7 @@ function sealTreaty(g, a, b, terms, log) {
   g.houses[a].stats.treaties++; g.houses[b].stats.treaties++;
   log(hname(a) + ' and ' + hname(b) + ' seal a treaty: ' + termsText(a, b, terms) + ', for ' + terms.rounds + ' rounds.', 'all', 'treaty');
   if (terms.gift) log(hname(terms.gift.from) + ' paid ' + terms.gift.amt + ' ' + terms.gift.res + ' to seal the deal (private).', [a, b], 'treaty');
-  if (g.human === a || g.human === b) dnote(g, g.human === a ? b : a, 'Treaty sealed: ' + termsText(a, b, terms, true) + ', for ' + terms.rounds + ' rounds.');
+  dnoteBoth(g, a, b, 'Treaty sealed: ' + termsText(a, b, terms, true) + ', for ' + terms.rounds + ' rounds.');
   return t;
 }
 function breach(g, h, partner, what, log) {
@@ -1375,7 +1377,7 @@ function betray(g, h, o, log) {
   for (const k of houseKeys(g)) if (k !== h && k !== o) remember(g, k, h, -2, hname(h) + ' betrayed ' + hname(o));
   log(hname(h) + ' betrays its treaty with ' + hname(o) + '! (−3 honour, −' + RULES.P.betray + ' prestige. ' + hname(o) + ' earns double prestige for victories over ' + hname(h) + ' for ' + RULES.GRIEVANCE + ' rounds.)', 'all', 'betray');
   g.autoMotions.push({ type: 'sanction', target: h, by: null, inf: RULES.SANCTION_WEIGHT, why: 'a treaty breaker' });
-  if (g.human === h || g.human === o) dnote(g, g.human === h ? o : h, hname(h) + ' betrayed the treaty.');
+  dnoteBoth(g, h, o, hname(h) + ' betrayed the treaty.');
 }
 function denounce(g, h, o, log) {
   const t = treatyBetween(g, h, o);
@@ -1383,7 +1385,7 @@ function denounce(g, h, o, log) {
   t.endNow = true; t.denouncedBy = h;
   remember(g, o, h, -1.5, hname(h) + ' denounced our treaty');
   log(hname(h) + ' denounces its treaty with ' + hname(o) + '. It stays in force this round, then ends.', 'all', 'treaty');
-  if (g.human === h || g.human === o) dnote(g, g.human === h ? o : h, hname(h) + ' denounced the treaty (ends after this round).');
+  dnoteBoth(g, h, o, hname(h) + ' denounced the treaty (ends after this round).');
 }
 
 // How much a treaty is worth to computer house x (dealing with y), in rough credits. Returns reasons to quote.
@@ -1485,7 +1487,7 @@ function deliverProposal(g, from, p, log) {
     return;
   }
   const ans = aiEvaluate(g, to, from, terms);
-  if (g.human === from) dnote(g, to, 'You proposed ' + deal + '. ' + ans.text);
+  dnoteFor(g, from, to, 'You proposed ' + deal + '. ' + ans.text);
   if (ans.accept) { sealTreaty(g, from, to, terms, log); log('Your envoy to ' + hname(to) + ': ' + ans.text + ' The treaty is in force from this round.', [from], 'reply'); return; }
   if (ans.counter && termsValid(g, to, from, ans.counter).ok) {
     g.inbox = g.inbox.filter(e => !(e.from === to && e.to === from));
@@ -1503,7 +1505,7 @@ function proposeTreaty(g, from, to, terms) {
   if (R.heard === g.round) return { result: 'rejected', text: hname(to) + ' will hear no more proposals from you until next round.' };
   R.heard = g.round;
   const ans = aiEvaluate(g, to, from, terms);
-  dnote(g, to, 'You proposed ' + termsText(from, to, terms, true) + ' for ' + terms.rounds + ' rounds. ' + ans.text);
+  dnoteFor(g, from, to, 'You proposed ' + termsText(from, to, terms, true) + ' for ' + terms.rounds + ' rounds. ' + ans.text);
   if (ans.accept) { sealTreaty(g, from, to, terms, turnLog(g)); return { result: 'accepted', text: ans.text }; }
   if (ans.counter) { g.counters[to] = ans.counter; return { result: 'countered', text: ans.text, counter: ans.counter }; }
   remember(g, to, from, -0.3, null);
@@ -1518,26 +1520,32 @@ function acceptCounter(g, from, to) {
   sealTreaty(g, from, to, c, turnLog(g));
   return { ok: true, text: 'Treaty sealed with ' + hname(to) + '.' };
 }
-// The player answers an envoy (a computer house's proposal) from the inbox.
-function answerEnvoy(g, id, accept) {
+// A player answers an envoy (a proposal or ultimatum) waiting in their inbox. In the single-player prototype this happens
+// during the turn; in multiplayer, answers are orders (orders.answers) applied when the round resolves.
+function answerEnvoy(g, id, accept, who) {
   const p = g.inbox.find(e => e.id === id);
   if (!p) return { ok: false, text: 'That envoy has left.' };
+  const me = p.to || g.human;
+  if (who && who !== me) return { ok: false, text: 'That envoy is not for you.' };
+  const replyTo = !g.houses[p.from].ai ? (text => turnLog(g)(text, [p.from], 'reply')) : null; // tell a player how their envoy was received
   if (p.ultimatum != null) {
     g.inbox = g.inbox.filter(e => e !== p);
-    const ceded = settleUltimatum(g, p.from, g.human, p.ultimatum, accept, turnLog(g));
+    const ceded = settleUltimatum(g, p.from, me, p.ultimatum, accept, turnLog(g));
     return { ok: true, text: ceded ? 'You ceded ' + g.systems[p.ultimatum].name + ' to ' + hname(p.from) + '.' : 'You refused the ultimatum. ' + hname(p.from) + ' now has a claim on you.' };
   }
   if (accept) {
-    const valid = termsValid(g, p.from, g.human, p.terms);
-    if (!valid.ok) return { ok: false, text: cap(valid.why) + '.' };
+    const valid = termsValid(g, p.from, me, p.terms);
+    if (!valid.ok) { if (replyTo && who) { g.inbox = g.inbox.filter(e => e !== p); replyTo('Your envoy to ' + hname(me) + ': they agreed, but the deal fell through (' + valid.why + ').'); } return { ok: false, text: cap(valid.why) + '.' }; }
     g.inbox = g.inbox.filter(e => e !== p);
-    sealTreaty(g, p.from, g.human, p.terms, turnLog(g));
+    sealTreaty(g, p.from, me, p.terms, turnLog(g));
+    if (replyTo) replyTo('Your envoy to ' + hname(me) + ': they accept. The treaty is in force from this round.');
     return { ok: true, text: 'Treaty sealed with ' + hname(p.from) + '.' };
   }
   g.inbox = g.inbox.filter(e => e !== p);
-  const demand = p.terms.tribute && p.terms.tribute.from === g.human;
-  remember(g, p.from, g.human, demand ? -2.5 : -0.5, demand ? 'you refused our demand' : null);
-  dnote(g, p.from, 'You declined their proposal.' + (demand ? ' They will remember it.' : ''));
+  const demand = p.terms.tribute && p.terms.tribute.from === me;
+  remember(g, p.from, me, demand ? -2.5 : -0.5, demand ? 'you refused our demand' : null);
+  dnoteFor(g, me, p.from, 'You declined their proposal.' + (demand ? ' They will remember it.' : ''));
+  if (replyTo) replyTo('Your envoy to ' + hname(me) + ': they declined.');
   return { ok: true, text: 'You sent the envoy away.' };
 }
 // What a computer house proposes this round (to a computer house or to the player), if anything.
@@ -1593,10 +1601,10 @@ function aiDiplomacy(g, log, opening) {
       if (ans.accept) sealTreaty(g, x, p.to, p.terms, log);
       else if (ans.counter && termsValid(g, x, p.to, ans.counter).ok && aiValue(g, x, p.to, ans.counter).v >= 0) sealTreaty(g, x, p.to, ans.counter, log);
       else rel(g, x, p.to).rejected = g.round;
-    } else if (!g.inbox.some(e => e.from === x)) {
+    } else if (!g.inbox.some(e => e.from === x && (e.to || g.human) === p.to)) {
       g.inbox.push({ id: g.nextEnvoy++, from: x, to: p.to, terms: p.terms, text: p.text, round: g.round });
       log('An envoy from ' + hname(x) + ' has arrived with a proposal.', [p.to], 'envoy');
-      dnote(g, x, p.text);
+      dnoteFor(g, p.to, x, p.text);
     }
   }
 }
@@ -2155,6 +2163,9 @@ function resolveRound(g, humanOrders) {
       : (me.missed === 1 || g.absence === 'standing') ? standingOrders(g, h) : caretakerOrders(g, h);
   }
   for (const h of hs) orders[h].actions = (orders[h].actions || []).slice(0, ordersFor(g, h));
+  // Players' answers to envoys in their inbox (multiplayer: answers are orders, applied before anything else this round)
+  for (const h of hs) if (given[h]) for (const an of given[h].answers || []) answerEnvoy(g, an.id, !!an.accept, h);
+  ev.push(...g.pendingEv); g.pendingEv = [];
   if (!learnOn(g, 'home')) for (const h of hs) { orders[h].taxes = 'normal'; orders[h].actions = orders[h].actions.filter(a => a.type !== 'govern'); }
   for (const h of hs) if (TAXES.includes(orders[h].taxes)) g.houses[h].taxes = orders[h].taxes;
   // Mandate changes are collected through the round and applied together at the end (step 10)
@@ -2428,7 +2439,7 @@ function resolveRound(g, humanOrders) {
         remember(g, p, q, 2, hname(q) + ' kept our treaty to the end');
       }
       say('The treaty between ' + hname(t.a) + ' and ' + hname(t.b) + ' ran its full term.' + (earns ? ' Both gain 1 honour.' : ''), 'all', 'treaty');
-      if (g.human === t.a || g.human === t.b) dnote(g, g.human === t.a ? t.b : t.a, 'Our treaty ran its full term' + (earns ? ' (+1 honour each).' : '.'));
+      dnoteBoth(g, t.a, t.b, 'Our treaty ran its full term' + (earns ? ' (+1 honour each).' : '.'));
     }
   }
   // Whisper campaigns (Nyx): a house loses 1 mandate and never learns who did it
