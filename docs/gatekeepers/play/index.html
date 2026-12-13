@@ -223,6 +223,11 @@ dialog::backdrop { background: rgba(4, 6, 16, .78); }
 .housepick { display: grid; gap: 5px; text-align: left; padding: 11px 12px; background: var(--panel-2); border: 2px solid transparent; }
 .housepick[aria-pressed="true"] { border-color: var(--gold); background: #1d2756; }
 .housepick .top { display: flex; align-items: center; gap: 8px; }
+.housepick.taken { opacity: .5; filter: grayscale(.7); }
+.housepick.taken[aria-pressed="true"] { opacity: .8; }
+.housepick .tag { justify-self: start; font-size: 13px; padding: 1px 8px; border-radius: 10px; background: #0d1230; color: var(--muted); }
+.housepick.taken .tag { background: #3a1c24; color: #ffb3a8; }
+.housepick.mine .tag { background: var(--gold); color: #1a1530; font-weight: 600; }
 .housepick b { font-weight: 600; font-size: 16px; }
 .housepick span { font-size: 14px; color: var(--muted); line-height: 1.35; }
 .housepick .rates { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: center; margin-top: 2px; }
@@ -4396,12 +4401,13 @@ function renderLobby() {
   const sel = L.sel, holder = takenBy[sel];
   const startAt = online.info.deadline.startsWith('9999') ? '' : `, or at ${new Date(online.info.deadline).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })} (anyone who hasn't picked by then gets a free house at random)`;
   const stillChoosing = online.players.filter(p => !isHouse(p.house));
-  const who = k => !takenBy[k] ? 'Free' : k === mine ? '<b style="color:var(--gold)">Your house</b>' : `Taken by ${esc(takenBy[k].name)}`;
+  const who = k => !takenBy[k] ? 'Free' : k === mine ? 'Your house' : `Taken by ${esc(takenBy[k].name)}`;
+  const cls = k => 'housepick' + (k === mine ? ' mine' : takenBy[k] ? ' taken' : '');
   $('setupBody').innerHTML = `<h2 id="h-setup">${esc(online.info.name)}: pick your house</h2>
     <p class="muted">Welcome, ${esc(online.name)}. Rival houses fight for power in a fallen star empire while the jump gates that hold it together go dark one by one. Each player picks a different house, first come, first served; the computer plays the houses nobody picks. You can change your pick until the game starts.</p>
     <p class="muted">${lobbyRules()}</p>
-    <div class="houses">${HOUSE_KEYS.map(k => `<button class="housepick" data-lobby-house="${k}" aria-pressed="${sel === k}"><span class="top">${swatch(k)}<b>${HOUSES[k].name}</b></span><span>${HOUSES[k].tag}</span>
-      <span class="rates"><span>Fleets</span>${pips(PROFILE[k].rate.fleets)}<span>Diplomacy</span>${pips(PROFILE[k].rate.diplomacy)}<span>Home front</span>${pips(PROFILE[k].rate.home)}</span><span>${who(k)}</span></button>`).join('')}</div>
+    <div class="houses">${HOUSE_KEYS.map(k => `<button class="${cls(k)}" data-lobby-house="${k}" aria-pressed="${sel === k}" aria-label="${HOUSES[k].name}: ${who(k)}"><span class="top">${swatch(k)}<b>${HOUSES[k].name}</b></span><span>${HOUSES[k].tag}</span>
+      <span class="rates"><span>Fleets</span>${pips(PROFILE[k].rate.fleets)}<span>Diplomacy</span>${pips(PROFILE[k].rate.diplomacy)}<span>Home front</span>${pips(PROFILE[k].rate.home)}</span><span class="tag">${who(k)}</span></button>`).join('')}</div>
     <div class="box"><div class="row">${swatch(sel)}<b>${HOUSES[sel].name}</b><span class="muted">${PROFILE[sel].style}</span></div>${profileHtml(sel)}</div>
     <div class="row">${sel === mine ? `<b style="color:var(--gold)">You play ${HOUSES[sel].name}.</b>` : holder ? `<span class="muted">${esc(holder.name)} has this house. Pick a free one.</span>`
       : `<button class="btn primary" id="claimHouse">${isHouse(mine) ? 'Switch to' : 'Play'} ${HOUSES[sel].name}</button>`}<button class="btn" id="setupHow">How to play</button></div>
