@@ -1913,17 +1913,19 @@ function startGrid(h) {
 }
 function newGame(opts) {
   const map = makeMap(opts.seed, opts.stations !== false);
-  const g = { v: 3, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || null, learn: !!opts.learn, over: false, result: null,
+  const g = { v: 3, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || (opts.players && opts.players[0]) || null, learn: !!opts.learn, over: false, result: null,
     systems: map.systems, lanes: map.lanes, houses: {}, fleets: [], nextFleet: 1, effects: {}, log: [], last: null, decree: null, dim: -1, dimNext: -1, need: 0, darkCount: 0,
     treaties: [], nextTreaty: 1, inbox: [], nextEnvoy: 1, counters: {}, pendingEv: [], autoMotions: [], agenda: null, dlog: [], history: [], mandateQ: [] };
   const r = mulberry32(hashStr('setup' + opts.seed));
-  let keys = shuffle(HOUSE_KEYS.filter(k => k !== opts.human), r);
-  if (opts.human) keys.unshift(opts.human);
+  // opts.players: every house that has a player (multiplayer); the computer fills the rest. opts.human alone is one player.
+  const fixed = opts.players || (opts.human ? [opts.human] : []);
+  let keys = shuffle(HOUSE_KEYS.filter(k => !fixed.includes(k)), r);
+  keys.unshift(...fixed);
   keys = keys.slice(0, opts.nHouses || 7).sort((a, b) => HOUSE_KEYS.indexOf(a) - HOUSE_KEYS.indexOf(b));
   for (const k of keys) {
     const c = HOUSE_KEYS.indexOf(k), home = g.systems.find(s => s.homeOf === c);
     home.owner = k; home.since = 1;
-    g.houses[k] = { key: k, ai: k !== opts.human, credits: RULES.START.credits, fuel: RULES.START.fuel, influence: RULES.START.influence, prestige: 0,
+    g.houses[k] = { key: k, ai: !fixed.includes(k), credits: RULES.START.credits, fuel: RULES.START.fuel, influence: RULES.START.influence, prestige: 0,
       honour: k === 'nyx' ? RULES.TWIST.nyxHonour : RULES.HONOUR.start, mandate: k === 'ashgrove' ? RULES.MANDATE.ashgrove : RULES.MANDATE.start, taxes: 'normal', claims: {}, lastLoot: 1, usedGambit: 0,
       home: home.id, rel: {}, stats: { wins: 0, repaired: 0, captures: 0, treaties: 0, completed: 0, betrayals: 0, breaches: 0, governed: 0 }, objective: null,
       standing: { ...STANDING_DEFAULT }, missed: 0, awayStart: null, awayAggressors: [] };
@@ -4179,6 +4181,7 @@ function openSetup() {
 }
 $('setup').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (online) { lobbyClick(t); return; }
   if (t.dataset.house) setup.house = t.dataset.house;
   if (t.dataset.n) setup.n = +t.dataset.n;
   if (t.dataset.rounds) setup.rounds = +t.dataset.rounds;
@@ -4283,7 +4286,7 @@ async function onlineStart() {
   $('msgBtn').hidden = false; $('histBtn').hidden = false;
   $('footer').textContent = 'Gatekeepers multiplayer. Your link is your key to your house: keep it private. If it leaks, ask David for a new one.';
   onlineMessage('Gatekeepers', 'Connecting to the game…');
-  try { onlineLoad(await api('GET', '/api/game'), true); }
+  try { const d = await api('GET', '/api/game'); if (d.lobby) openLobby(d); else onlineLoad(d, true); }
   catch (e) { onlineMessage("Can't open the game", esc(e.message)); }
   setInterval(() => { if (!document.hidden) onlinePoll(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) onlinePoll(); });
@@ -4291,6 +4294,8 @@ async function onlineStart() {
 }
 // Put the server's view on screen. `orders` are this player's saved orders for the round, if any.
 function onlineLoad(d, first) {
+  if (d.lobby) { openLobby(d); return; }
+  if (online.lobby) { online.lobby = null; $('msgBtn').hidden = false; $('histBtn').hidden = false; }
   online.info = d.game; online.players = d.players; online.submitted = d.submitted; online.house = d.house;
   online.msgs = d.messages || [];
   online.lastMsg = online.msgs.length ? online.msgs[online.msgs.length - 1].id : 0;
@@ -4368,12 +4373,64 @@ async function pushOrders(submit) {
     renderAll();
   }
 }
+// ---------- Before the game: each player claims a house ----------
+// Seats are 'seat-1', 'seat-2'... until their player picks a house. The Pi starts the game once all have picked
+// (or at the start time); the regular page takes over from there.
+const isHouse = h => HOUSE_KEYS.includes(h);
+function openLobby(d) {
+  online.info = d.game; online.players = d.players; online.house = d.house; online.name = d.name;
+  online.lobby = online.lobby || { sel: null };
+  $('msgBtn').hidden = true; $('histBtn').hidden = true;
+  $('eyebrowTxt') && ($('eyebrowTxt').textContent = 'Gatekeepers · ' + d.game.name);
+  renderLobby();
+}
+function lobbyRules() {
+  const S = online.info.settings || {};
+  const pace = S.everyHours ? `a round every ${S.everyHours} hours` : `a round a day, due at ${S.deadlineHour ?? 20}:00 (${(S.timeZone || 'America/Chicago').split('/').pop().replace(/_/g, ' ')} time)`;
+  return `${S.houses || 7} houses, ${S.rounds || 30} rounds, ${pace}${S.learn ? '. A learning game: you start with fleets and the map, and the other parts switch on as it goes' : ''}.`;
+}
+function renderLobby() {
+  const L = online.lobby, mine = online.house, takenBy = {};
+  for (const p of online.players) if (isHouse(p.house)) takenBy[p.house] = p;
+  if (!L.sel) L.sel = isHouse(mine) ? mine : HOUSE_KEYS.find(k => !takenBy[k]) || HOUSE_KEYS[0];
+  const sel = L.sel, holder = takenBy[sel];
+  const startAt = online.info.deadline.startsWith('9999') ? '' : `, or at ${new Date(online.info.deadline).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })} (anyone who hasn't picked by then gets a free house at random)`;
+  const stillChoosing = online.players.filter(p => !isHouse(p.house));
+  const who = k => !takenBy[k] ? 'Free' : k === mine ? '<b style="color:var(--gold)">Your house</b>' : `Taken by ${esc(takenBy[k].name)}`;
+  $('setupBody').innerHTML = `<h2 id="h-setup">${esc(online.info.name)}: pick your house</h2>
+    <p class="muted">Welcome, ${esc(online.name)}. Rival houses fight for power in a fallen star empire while the jump gates that hold it together go dark one by one. Each player picks a different house, first come, first served; the computer plays the houses nobody picks. You can change your pick until the game starts.</p>
+    <p class="muted">${lobbyRules()}</p>
+    <div class="houses">${HOUSE_KEYS.map(k => `<button class="housepick" data-lobby-house="${k}" aria-pressed="${sel === k}"><span class="top">${swatch(k)}<b>${HOUSES[k].name}</b></span><span>${HOUSES[k].tag}</span>
+      <span class="rates"><span>Fleets</span>${pips(PROFILE[k].rate.fleets)}<span>Diplomacy</span>${pips(PROFILE[k].rate.diplomacy)}<span>Home front</span>${pips(PROFILE[k].rate.home)}</span><span>${who(k)}</span></button>`).join('')}</div>
+    <div class="box"><div class="row">${swatch(sel)}<b>${HOUSES[sel].name}</b><span class="muted">${PROFILE[sel].style}</span></div>${profileHtml(sel)}</div>
+    <div class="row">${sel === mine ? `<b style="color:var(--gold)">You play ${HOUSES[sel].name}.</b>` : holder ? `<span class="muted">${esc(holder.name)} has this house. Pick a free one.</span>`
+      : `<button class="btn primary" id="claimHouse">${isHouse(mine) ? 'Switch to' : 'Play'} ${HOUSES[sel].name}</button>`}<button class="btn" id="setupHow">How to play</button></div>
+    <p><b>Players:</b> ${online.players.map(p => `${esc(p.name)} (${isHouse(p.house) ? HOUSES[p.house].short : 'still choosing'})`).join(', ')}</p>
+    <p class="muted">${stillChoosing.length ? `The game starts when everyone has picked${startAt}. You'll get an email when it does. This page also checks every minute.`
+      : 'Everyone has picked: the game starts within 15 minutes. Keep this page open, or come back later.'}</p>`;
+  if (!$('setup').open) $('setup').showModal();
+}
+async function lobbyClick(t) {
+  if (!online.lobby) return;
+  if (t.id === 'setupHow') { $('how').showModal(); return; }
+  if (t.dataset.lobbyHouse) { online.lobby.sel = t.dataset.lobbyHouse; renderLobby(); return; }
+  if (t.id === 'claimHouse') {
+    t.disabled = true;
+    try {
+      const res = await api('POST', '/api/pick', { house: online.lobby.sel });
+      online.house = res.house; online.players = res.players;
+      Sfx.play('endRound'); toast(`You play ${HOUSES[res.house].name}.` + (res.allPicked ? ' Everyone has picked: the game starts within 15 minutes.' : ''));
+    } catch (e) { toast(e.message); try { openLobby(await api('GET', '/api/game')); } catch (e2) { /* shown on the next check */ } }
+    renderLobby();
+  }
+}
 async function onlineConfirm() {
   online.save = 'saving'; renderOnline();
   const res = await pushOrders(true);
   if (res && res.submitted) { Sfx.play('endRound'); toast(res.allSubmitted ? 'Confirmed. Everyone is in: the round resolves within a few minutes.' : 'Confirmed. You can still change your orders until the round resolves.'); }
 }
 function renderOnline() {
+  if (online.lobby) { if ($('setup').open) renderLobby(); return; }
   if (!online.info || !game) return;
   const bar = $('onlineBar');
   bar.hidden = false;
