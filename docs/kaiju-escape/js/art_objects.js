@@ -888,6 +888,12 @@ function buildObjectSprites() {
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   lx.fillStyle = g; lx.fillRect(0, 0, 128, 128);
   Sprites.light = { c: lc, ox: 64, oy: 64, w: 128, h: 128 };
+  // the same, in warm lamp-light yellow (used for night on small computers)
+  const wc = makeCanvas(128, 128), wx = wc.getContext('2d');
+  const wg = wx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  wg.addColorStop(0, 'rgba(255,232,170,1)'); wg.addColorStop(0.35, 'rgba(255,220,150,0.5)'); wg.addColorStop(1, 'rgba(255,210,140,0)');
+  wx.fillStyle = wg; wx.fillRect(0, 0, 128, 128);
+  Sprites.light_warm = { c: wc, ox: 64, oy: 64, w: 128, h: 128 };
 }
 
 // Which sprite to use for a map object

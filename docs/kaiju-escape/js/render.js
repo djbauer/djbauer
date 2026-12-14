@@ -363,6 +363,7 @@ function drawOne(ctx, d) {
 function drawLighting(ctx, di) {
   const mn = Math.min(di.r, di.g, di.b), dark = 1 - mn / 255;      // how dark the sheet is
   if (dark < 0.02) return;
+  if (G.lowMem) { plainNight(ctx, di, mn, dark); return; }
   if (!G.lightC) { G.lightC = makeCanvas(4, 4); }
   const lw = Math.ceil(G.W / 4), lh = Math.ceil(G.H / 4), lc = G.lightC;
   if (lc.width !== lw || lc.height !== lh) { lc.width = lw; lc.height = lh; }
@@ -385,6 +386,28 @@ function drawLighting(ctx, di) {
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(lc, 0, 0, G.canvas.width, G.canvas.height);
+}
+// Night for small computers (Chromebooks). Some of their graphics chips tear the picture when one small image is
+// stretched over the whole screen, so here nothing is stretched: the dark is plain colour laid down in blocks,
+// and each light is a soft glow added on top.
+function plainNight(ctx, di, mn, dark) {
+  const W = G.canvas.width, H = G.canvas.height, k = 0.58 / dark, COLS = 4, ROWS = 3;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = dark * 0.86;
+  ctx.fillStyle = rgb((di.r - mn) * k, (di.g - mn) * k, (di.b - mn) * k);
+  for (let j = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
+    const x0 = Math.round(W * i / COLS), x1 = Math.round(W * (i + 1) / COLS), y0 = Math.round(H * j / ROWS), y1 = Math.round(H * (j + 1) / ROWS);
+    ctx.fillRect(x0, y0, x1 - x0, y1 - y0);      // whole pixels, so the blocks meet with no seams
+  }
+  if (di.night > 0.05) {
+    worldTransform(ctx);
+    ctx.globalCompositeOperation = 'lighter';
+    const img = Sprites.light_warm.c;
+    for (const L of G.lights) { ctx.globalAlpha = clamp(L.a * di.night * 0.3, 0, 1); ctx.drawImage(img, L.x - L.r, L.y - L.r, L.r * 2, L.r * 2); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.globalAlpha = 1;
 }
 function addLight(x, y, r, a) { if (G.lights.length < 90) G.lights.push({ x, y, r, a: a === undefined ? 0.8 : a }); }
 
