@@ -31,7 +31,7 @@ function story(lines) { for (const l of lines) G.story.push({ text: l, t: 0 }); 
 function showScreen(name) {
   UI.screen = name;
   for (const el of document.querySelectorAll('.screen')) el.classList.toggle('on', el.id === 'scr-' + name);
-  $('overlay').classList.toggle('dim', !!name && name !== 'title' && name !== 'select' && name !== 'dialog');
+  $('overlay').classList.toggle('dim', !!name && name !== 'title' && name !== 'select' && name !== 'dialog' && name !== 'math');
   if (name) { const b = document.querySelector('#scr-' + name + ' .btn:not([disabled])'); if (b && name !== 'dialog') b.focus(); }
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
@@ -41,9 +41,9 @@ function simpleRow() { const on = !!G.settings.simple; return '<div class="rowb 
 function menuNote(text) { for (const el of document.querySelectorAll('.menu-note')) el.textContent = text; }
 function buildTitle() {
   $('title-menu').innerHTML = (hasSave() ? '<button class="btn big" data-act="continue">Continue</button>' : '') +
-    '<button class="btn big' + (hasSave() ? ' alt' : '') + '" data-act="new">New Game</button>' +
-    '<button class="btn" data-act="howto">How to Play</button>' +
-    TOOL_ROW + '<button class="btn small" data-act="import">Load from File</button></div>' + simpleRow() + '<p class="note menu-note"></p>';
+    '<div class="rowb center"><button class="btn' + (hasSave() ? '' : ' big') + '" data-act="new">New Game</button><button class="btn math' + (hasSave() ? '' : ' big') + '" data-act="math">Math Tower</button></div>' +
+    '<div class="rowb center tools"><button class="btn small" data-act="howto">How to Play</button><button class="btn small" data-act="fullscreen">Full Screen (F)</button><button class="btn small" data-act="export">Save to File</button>' +
+    '<button class="btn small" data-act="import">Load from File</button>' + simpleRow().replace('<div class="rowb center tools">', '') + '<p class="note menu-note"></p>';
   showScreen('title');
 }
 // where each kind of body sits in a picture: [x, y, scale] for the big cards, then for the little round HUD picture
@@ -82,7 +82,7 @@ function buildHowto() {
   $('howto-body').innerHTML = '<div class="keys">' + KEY_HELP.map(k => '<div><kbd>' + k[0] + '</kbd><span>' + k[1] + '</span></div>').join('') + '</div>' +
     '<ul class="tips"><li>Smash trees, rocks and buildings to collect stuff.</li><li>Take it home to the cave and craft new powers at the Altar.</li>' +
     '<li>Red shapes on the ground mean DANGER. Dash out of them!</li><li>The more you smash, the more stars you get, and the more army shows up.</li>' +
-    '<li>Wake up shrines to fast travel. Hot springs heal you.</li><li>After you escape Japan, a whole new land opens up: the Titan Isles!</li><li>A gamepad works too. Press F for full screen.</li><li>If the picture ever flickers or goes black, turn on Simple Graphics in the pause menu.</li></ul>';
+    '<li>Wake up shrines to fast travel. Hot springs heal you.</li><li>After you escape Japan, a whole new land opens up: the Titan Isles!</li><li>A gamepad works too. Press F for full screen.</li><li>If the picture ever flickers or goes black, turn on Simple Graphics in the pause menu.</li><li>Try the Math Tower on the title screen: every right answer is an attack, and beating a zone makes your adventure kaiju stronger.</li></ul>';
   showScreen('howto');
 }
 function buildPause() {

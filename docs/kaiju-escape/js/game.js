@@ -210,9 +210,10 @@ function loadGame() {
 // Chromebooks and other computers: move a saved game with a small file
 function exportSave() {
   if (G.player && !G.player.dead && G.state !== 'title') saveGame();
-  let raw = null;
-  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { raw = null; }
-  if (!raw) { menuNote('There is no saved game yet.'); return; }
+  let raw = null, math = null;
+  try { raw = localStorage.getItem(SAVE_KEY); math = JSON.parse(localStorage.getItem(MATH_KEY)); } catch (e) { math = null; }
+  if (!raw && !math) { menuNote('There is no saved game yet.'); return; }
+  if (math) { let d = null; try { d = raw ? JSON.parse(raw) : {}; } catch (e) { d = {}; } d.math = math; raw = JSON.stringify(d); }     // Math Tower progress rides along
   const a = document.createElement('a'), url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
   a.href = url; a.download = 'kaiju-save.json'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 3000);
@@ -226,9 +227,11 @@ function importSave() {
     rd.onload = () => {
       try {
         const d = JSON.parse(rd.result);
-        if (!d || !KAIJU[d.kind] || typeof d.level !== 'number') throw new Error('not a save');
-        localStorage.setItem(SAVE_KEY, JSON.stringify(d));
-        G.player = null; G.state = 'title'; buildTitle(); menuNote('Save file loaded! Press Continue.');
+        const math = d && typeof d.math === 'object' ? d.math : null, game = !!d && !!KAIJU[d.kind] && typeof d.level === 'number';
+        if (!game && !math) throw new Error('not a save');
+        if (math) { delete d.math; localStorage.setItem(MATH_KEY, JSON.stringify(math)); mathLoad(); }
+        if (game) localStorage.setItem(SAVE_KEY, JSON.stringify(d));
+        G.player = null; G.state = 'title'; buildTitle(); menuNote(game ? 'Save file loaded! Press Continue.' : 'Save file loaded! Your Math Tower progress is back.');
       } catch (e) { menuNote('That file is not a Kaiju Escape save.'); }
     };
     rd.readAsText(f);
@@ -524,12 +527,14 @@ function update(dt) {
     }
     case 'select': drawPortraits(G.realT); break;
     case 'win': case 'dead': updateFx(dt); break;
+    case 'math': case 'mathmenu': mathUpdate(dt); break;
   }
   if (G.froze) G.froze = false; else G.just = {};
   audioTick();
 }
 function render() {
   const ctx = G.ctx;
+  if (G.state === 'math' || G.state === 'mathmenu') { mathRender(ctx); return; }
   if (!G.player || G.state === 'title' || G.state === 'select') { drawTitleScene(ctx, G.realT); return; }
   renderWorld(ctx);
   if (G.state === 'map') drawMapScreen(ctx);
@@ -573,6 +578,7 @@ function escapeKey() {
     case 'craft': case 'trade': closeShop(); break;
     case 'howto': act('back'); break;
     case 'select': G.state = 'title'; buildTitle(); break;
+    case 'math': case 'mathmenu': mathEscape(); break;
   }
 }
 function act(name, id) {
@@ -599,6 +605,7 @@ function act(name, id) {
     case 'respawn': respawn(); break;
     case 'keepgoing': { G.state = 'play'; showScreen(null); setMusic(LAND.music); const nx = MISSIONS[G.mission]; if (nx && nx.say) story(nx.say); toast(nx ? 'A new adventure is waiting across the ocean!' : 'You did it all! Keep exploring for relics and secrets.', 'star'); break; }
     case 'dialog': dialogNext(); break;
+    default: mathAct(name, id);      // everything to do with the Math Tower lives in math.js
   }
 }
 function bindInput() {
@@ -606,6 +613,7 @@ function bindInput() {
     audioInit();
     if (!Snd.themeName && G.state === 'title') setMusic('title');
     if (e.repeat) { if (G.state !== 'play' && e.code.startsWith('Arrow')) e.preventDefault(); return; }
+    if (G.state === 'math' && mathKey(e.code)) { e.preventDefault(); return; }
     const menu = UI.screen && UI.screen !== 'dialog';
     if (menu) {
       if (e.code === 'Escape') { escapeKey(); e.preventDefault(); }

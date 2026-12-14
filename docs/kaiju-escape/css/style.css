@@ -117,3 +117,41 @@ input[type=range] { width: 210px; accent-color: #ffe14a; height: 22px; cursor: p
 @media (max-width: 760px) { #kinfo { flex-direction: column; align-items: stretch; gap: 8px; } }
 @media (max-height: 700px) { #kinfo p { display: none; } #kinfo li span { font-size: 12px; } #kinfo { padding: 8px 16px; } .card.btn { width: min(128px, 13vw); } #scr-select { gap: 8px; } #scr-select h2 { margin: 0; } }
 @media (max-height: 640px) { .btn { font-size: 16px; padding: 6px 20px; } .btn.big { font-size: 21px; padding: 8px 30px; } .panel { padding: 14px 22px 16px; } .stats b { font-size: 22px; } .panel p { font-size: 15px; } }
+
+/* the Math Tower */
+.btn.math { background: #7fe9ff; }
+.btn.math:hover, .btn.math:focus-visible { background: #b6f4ff; }
+#scr-mathmenu { overflow-y: auto; gap: 10px; width: min(940px, 96vw); }
+#math-body { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+#math-body .rowb small { font-size: 13px; opacity: .8; }
+#math-body .rowb > span { min-width: 0; }
+#mzones { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+.btn.mzone { min-width: 0; text-align: left; padding: 7px 14px 8px; display: grid; grid-template-columns: 1fr auto; gap: 0 10px; align-items: center; font-size: 17px; }
+.btn.mzone span { grid-column: 1 / 3; font-size: 12.5px; font-weight: 500; opacity: .8; line-height: 1.2; }
+.stars { font-style: normal; color: #ff9a2c; letter-spacing: 1px; font-size: 16px; white-space: nowrap; }
+.stars i { font-style: normal; color: rgba(30, 27, 46, .25); }
+.bigstars .stars { font-size: 54px; color: #ffe14a; text-shadow: 0 4px 0 #1e1b2e; }
+.bigstars .stars i { color: rgba(255, 255, 255, .2); }
+.mscroll { width: 100%; max-height: 42vh; overflow-y: auto; }
+.mcard { width: 100%; border-collapse: collapse; font-size: 15px; }
+.mcard td { padding: 3px 8px; white-space: nowrap; }
+.mcard td:nth-child(3) { width: 34%; }
+.mcard tr.none { opacity: .5; }
+.mcard .bar { display: block; height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.mcard .bar b { display: block; height: 100%; border-radius: 6px; }
+.mcard .good { background: #6fe36a; } .mcard .ok { background: #ffd54a; } .mcard .low { background: #ff7a6a; }
+.panel p.mtricky { font-size: 15px; line-height: 1.9; }
+.mtricky span { display: inline-block; background: rgba(255, 255, 255, .14); border-radius: 9px; padding: 0 9px; margin: 0 3px; font-weight: 600; white-space: nowrap; }
+#scr-math { position: fixed; left: 0; right: 0; bottom: 2vh; margin: 0 auto; width: min(900px, 96vw); gap: 9px; }
+#math-q { font-family: 'Bangers', 'Fredoka', Impact, sans-serif; font-size: clamp(30px, 6.6vh, 60px); letter-spacing: 2px; line-height: 1.1; color: #fff; text-align: center; min-width: 46%;
+  background: rgba(22, 18, 40, .86); border: 4px solid #1e1b2e; border-radius: 20px; padding: 6px 30px 4px; box-shadow: 0 6px 0 rgba(0, 0, 0, .3); }
+#math-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; min-height: clamp(52px, 9vh, 72px); }
+.btn.mopt { position: relative; min-width: 0; font-size: clamp(24px, 4.6vh, 38px); font-weight: 700; padding: 8px 6px; }
+.btn.mopt kbd { position: absolute; left: 8px; top: 7px; min-width: 0; font-size: 12px; padding: 0 6px; box-shadow: 0 2px 0 #1e1b2e; opacity: .7; }
+.btn.mopt[disabled] { opacity: .55; background: #d8d5e4; }
+.btn.mopt.right[disabled] { opacity: 1; background: #6fe36a; }
+.btn.mopt.wrong[disabled] { opacity: 1; background: #ff8a7a; }
+#math-how { min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 14px; font-size: clamp(15px, 2.6vh, 19px); font-weight: 600; color: #fff; text-align: center;
+  text-shadow: 0 2px 0 #1e1b2e, 0 0 8px rgba(20, 18, 40, .9); }
+@media (max-width: 620px) { #math-opts { grid-template-columns: 1fr 1fr; } #mzones { grid-template-columns: 1fr; } }
+@media (max-height: 640px) { .btn.mzone { padding: 4px 12px 5px; } .bigstars .stars { font-size: 40px; } }

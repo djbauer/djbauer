@@ -101,9 +101,9 @@ function addItem(kind, n, quiet) {
 
 // ---------- growing stronger ----------
 function recalcStats(p) {
-  const k = KAIJU[p.kind], u = p.up, lv = p.level - 1;
-  p.maxHp = Math.round(k.hp * (1 + 0.09 * lv) + (u.hide ? 30 : 0) + (u.giant ? 60 : 0) + (u.sunheart ? 80 : 0) + p.relics * 8 + p.stage * 25);
-  p.atk = k.atk + 1.6 * lv + (u.claws ? 4 : 0) + (u.titan ? 8 : 0) + (u.fangs ? 12 : 0) + p.relics + p.stage * 3;
+  const k = KAIJU[p.kind], u = p.up, lv = p.level - 1, brain = 1 + 0.03 * mathBoost();      // Brain Boost: 3% for every Math Tower zone beaten
+  p.maxHp = Math.round((k.hp * (1 + 0.09 * lv) + (u.hide ? 30 : 0) + (u.giant ? 60 : 0) + (u.sunheart ? 80 : 0) + p.relics * 8 + p.stage * 25) * brain);
+  p.atk = (k.atk + 1.6 * lv + (u.claws ? 4 : 0) + (u.titan ? 8 : 0) + (u.fangs ? 12 : 0) + p.relics + p.stage * 3) * brain;
   p.speed = k.speed * (u.feet ? 1.12 : 1) * (1 + p.stage * 0.04);
   p.maxEn = k.en + (u.core ? 40 : 0) + (u.solar ? 50 : 0) + p.stage * 15;
   p.armor = Math.min(0.7, k.armor + (u.scales ? 0.2 : 0) + (u.fossilarmor ? 0.12 : 0));
