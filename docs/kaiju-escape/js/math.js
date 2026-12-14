@@ -370,11 +370,11 @@ function mathUpdate(dt) {
     case 'down': f.dead += dt; if (r.pt > 1.5) mathNextFloor(); break;
   }
 }
-// number keys answer; Enter or Space moves on after a miss
+// the letter keys A B C D answer (not numbers: they get mixed up with the answers); Enter or Space moves on after a miss
 function mathKey(code) {
   const r = Mth.run; if (!r || G.state !== 'math') return false;
-  const m = /^(?:Digit|Numpad)([1-4])$/.exec(code);
-  if (m && r.phase === 'ask') { mathAnswer(+m[1] - 1); return true; }
+  const k = ['KeyA', 'KeyB', 'KeyC', 'KeyD'].indexOf(code);
+  if (k >= 0 && r.phase === 'ask') { mathAnswer(k); return true; }
   if (r.phase === 'reveal' && (code === 'Enter' || code === 'Space' || code === 'NumpadEnter')) { if (r.pt > 0.35) mathAsk(); return true; }
   return false;
 }
@@ -408,13 +408,13 @@ function mathPanel() {
   if (!r || !q) return;
   if (r.phase === 'intro' || r.phase === 'down') {
     q.textContent = r.phase === 'down' ? (r.foe.boss ? 'Boss defeated!' : 'Floor cleared!') : r.foe.boss ? 'BOSS: ' + r.foe.name + '!' : 'Floor ' + r.floor + ': ' + r.foe.name;
-    o.innerHTML = ''; h.textContent = r.phase === 'intro' && r.tip ? 'Pick the right answer to attack. The keys 1 2 3 4 work too.' : '';
+    o.innerHTML = ''; h.textContent = r.phase === 'intro' && r.tip ? 'Pick the right answer to attack. The keys A B C D work too.' : '';
     return;
   }
   const p = r.prob, done = r.phase !== 'ask', show = r.phase === 'strike' || r.reveal;
   q.textContent = done && show ? mathFull(p) : mathQ(p);
   o.innerHTML = r.opts.map((v, i) => '<button class="btn mopt' + (done && show && v === p.ans ? ' right' : '') + (done && i === r.picked && v !== p.ans ? ' wrong' : '') +
-    '" data-act="mans" data-id="' + i + '"' + (done ? ' disabled' : '') + '><kbd>' + (i + 1) + '</kbd>' + v + '</button>').join('');
+    '" data-act="mans" data-id="' + i + '"' + (done ? ' disabled' : '') + '><kbd>' + 'ABCD'[i] + '</kbd>' + v + '</button>').join('');
   if (done && r.reveal) {
     h.innerHTML = '<span></span>' + (r.phase === 'reveal' ? '<button class="btn small" data-act="mnext">Got it!</button>' : '');
     h.firstChild.textContent = p.how || mathFull(p);
