@@ -36,12 +36,14 @@ function showScreen(name) {
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
 const TOOL_ROW = '<div class="rowb center tools"><button class="btn small" data-act="fullscreen">Full Screen (F)</button><button class="btn small" data-act="export">Save to File</button>';
+// Simple graphics: for computers where the picture glitches. Changing it reloads the page.
+function simpleRow() { const on = !!G.settings.simple; return '<div class="rowb center tools"><button class="btn small' + (on ? ' sel' : '') + '" data-act="simple" title="Turn this on if the picture flickers, tears or goes black.">Simple Graphics: ' + (on ? 'On' : 'Off') + '</button></div>'; }
 function menuNote(text) { for (const el of document.querySelectorAll('.menu-note')) el.textContent = text; }
 function buildTitle() {
   $('title-menu').innerHTML = (hasSave() ? '<button class="btn big" data-act="continue">Continue</button>' : '') +
     '<button class="btn big' + (hasSave() ? ' alt' : '') + '" data-act="new">New Game</button>' +
     '<button class="btn" data-act="howto">How to Play</button>' +
-    TOOL_ROW + '<button class="btn small" data-act="import">Load from File</button></div><p class="note menu-note"></p>';
+    TOOL_ROW + '<button class="btn small" data-act="import">Load from File</button></div>' + simpleRow() + '<p class="note menu-note"></p>';
   showScreen('title');
 }
 // where each kind of body sits in a picture: [x, y, scale] for the big cards, then for the little round HUD picture
@@ -80,7 +82,7 @@ function buildHowto() {
   $('howto-body').innerHTML = '<div class="keys">' + KEY_HELP.map(k => '<div><kbd>' + k[0] + '</kbd><span>' + k[1] + '</span></div>').join('') + '</div>' +
     '<ul class="tips"><li>Smash trees, rocks and buildings to collect stuff.</li><li>Take it home to the cave and craft new powers at the Altar.</li>' +
     '<li>Red shapes on the ground mean DANGER. Dash out of them!</li><li>The more you smash, the more stars you get, and the more army shows up.</li>' +
-    '<li>Wake up shrines to fast travel. Hot springs heal you.</li><li>After you escape Japan, a whole new land opens up: the Titan Isles!</li><li>A gamepad works too. Press F for full screen.</li></ul>';
+    '<li>Wake up shrines to fast travel. Hot springs heal you.</li><li>After you escape Japan, a whole new land opens up: the Titan Isles!</li><li>A gamepad works too. Press F for full screen.</li><li>If the picture ever flickers or goes black, turn on Simple Graphics in the pause menu.</li></ul>';
   showScreen('howto');
 }
 function buildPause() {
@@ -91,7 +93,7 @@ function buildPause() {
     '<label>Music <input type="range" min="0" max="100" value="' + Math.round(s.music * 100) + '" data-set="music"></label>' +
     '<div class="rowb"><span>Difficulty</span>' + Object.keys(DIFFICULTY).map(d => '<button class="btn small' + (s.difficulty === d ? ' sel' : '') + '" data-act="pdiff" data-id="' + d + '">' + DIFFICULTY[d].name + '</button>').join('') + '</div>' +
     '<div class="rowb"><span>Screen shake</span><button class="btn small' + (s.shake !== false ? ' sel' : '') + '" data-act="shake">' + (s.shake !== false ? 'On' : 'Off') + '</button></div>' +
-    TOOL_ROW + '</div><p class="note menu-note"></p>' +
+    TOOL_ROW + '<button class="btn small' + (s.simple ? ' sel' : '') + '" data-act="simple" title="Turn this on if the picture flickers, tears or goes black.">Simple Graphics: ' + (s.simple ? 'On' : 'Off') + '</button></div><p class="note menu-note"></p>' +
     '<button class="btn" data-act="howto">How to Play</button><button class="btn" data-act="quit">Save and Quit</button>';
   showScreen('pause');
 }
@@ -473,17 +475,33 @@ function mapMarkers(ctx, toXY, s, full) {
 }
 function drawMinimap(ctx, u) {
   const p = G.player, S = 170 * u, x = G.W - S - 14 * u, y = 14 * u, span = 64;
-  const cx = p.x / TILE, cy = p.y / TILE;
-  ctx.save(); rrect(ctx, x, y, S, S, 16 * u); ctx.clip();
-  ctx.fillStyle = '#1b4f93'; ctx.fillRect(x, y, S, S);
+  const cx = p.x / TILE, cy = p.y / TILE, sc = S / span, di = dayInfo();
+  // Paint just the patch of map around the player onto a small canvas of its own, round its corners, then stamp it on the screen.
+  const PX = Math.max(8, Math.round(S * G.dpr));
+  if (!G.miniC) G.miniC = makeCanvas(PX, PX);
+  const mc = G.miniC;
+  if (mc.width !== PX || mc.height !== PX) { mc.width = PX; mc.height = PX; }
+  const m = mc.getContext('2d');
+  m.setTransform(1, 0, 0, 1, 0, 0); m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1;
+  m.fillStyle = '#1b4f93'; m.fillRect(0, 0, PX, PX);
+  m.imageSmoothingEnabled = true;
+  const patch = (img, perTile) => {        // perTile: how many of the picture's pixels make one map tile
+    let sx = (cx - span / 2) * perTile, sy = (cy - span / 2) * perTile, sw = span * perTile, sh = span * perTile, dx = 0, dy = 0;
+    const k = PX / sw;
+    if (sx < 0) { dx = -sx * k; sw += sx; sx = 0; }
+    if (sy < 0) { dy = -sy * k; sh += sy; sy = 0; }
+    sw = Math.min(sw, img.width - sx); sh = Math.min(sh, img.height - sy);
+    if (sw > 0 && sh > 0) m.drawImage(img, sx, sy, sw, sh, dx, dy, sw * k, sh * k);
+  };
+  patch(G.mapC, 2); patch(G.fogC, 1);
+  if (di.night > 0.05) { m.fillStyle = 'rgba(20,24,70,' + (di.night * 0.35).toFixed(2) + ')'; m.fillRect(0, 0, PX, PX); }
+  m.globalCompositeOperation = 'destination-in'; m.fillStyle = '#000000'; rrect(m, 0, 0, PX, PX, 16 * u * G.dpr); m.fill();
+  m.globalCompositeOperation = 'source-over';
   ctx.imageSmoothingEnabled = true;
-  const sc = S / span;
-  ctx.drawImage(G.mapC, x - (cx - span / 2) * sc, y - (cy - span / 2) * sc, G.world.w * sc, G.world.h * sc);
-  ctx.drawImage(G.fogC, x - (cx - span / 2) * sc, y - (cy - span / 2) * sc, G.world.w * sc, G.world.h * sc);
-  const toXY = (tx, ty, clampIt) => { let mx = x + (tx - cx + span / 2) * sc, my = y + (ty - cy + span / 2) * sc; if (clampIt) { mx = clamp(mx, x + 10 * u, x + S - 10 * u); my = clamp(my, y + 10 * u, y + S - 10 * u); } else if (mx < x || mx > x + S || my < y || my > y + S) return null; return [mx, my]; };
+  ctx.drawImage(mc, x, y, S, S);
+  const edge = 6 * u;
+  const toXY = (tx, ty, clampIt) => { let mx = x + (tx - cx + span / 2) * sc, my = y + (ty - cy + span / 2) * sc; if (clampIt) { mx = clamp(mx, x + 10 * u, x + S - 10 * u); my = clamp(my, y + 10 * u, y + S - 10 * u); } else if (mx < x + edge || mx > x + S - edge || my < y + edge || my > y + S - edge) return null; return [mx, my]; };
   mapMarkers(ctx, toXY, 15 * u, false);
-  const di = dayInfo(); if (di.night > 0.05) { ctx.fillStyle = 'rgba(20,24,70,' + (di.night * 0.35).toFixed(2) + ')'; ctx.fillRect(x, y, S, S); }
-  ctx.restore();
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5 * u; rrect(ctx, x, y, S, S, 16 * u); ctx.stroke();
   ctx.strokeStyle = 'rgba(22,18,40,0.8)'; ctx.lineWidth = 1.5 * u; rrect(ctx, x - 2 * u, y - 2 * u, S + 4 * u, S + 4 * u, 18 * u); ctx.stroke();
   keycap(ctx, 'M', x + 14 * u, y + S - 14 * u, 9 * u);

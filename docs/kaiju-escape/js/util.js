@@ -78,8 +78,12 @@ const lighten = (h, t) => mixHex(h, '#ffffff', t);
 const darken = (h, t) => mixHex(h, '#000000', t);
 function alpha(h, a) { const c = hexRgb(h); return rgb(c[0], c[1], c[2], a); }
 
+// The 2D drawing surface of a canvas. soft = true keeps the picture in ordinary memory, which suits
+// canvases whose pixels we write directly (the map, the fog, ground tiles) and avoids graphics-chip trouble.
+function ctx2d(canvas, soft) { return canvas.getContext('2d', soft ? { willReadFrequently: true } : undefined); }
 function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+  if (G.simple) ctx2d(c, true);            // Simple graphics: every picture stays off the graphics chip
   return c;
 }

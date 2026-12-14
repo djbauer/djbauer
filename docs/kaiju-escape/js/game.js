@@ -95,16 +95,26 @@ function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringif
 function resize() {
   const W = window.innerWidth, H = window.innerHeight;
   G.W = W; G.H = H;
-  G.dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3.7e6 / (W * H))) * (G.quality || 1));
+  G.dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt((G.simple ? 0.75e6 : 3.7e6) / (W * H))) * (G.quality || 1));
   G.canvas.width = Math.round(W * G.dpr); G.canvas.height = Math.round(H * G.dpr);
   G.baseZoom = clamp(Math.min(H / (15.5 * TILE), W / (19 * TILE)), 0.9, 3.4);
   if (!G.zoom) G.zoom = G.baseZoom;
+  setChunkRes();
 }
 function boot() {
-  G.canvas = $('game'); G.ctx = G.canvas.getContext('2d');
+  G.canvas = $('game');
   G.keys = {}; G.just = {}; G.lights = []; G.drawList = []; G.toasts = []; G.story = []; G.banner = null;
   G.time = 0; G.realT = 0; G.dayT = 0.08; G.cam = { x: 0, y: 0 }; G.player = null; G.state = 'title';
-  loadSettings(); resize();
+  loadSettings();
+  // Small computers (most Chromebooks) get pictures that use less memory. You cannot see the difference on their screens.
+  // Simple graphics goes further: the processor paints the screen instead of the graphics chip, and there is no night or weather.
+  G.simple = !!G.settings.simple;
+  G.lowMem = G.simple || (navigator.deviceMemory || 8) <= 4 || /\bCrOS\b/.test(navigator.userAgent || '');
+  G.ctx = ctx2d(G.canvas, G.simple);
+  G.canvas.addEventListener('contextlost', (e) => e.preventDefault());
+  G.canvas.addEventListener('contextrestored', rebuildGraphics);
+  SPR_RES = G.lowMem ? 2 : 3;
+  resize();
   window.addEventListener('resize', resize);
   buildObjectSprites();
   G.lands = []; G.flags = {}; G.props = [];
@@ -572,6 +582,7 @@ function act(name, id) {
     case 'export': exportSave(); break;
     case 'import': importSave(); break;
     case 'fullscreen': toggleFullscreen(); break;
+    case 'simple': G.settings.simple = !G.settings.simple; saveSettings(); if (G.player && G.state !== 'title') saveGame(); location.reload(); break;
     case 'chapter2': G.state = 'play'; showScreen(null); travelLand(1); break;
     case 'new': G.state = 'select'; buildSelect(); break;
     case 'howto': G.howtoBack = G.state; G.state = 'howto'; buildHowto(); break;

@@ -6,13 +6,15 @@
 //  onto the screen, which is very fast.
 // ============================================================
 
-const SPR_RES = 3;          // sprite pixels per world unit (keeps art crisp when zoomed)
+let SPR_RES = 3;            // sprite pixels per world unit (keeps art crisp when zoomed). Set to 2 on small computers.
+const BIG_SPRITE = 50000;   // sprites bigger than this (the great mountains) never need more than 2
 const Sprites = {};
 const OUT = '#1e1b2e';      // the dark outline colour used on everything
 
 function defSprite(name, w, h, ox, oy, draw) {
-  const c = makeCanvas(w * SPR_RES, h * SPR_RES), x = c.getContext('2d');
-  x.scale(SPR_RES, SPR_RES); x.translate(ox, oy);
+  const res = w * h > BIG_SPRITE ? Math.min(SPR_RES, 2) : SPR_RES;
+  const c = makeCanvas(w * res, h * res), x = c.getContext('2d');
+  x.scale(res, res); x.translate(ox, oy);
   x.lineJoin = 'round'; x.lineCap = 'round';
   draw(x);
   Sprites[name] = { c, ox, oy, w, h };

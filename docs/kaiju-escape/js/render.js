@@ -9,8 +9,7 @@
 
 const CHUNK_T = 8;                    // tiles per chunk side
 const CHUNK_WU = CHUNK_T * TILE;      // 256 world units
-const CHUNK_PX = CHUNK_WU * 2;        // painted at 2 pixels per unit
-const Chunks = { map: new Map(), pool: [], max: 60, low: null, lowCtx: null, tick: 0 };
+const Chunks = { map: new Map(), pool: [], max: 60, low: null, lowCtx: null, tick: 0, res: 2 };    // res: painted pixels per world unit
 
 const C_RGB = {};
 function crgb(hex) { return C_RGB[hex] || (C_RGB[hex] = hexRgb(hex)); }
@@ -43,7 +42,7 @@ function noiseField(name, ox, oy, S, scx, scy, seed) {
 // (the slow per-pixel part can be done a few rows at a time so the game never stutters)
 function makeChunkJob(cx, cy) {
   const w = G.world, W = w.w, H = w.h, S = CHUNK_WU;
-  if (!Chunks.low) { Chunks.low = makeCanvas(S, S); Chunks.lowCtx = Chunks.low.getContext('2d'); }
+  if (!Chunks.low) { Chunks.low = makeCanvas(S, S); Chunks.lowCtx = ctx2d(Chunks.low, true); }
   const img = Chunks.lowCtx.createImageData(S, S), d = img.data;
   const ox = cx * S, oy = cy * S;
   const landAt = (tx, ty) => (tx < 0 || ty < 0 || tx >= W || ty >= H) ? 0 : (isWaterG(w.ground[ty * W + tx]) ? 0 : 1);
@@ -114,12 +113,14 @@ function makeChunkJob(cx, cy) {
   };
   const finish = (canvas) => {
   Chunks.lowCtx.putImageData(img, 0, 0);
+  const R = Chunks.res, PX = Math.round(CHUNK_WU * R);
+  if (canvas.width !== PX || canvas.height !== PX) { canvas.width = PX; canvas.height = PX; }
   const c = canvas.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.imageSmoothingEnabled = true;
-  c.drawImage(Chunks.low, 0, 0, CHUNK_PX, CHUNK_PX);
+  c.drawImage(Chunks.low, 0, 0, PX, PX);
   // ---- crisp details on top: roads, bridges, grass tufts ----
-  c.setTransform(2, 0, 0, 2, -ox * 2, -oy * 2);
+  c.setTransform(R, 0, 0, R, -ox * R, -oy * R);
   c.lineCap = 'round'; c.lineJoin = 'round';
   const tx0 = cx * CHUNK_T - 1, ty0 = cy * CHUNK_T - 1, tx1 = tx0 + CHUNK_T + 1, ty1 = ty0 + CHUNK_T + 1;
   const rd = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : w.road[y * W + x];
@@ -183,7 +184,7 @@ function makeChunkJob(cx, cy) {
 }
 
 function chunkCanvas() {
-  if (Chunks.map.size < Chunks.max) return makeCanvas(CHUNK_PX, CHUNK_PX);
+  if (Chunks.map.size < Chunks.max) return makeCanvas(4, 4);       // finish() sets its real size
   let oldK = null, oldT = Infinity;
   for (const [k, v] of Chunks.map) if (v.t < oldT) { oldT = v.t; oldK = k; }
   const canvas = Chunks.map.get(oldK).canvas; Chunks.map.delete(oldK);
@@ -210,6 +211,22 @@ function getChunk(cx, cy, allowBuild) {
   return Chunks.map.get(key).canvas;
 }
 function clearChunks() { Chunks.map.clear(); Chunks.job = null; }
+// How sharp to paint the ground: no sharper than the screen can show, and gentler on small computers.
+function setChunkRes() {
+  const exact = (G.baseZoom || 1) * (G.dpr || 1);
+  // Simple graphics paints the ground at exactly the size it is shown, so it can be copied to the screen without any stretching (much faster).
+  const want = G.simple ? clamp(Math.round(exact * 256) / 256, 0.75, 2) : clamp(Math.ceil(exact * 2) / 2, 1, G.lowMem ? 1.5 : 2);
+  Chunks.max = G.lowMem ? 48 : 60;
+  if (want !== Chunks.res) { Chunks.res = want; clearChunks(); G.chunkSync = true; }
+}
+// If the graphics chip resets (it can on small computers), every picture we drew ahead of time is gone. Draw them again.
+function rebuildGraphics() {
+  Chunks.low = null; G.lightC = null; G.miniC = null;
+  if (typeof UI !== 'undefined') UI.icons = {};
+  buildObjectSprites(); clearChunks();
+  if (G.world) buildMapCanvas();
+  G.chunkSync = true;
+}
 
 // ---------- camera ----------
 function updateView() {
@@ -226,6 +243,7 @@ function onScreen(x, y, m) { const v = G.view; return x > v.x0 - m && x < v.x1 +
 // ---------- time of day ----------
 // G.dayT runs 0..1. Returns how "night" it is (0 = day, 1 = deep night) and the light colour.
 function dayInfo() {
+  if (G.simple) return { night: 0, dusk: 0, r: 255, g: 255, b: 255 };      // Simple graphics: always daytime
   const t = G.dayT || 0;
   let night = 0, dusk = 0;
   if (t > 0.56 && t <= 0.66) { dusk = Math.sin((t - 0.56) / 0.10 * Math.PI); night = (t - 0.56) / 0.10; }
@@ -240,7 +258,7 @@ function drawGround(ctx) {
   Chunks.tick++;
   const cx0 = Math.floor(v.x0 / CHUNK_WU), cx1 = Math.floor(v.x1 / CHUNK_WU), cy0 = Math.floor(v.y0 / CHUNK_WU), cy1 = Math.floor(v.y1 / CHUNK_WU);
   const sync = G.chunkSync; G.chunkSync = false;      // set G.chunkSync after a teleport to paint everything at once
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = !G.simple;
   let want = null, wantD = Infinity;
   for (let cy = cy0 - 1; cy <= cy1 + 1; cy++) for (let cx = cx0 - 1; cx <= cx1 + 1; cx++) {
     const vis = cx >= cx0 && cx <= cx1 && cy >= cy0 && cy <= cy1;
@@ -256,6 +274,7 @@ function drawGround(ctx) {
   // paint missing chunks a little each frame, nearest first
   if (!Chunks.job && want) Chunks.job = makeChunkJob(want[0], want[1]);
   if (Chunks.job && Chunks.job.step(wantD < 0 ? 128 : 52)) finishJob();
+  ctx.imageSmoothingEnabled = true;
 }
 
 // sparkles on the water, glow on lava, steam on hot springs
@@ -339,27 +358,33 @@ function drawOne(ctx, d) {
 }
 
 // ---------- night ----------
+// Night is a dark, see-through sheet laid over the world, with a soft hole cut out for every light.
+// (It only uses the plainest kinds of blending, which every graphics chip gets right.)
 function drawLighting(ctx, di) {
-  if (di.night < 0.02 && di.dusk < 0.02) return;
+  const mn = Math.min(di.r, di.g, di.b), dark = 1 - mn / 255;      // how dark the sheet is
+  if (dark < 0.02) return;
   if (!G.lightC) { G.lightC = makeCanvas(4, 4); }
   const lw = Math.ceil(G.W / 4), lh = Math.ceil(G.H / 4), lc = G.lightC;
   if (lc.width !== lw || lc.height !== lh) { lc.width = lw; lc.height = lh; }
   const l = lc.getContext('2d');
   l.setTransform(1, 0, 0, 1, 0, 0);
-  l.globalCompositeOperation = 'source-over';
-  l.fillStyle = rgb(di.r, di.g, di.b); l.fillRect(0, 0, lw, lh);
+  l.globalCompositeOperation = 'source-over'; l.globalAlpha = 1;
+  l.clearRect(0, 0, lw, lh);
+  const k = 0.58 / dark;                                           // the sheet's colour: deep blue at night, rosy at dusk
+  l.fillStyle = rgb((di.r - mn) * k, (di.g - mn) * k, (di.b - mn) * k);
+  l.globalAlpha = dark; l.fillRect(0, 0, lw, lh);
   if (di.night > 0.05) {
-    l.globalCompositeOperation = 'lighter';
+    l.globalCompositeOperation = 'destination-out';
     const z = G.zoom / 4, v = G.view, img = Sprites.light.c;
-    const put = (x, y, r, a) => { l.globalAlpha = a * di.night; const s = r * z; l.drawImage(img, (x - v.x0 - (G.shakeX || 0)) * z - s, (y - v.y0 - (G.shakeY || 0)) * z - s, s * 2, s * 2); };
+    const put = (x, y, r, a) => { l.globalAlpha = clamp(a * di.night, 0, 1); const s = r * z; l.drawImage(img, (x - v.x0 - (G.shakeX || 0)) * z - s, (y - v.y0 - (G.shakeY || 0)) * z - s, s * 2, s * 2); };
     for (const L of G.lights) put(L.x, L.y, L.r, L.a);
-    l.globalAlpha = 1;
+    l.globalCompositeOperation = 'source-over';
   }
+  l.globalAlpha = 1;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalCompositeOperation = 'multiply';
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(lc, 0, 0, G.canvas.width, G.canvas.height);
-  ctx.globalCompositeOperation = 'source-over';
 }
 function addLight(x, y, r, a) { if (G.lights.length < 90) G.lights.push({ x, y, r, a: a === undefined ? 0.8 : a }); }
 
@@ -413,7 +438,7 @@ function renderWorld(ctx) {
 // ---------- the map (used by the minimap and the big map screen) ----------
 function buildMapCanvas() {
   const w = G.world, S = 2;
-  const c = makeCanvas(w.w * S, w.h * S), x = c.getContext('2d');
+  const c = makeCanvas(w.w * S, w.h * S), x = ctx2d(c, true);
   const img = x.createImageData(w.w * S, w.h * S), d = img.data;
   for (let ty = 0; ty < w.h; ty++) for (let tx = 0; tx < w.w; tx++) {
     const i = ty * w.w + tx, o = w.obj[i];
@@ -434,7 +459,7 @@ function buildMapCanvas() {
   x.putImageData(img, 0, 0);
   G.mapC = c;
   // fog: one pixel per tile, dark where you have not been yet
-  const f = makeCanvas(w.w, w.h), fx = f.getContext('2d');
+  const f = makeCanvas(w.w, w.h), fx = ctx2d(f, true);
   fx.fillStyle = '#141a33'; fx.fillRect(0, 0, w.w, w.h);
   G.fogC = f; G.fogX = fx;
   for (let i = 0; i < w.explored.length; i++) if (w.explored[i]) fx.clearRect(i % w.w, (i / w.w) | 0, 1, 1);

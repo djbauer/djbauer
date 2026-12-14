@@ -203,7 +203,7 @@ function updateWeather(dt) {
   const p = G.player; if (!p) return;
   const g = groundAtPx(p.x, p.y), reg = regionAt(p.x, p.y);
   let kind = LAND.weather(g, reg);
-  if (inHome(p.x, p.y)) kind = null;
+  if (inHome(p.x, p.y) || G.simple) kind = null;
   G.weatherKind = kind;
   const want = kind === 'snow' ? 70 : kind === 'ember' ? 34 : kind === 'sand' ? 46 : kind === 'spore' ? 26 : kind ? 16 : 0;
   if (G.weather.length < want && Math.random() < 0.6) {
