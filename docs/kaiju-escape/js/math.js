@@ -203,7 +203,8 @@ function mathStart(zoneId, floor) {
   const s = mathSave();
   Mth.run = { zone: mathZone(zoneId), floor: floor || 1, kaiju: KAIJU[s.kaiju] ? s.kaiju : (KAIJU[UI.sel] ? UI.sel : 'gojirex'), hearts: 5, streak: 0, best: 0, kos: 0,
     asked: 0, first: 0, count: 0, missed: {}, queue: [], recent: [], timers: [], t: 0, pt: 0, phase: 'intro', prob: null, opts: [], picked: -1,
-    clock: 0, clockMax: Infinity, qt: 0, lunge: 0, flunge: 0, pflash: 0, ult: 0, foe: null, tip: !s.solved };
+    clock: 0, clockMax: Infinity, qt: 0, lunge: 0, flunge: 0, pflash: 0, ult: 0, foe: null, tip: !s.solved,
+    pops: [], banner: null, twinkle: null, ust: null, freeze: 0, zoom: 0, dark: 0, cpop: 0, nova: 0, fast: false, dmg: 1, sdur: 0.74, ddur: 1.7, intro: 1.3, fwT: 0 };
   G.state = 'math'; fxReset(); showScreen('math'); mathFloor();
 }
 function mathFloor() {
@@ -212,10 +213,21 @@ function mathFloor() {
   if (bossFloor) { boss = z.endless ? MBOSSES[(Math.floor(r.floor / 5) - 1) % MBOSSES.length] : z.boss; hp = z.endless ? 10 + Math.min(8, Math.floor(r.floor / 5) * 2) : 12; }
   else if (z.endless) { type = pick(['tank', 'heli', 'maser', 'jet', 'bot', 'walker', 'drone', 'zapper', 'saucer', 'missile']); hp = 4 + Math.min(5, Math.floor(r.floor / 4)); }
   else { type = z.foes[(r.floor - 1) % z.foes.length]; hp = 4 + Math.ceil(r.floor / 2); }
-  r.foe = { type, boss, hp, max: hp, name: boss ? BOSS[boss].name : ENEMY[type].name, slide: 0, flash: 0, t: 0, dead: 0 };
+  r.foe = { type, boss, hp, max: hp, name: boss ? BOSS[boss].name : ENEMY[type].name, slide: 0, flash: 0, t: 0, dead: 0, kx: 0, tilt: 0, hop: 0 };
   r.phase = 'intro'; r.pt = 0; r.prob = null; r.timers.length = 0; r.lunge = 0; r.flunge = 0;
   setMusic(bossFloor ? 'boss' : 'battle');
-  if (boss) sfx('roar', { kind: BOSS[boss].roar || boss, vol: 0.7 });
+  r.intro = boss ? 2.9 : 1.3; r.pops.length = 0; r.ust = null; r.ult = 0; r.nova = 0; r.twinkle = null;
+  const L = mathLayout();
+  if (boss) {      // a boss gets a proper entrance: alarms, stomping, and a roar that shakes the screen
+    const glow = BOSS_LOOK[boss].glow;
+    sfx('alarm'); mAfter(0.75, () => sfx('alarm'));
+    for (let i = 0; i < 4; i++) mAfter(0.75 + i * 0.3, () => { shake(9 + i * 2); sfx('step'); sfx('heavy', { gap: 0.02 }); puff(L.fx + (1 - r.foe.slide) * L.SW * 0.45, L.gy - 4, 6, '#b9a98a', 10, 24); });
+    mAfter(1.95, () => {
+      sfx('roar', { kind: BOSS[boss].roar || boss, vol: 0.8 }); shake(20); mFlash(glow, 0.25); r.zoom = 0.08;
+      for (let k = 0; k < 3; k++) mAfter(k * 0.14, () => ring(L.fx - 30, L.gy - 62, 240, glow, 0.6, 7));
+      mBanner(BOSS[boss].name.toUpperCase() + '!', glow, 'BOSS BATTLE', 1.0);
+    });
+  } else mAfter(0.9, () => { puff(L.fx, L.gy - 4, 6, '#cfc8be', 9, 20); shake(4); });
   mathPanel();
 }
 function mathSkillNow() {
@@ -277,27 +289,102 @@ function mathAnswer(i) {
   if (r.opts[i] === r.prob.ans) mathHit(); else mathMiss(i);
 }
 function mathHit() {
-  const r = Mth.run, sk = MSKILLS[r.prob.skill], fast = !r.slow && r.qt <= sk.fast, L = mathLayout();
+  const r = Mth.run, sk = MSKILLS[r.prob.skill], fast = !r.slow && r.qt <= sk.fast;
   mathScore(true);
-  r.streak++; r.best = Math.max(r.best, r.streak);
-  const ult = r.streak % 5 === 0, dmg = 1 + (fast ? 1 : 0) + (ult ? 2 : 0), look = KAIJU[r.kaiju];
-  r.phase = 'strike'; r.pt = 0; r.ult = ult ? 1 : 0;
+  r.streak++; r.best = Math.max(r.best, r.streak); r.cpop = 0.35;
+  const ult = r.streak % 5 === 0, dmg = 1 + (fast ? 1 : 0) + (ult ? 2 : 0);
+  r.phase = 'strike'; r.pt = 0; r.ult = ult ? Math.min(3, r.streak / 5) : 0; r.fast = fast && !ult; r.dmg = dmg; r.sdur = ult ? 2.75 : r.fast ? 0.98 : 0.74;
   sfx('star');
-  if (ult) { sfx('ult'); sfx('roar', { kind: r.kaiju, vol: 0.6 }); flash(look.glow[0], 0.35); }
+  if (r.streak % 5 === 4) sfx('ultready');
+  const cheer = MCHEERS[r.streak] || (r.streak > 20 && r.streak % 5 === 3 ? 'KAIJU GENIUS!' : '');
+  if (cheer) { mBanner(cheer, '#ff9a3c', r.streak + ' in a row', 1.25); shake(8); }
   mathPanel();
-  mAfter(ult ? 0.5 : 0.27, () => {
-    const f = r.foe, y = L.gy - 34;
-    f.hp = Math.max(0, f.hp - dmg); f.flash = 0.28;
-    sfx(dmg >= 3 ? 'heavy' : 'hit'); shake(5 + dmg * 3);
-    burst(L.fx, L.gy - 10, f.boss ? 'crystal' : 'metal', 8 + dmg * 5, 1.2);
-    sparks(L.fx, y, 8 + dmg * 4, look.glow[0], 220);
-    if (dmg >= 2) explosion(L.fx + rand(-14, 14), y, 22 + dmg * 6, look.glow[0]);
-    if (ult) { ring(L.fx, y, 150, look.glow[0], 0.6, 8); sfx('boom'); for (let k = 0; k < 3; k++) explosion(L.fx + rand(-40, 40), y + rand(-30, 20), 30, look.glow[0]); }
-    floatText(L.fx, L.gy - 96, '−' + dmg, '#ffe14a', 20);
-    if (ult) floatText(L.fx, L.gy - 122, 'ULTIMATE!', look.glow[0], 17);
-    else if (fast) floatText(L.fx, L.gy - 120, 'FAST! Double hit', '#7fe9ff', 13);
+  if (ult) { mathUlt(); return; }
+  sfx('dash');
+  mAfter(r.fast ? 0.2 : 0.27, () => mathImpact(r.fast ? 1 : dmg, false));
+  if (r.fast) mAfter(0.58, () => mathImpact(dmg - 1, true));
+}
+// the moment a hit lands: a tiny freeze, a comic-book star and the foe knocked back
+function mathImpact(dmg, second) {
+  const r = Mth.run, L = mathLayout(), f = r.foe, col = KAIJU[r.kaiju].glow[0], y = L.gy - 40;
+  f.hp = Math.max(0, f.hp - dmg); f.flash = 0.28; f.kx = 22 + dmg * 6; f.tilt = 0.22;
+  r.freeze = 0.07; r.zoom = Math.max(r.zoom, 0.05);
+  sfx(second ? 'heavy' : 'hit'); shake(8 + dmg * 3);
+  burst(L.fx, L.gy - 10, f.boss ? 'crystal' : 'metal', mN(10 + dmg * 4), 1.3);
+  sparks(L.fx - 10, y, mN(14), col, 260);
+  ring(L.fx - 10, y, 70, '#ffffff', 0.3, 5);
+  if (second) explosion(L.fx + rand(-14, 14), y, 30, col);
+  mPop(L.fx - 22 + rand(-12, 12), y - 22 + rand(-12, 8), second ? 'DOUBLE HIT!' : pick(MWORDS), second ? '#7fe9ff' : '#ffe14a', second ? 19 : 24);
+  floatText(L.fx + 34, L.gy - 108, '−' + dmg, '#ffffff', 20);
+}
+// five in a row: each kaiju has its own gigantic move
+function mathUlt() {
+  const r = Mth.run, L = mathLayout(), K = KAIJU[r.kaiju], col = K.glow[0], lvl = r.ult, style = MULT_STYLE[r.kaiju] || 'beam';
+  const ab = K.abil.find(a => a.ult), T0 = 0.95, fy = L.gy - 40, items = [];
+  const tick = (n, t0, t1, fn) => { for (let i = 0; i < n; i++) mAfter(t0 + (t1 - t0) * i / n, () => fn(i)); };
+  r.ust = { style, items };
+  mBanner((ab ? ab.name : 'ULTIMATE') + '!', col, MULT_RANK[lvl].replace('!', ''), 1.3);
+  sfx('ult'); sfx('roar', { kind: r.kaiju, vol: 0.7 }); mFlash(col, 0.3); shake(8);
+  // charging up: energy rushes in from all around
+  tick(9, 0.3, 0.93, (i) => {
+    const a = rand(0, TAU), d = rand(90, 150), x = L.px + 20, y = L.gy - 55;
+    for (let k = 0; k < mN(4); k++) { const a2 = a + k * 1.6; part(x + Math.cos(a2) * d, y + Math.sin(a2) * d * 0.7, -Math.cos(a2) * d * 2.6, -Math.sin(a2) * d * 1.8, 0.36, rand(2, 3.4), k % 2 ? col : '#ffffff', 2, { add: true }); }
+    ring(x, y, 30, col, 0.25, 3); shake(3 + i);
+  });
+  if (style === 'beam') {
+    mAfter(T0, () => { sfx('maser'); sfx('boom'); mFlash('#ffffff', 0.35); });
+    tick(12, T0, 1.9, () => { shake(9); sparks(L.fx, fy + rand(-20, 20), mN(8), col, 320); if (Math.random() < 0.5) explosion(L.fx + rand(-30, 40), fy + rand(-30, 20), 22, col); r.foe.flash = 0.12; r.foe.kx = Math.max(r.foe.kx, 10); });
+  } else if (style === 'storm') {
+    sfx('wind');
+    tick(9 + lvl * 2, T0, 1.9, (i) => {
+      const x = L.fx + rand(-34, 34), y = L.gy - rand(4, 60);
+      bolt(x + rand(-110, 110), -30, x, y, '#ffffff', 5); bolt(x + rand(-60, 60), -30, x, y, col, 3);
+      sparks(x, y, mN(8), col, 240); ring(x, L.gy - 4, 46, col, 0.25, 3); shake(8); sfx(i % 2 ? 'zap' : 'thunder');
+      if (i % 3 === 0) mFlash('#ffffff', 0.16);
+      r.foe.flash = 0.1;
+    });
+    tick(10, 0.6, 1.9, () => { for (let k = 0; k < mN(5); k++) part(rand(-20, L.SW * 0.5), rand(20, L.gy), rand(420, 640), rand(-30, 30), 0.5, rand(1.5, 2.6), '#ffffff', 2, { add: true }); });
+  } else if (style === 'quake') {
+    mAfter(T0, () => { shake(24); sfx('bigboom'); ring(L.px, L.gy - 4, 150, '#fff3c4', 0.5, 8); burst(L.px, L.gy - 4, 'rock', mN(18), 1.6); puff(L.px, L.gy - 6, 8, '#b9a98a', 12, 30); r.freeze = 0.08; });
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const x = lerp(L.px + 74, L.fx + 26, i / (n - 1)), t0 = T0 + 0.12 + i * 0.07;
+      items.push({ x, t0, h: 46 + i * 11 + lvl * 8, w: 20 + i * 2.4 });
+      mAfter(t0, () => { burst(x, L.gy - 4, 'rock', mN(7), 1.4); shake(9); sfx('rock', { gap: 0.03 }); if (i === n - 1) { r.foe.hop = 0.001; r.foe.flash = 0.2; } });
+    }
+  } else if (style === 'wave') {
+    mAfter(T0 - 0.1, () => sfx('wave')); mAfter(T0 + 0.5, () => sfx('wave'));
+    tick(13, T0, 2.05, () => { const x = mWaveX(r, L); for (let k = 0; k < mN(6); k++) part(x + rand(-40, 30), L.gy - rand(60, 170), rand(-40, 160), rand(-200, -60), 0.6, rand(2, 4), pick(['#ffffff', '#bfe9ff', '#7fd0ff']), 0, { g: 520 }); shake(6); });
+  } else if (style === 'cyclone') {
+    sfx('wind');
+    tick(6 + lvl, T0 + 0.08, 1.9, (i) => {
+      items.push({ t0: r.pt, a: rand(-0.9, 0.9) + (i % 2 ? 1.6 : 0), x: L.fx + rand(-14, 14), y: fy + rand(-16, 16) });
+      sparks(L.fx, fy, mN(10), '#ffffff', 300); sfx('pinch', { gap: 0.02 }); shake(10);
+      r.foe.flash = 0.1; r.foe.kx = 14; r.foe.tilt = (i % 2 ? -1 : 1) * 0.3;
+      mPop(L.fx + rand(-56, 56), fy - rand(24, 76), pick(['SLASH!', 'SNIP!', 'CHOP!', 'CRUNCH!']), '#ffffff', 14, false);
+    });
+  } else {      // a volcano on legs: it erupts, and the sky falls on the foe
+    mAfter(0.45, () => { sfx('fire'); sfx('boom'); shake(14); for (let k = 0; k < mN(26); k++) part(L.px - 10 + rand(-12, 12), L.gy - 80, rand(-70, 70), rand(-420, -200), rand(0.5, 0.9), rand(4, 9), pick(['#ff8a2c', '#ffe36a', '#ff5a3c']), 3, { add: true, g: 300, grow: -5 }); });
+    const n = 8 + lvl * 3;
+    for (let i = 0; i < n; i++) {
+      const t0 = T0 - 0.2 + 0.95 * i / n, x1 = L.fx + rand(-64, 64), y1 = L.gy - rand(0, 46);
+      items.push({ t0, x1, y1, x0: x1 - rand(120, 220), y0: -40, d: 0.3, r: rand(9, 15) });
+      mAfter(t0 + 0.3, () => { explosion(x1, y1, 30, '#ff8a2c'); shake(10); sfx(i % 2 ? 'boom' : 'cannon', { gap: 0.05 }); r.foe.flash = 0.1; r.foe.kx = 10; });
+    }
+  }
+  // the final blow
+  mAfter(1.98, () => {
+    const f = r.foe, dmg = r.dmg;
+    f.hp = Math.max(0, f.hp - dmg); f.flash = 0.4; f.kx = 60; f.tilt = 0.5; r.freeze = 0.14; r.zoom = 0.12; r.nova = 0.001;
+    sfx('bigboom'); sfx('heavy'); shake(26); mFlash('#ffffff', 0.55);
+    for (let k = 0; k < 3; k++) ring(L.fx, fy, 120 + k * 70, k ? col : '#ffffff', 0.5 + k * 0.15, 9 - k * 2);
+    for (let k = 0; k < mN(3 + lvl * 2); k++) mAfter(k * 0.06, () => explosion(L.fx + rand(-60, 60), fy + rand(-50, 26), rand(26, 40), col));
+    burst(L.fx, L.gy - 10, f.boss ? 'crystal' : 'metal', mN(26), 2); sparks(L.fx, fy, mN(30), col, 420);
+    mPop(L.fx - 30, fy - 34, MULT_RANK[lvl], col, 24 + lvl * 2);
+    floatText(L.fx + 30, L.gy - 132, '−' + dmg, '#ffffff', 26);
   });
 }
+function mWaveX(r, L) { const T = r.pt; return -120 + (L.fx + 200) * clamp((T - 0.95) / 1.03, 0, 1) + Math.max(0, T - 1.98) * 1500; }
 function mathMiss(i) {
   const r = Mth.run, p = r.prob, L = mathLayout(), late = i < 0;
   mathScore(false);
@@ -314,11 +401,25 @@ function mathMiss(i) {
 }
 function mathFoeDown() {
   const r = Mth.run, L = mathLayout(), f = r.foe;
-  r.phase = 'down'; r.pt = 0;
-  sfx(f.boss ? 'bigboom' : 'boom'); sfx('levelup'); shake(f.boss ? 20 : 12);
-  for (let k = 0; k < (f.boss ? 7 : 3); k++) mAfter(k * 0.13, () => explosion(L.fx + rand(-34, 34), L.gy - rand(8, 80), rand(24, 40), '#ff9a3c'));
-  ring(L.fx, L.gy - 30, 170, '#fff3c4', 0.7, 8);
-  floatText(L.SW / 2, L.gy - 130, f.boss ? 'BOSS DEFEATED!' : 'Floor cleared!', '#ffe14a', 20);
+  r.phase = 'down'; r.pt = 0; r.ddur = f.boss ? 3.7 : 1.7; r.lunge = 0;
+  if (f.boss) {      // a boss goes down in a chain of explosions, then one enormous one
+    r.freeze = 0.25; sfx('boom'); shake(14);
+    for (let k = 0; k < 13; k++) mAfter(0.1 + k * 0.12, () => { explosion(L.fx + rand(-46, 46), L.gy - rand(6, 96), rand(22, 38), pick(['#ff9a3c', '#ffe14a', '#ffffff'])); f.flash = 0.07; shake(8 + k); sfx(k % 2 ? 'boom' : 'cannon', { gap: 0.05 }); });
+    mAfter(1.75, () => {
+      sfx('bigboom'); sfx('levelup'); sfx('roar', { kind: r.kaiju, vol: 0.7 }); shake(26); mFlash('#ffffff', 0.6); r.nova = 0.001; r.zoom = 0.12; r.freeze = 0.12;
+      for (let k = 0; k < 3; k++) ring(L.fx, L.gy - 40, 160 + k * 90, k ? '#ffe14a' : '#ffffff', 0.6 + k * 0.2, 10 - k * 2);
+      burst(L.fx, L.gy - 10, 'gold', mN(30), 2.2); burst(L.fx, L.gy - 10, 'crystal', mN(20), 1.8);
+      mBanner('BOSS DEFEATED!', '#ffe14a', r.zone.endless ? '' : r.zone.name.toUpperCase() + ' IS YOURS', 1.9); mConfetti(L, 40);
+    });
+    mAfter(2.32, () => { shake(16); sfx('heavy'); puff(L.fx + 46, L.gy - 4, 10, '#b9a98a', 12, 24); });
+    for (let k = 0; k < 9; k++) mAfter(2.0 + k * 0.17, () => mFirework(rand(30, L.SW - 30), rand(60, L.gy - 60)));
+  } else {      // everything else is sent flying over the horizon
+    sfx('boom'); sfx('levelup'); shake(14); r.freeze = 0.1;
+    explosion(L.fx, L.gy - 30, 40, '#ff9a3c'); burst(L.fx, L.gy - 10, 'metal', mN(18), 1.8);
+    ring(L.fx, L.gy - 30, 170, '#fff3c4', 0.6, 8);
+    mAfter(0.95, () => { r.twinkle = { x: L.SW - 34, y: 76, t: 0 }; sfx('star'); sfx('pickup'); });
+    mAfter(0.5, () => mFirework(L.SW / 2 - 70, L.gy - 180)); mAfter(0.8, () => mFirework(L.SW / 2 + 70, L.gy - 200));
+  }
   mathPanel();
 }
 function mathNextFloor() {
@@ -349,26 +450,55 @@ function mathRetry() {
 }
 
 function mathUpdate(dt) {
-  updateFx(dt);
   const r = Mth.run;
-  if (!r || G.state !== 'math') return;
+  if (r && G.state === 'math' && r.freeze > 0) { r.freeze -= dt; dt *= 0.06; }      // a tiny freeze when a big hit lands
+  updateFx(dt);
+  if (!r) return;
+  if (G.state !== 'math') { mathParty(dt); return; }
   r.t += dt; r.pt += dt;
-  const f = r.foe;
+  const f = r.foe, ease = Math.pow(0.0006, dt);
   f.t += dt; if (f.flash > 0) f.flash -= dt; if (r.pflash > 0) r.pflash -= dt;
+  f.kx *= ease; f.tilt *= ease; r.zoom *= Math.pow(0.003, dt); if (r.cpop > 0) r.cpop -= dt;
+  if (f.hop > 0) { f.hop += dt; if (f.hop > 0.75) f.hop = 0; }
+  if (r.nova > 0) { r.nova += dt; if (r.nova > 0.7) r.nova = 0; }
+  if (r.twinkle) { r.twinkle.t += dt; if (r.twinkle.t > 0.5) r.twinkle = null; }
+  for (let k = r.pops.length - 1; k >= 0; k--) { const p = r.pops[k]; p.t += dt; if (p.t >= p.life) r.pops.splice(k, 1); }
+  if (r.banner) { r.banner.t += dt; if (r.banner.t >= r.banner.life) r.banner = null; }
+  r.dark = lerp(r.dark, r.ult && r.phase === 'strike' && r.pt < 2.2 ? 1 : 0, 1 - Math.pow(0.0005, dt));
+  mathAura(r, dt);
   for (let k = r.timers.length - 1; k >= 0; k--) { const q = r.timers[k]; q.t -= dt; if (q.t <= 0) { r.timers.splice(k, 1); q.fn(); if (Mth.run !== r || G.state !== 'math') return; } }
   switch (r.phase) {
-    case 'intro': f.slide = easeOut(clamp(r.pt / 0.9, 0, 1)); if (r.pt > 1.3) { f.slide = 1; mathAsk(); } break;
-    case 'ask': r.qt += dt; if (r.clockMax < 1e8) { r.clock += dt; if (r.clock >= r.clockMax) mathMiss(-1); } break;
-    case 'strike':
-      r.lunge = Math.sin(clamp(r.pt / (r.ult ? 0.9 : 0.55), 0, 1) * Math.PI);
-      if (r.pt > (r.ult ? 1.15 : 0.72)) { r.lunge = 0; r.ult = 0; if (f.hp <= 0) mathFoeDown(); else mathAsk(); }
+    case 'intro':
+      f.slide = f.boss ? easeOut(clamp((r.pt - 0.6) / 1.2, 0, 1)) : easeOut(clamp(r.pt / 0.9, 0, 1));
+      if (r.pt > r.intro) { f.slide = 1; mathAsk(); }
       break;
+    case 'ask': r.qt += dt; if (r.clockMax < 1e8) { r.clock += dt; if (r.clock >= r.clockMax) mathMiss(-1); } break;
+    case 'strike': {
+      const u = clamp(r.pt / (r.fast ? 0.78 : 0.55), 0, 1);
+      r.lunge = r.ult ? 0 : r.fast ? Math.abs(Math.sin(u * TAU)) : Math.sin(u * Math.PI);
+      if (r.pt > r.sdur) { r.lunge = 0; r.ult = 0; r.ust = null; if (f.hp <= 0) mathFoeDown(); else mathAsk(); }
+      break;
+    }
     case 'ouch':
       r.flunge = Math.sin(clamp(r.pt / 0.6, 0, 1) * Math.PI);
       if (r.pt > 0.85) { r.flunge = 0; if (r.hearts <= 0) mathEnd('ko'); else if (r.reveal) { r.phase = 'reveal'; r.pt = 0; mathPanel(); } else mathAsk(true); }
       break;
-    case 'down': f.dead += dt; if (r.pt > 1.5) mathNextFloor(); break;
+    case 'down': f.dead += dt; if (r.pt > r.ddur) mathNextFloor(); break;
   }
+}
+// the longer the streak, the more the kaiju burns with power
+function mathAura(r, dt) {
+  if (r.phase === 'down' || r.phase === 'intro') return;
+  const L = mathLayout(), col = KAIJU[r.kaiju].glow[0], pips = r.streak % 5, heat = Math.min(1, r.streak / 10) * 0.5 + (pips === 4 ? 0.5 : 0);
+  if (heat > 0 && Math.random() < heat * dt * 40) part(L.px + rand(-30, 30), L.gy - rand(0, 60), rand(-10, 10), -rand(50, 110), rand(0.4, 0.7), rand(3, 6), Math.random() < 0.3 ? '#ffffff' : col, 3, { add: true, grow: -6 });
+  if (pips === 4 && r.phase === 'ask' && Math.random() < dt * 5) { const a = rand(0, TAU); bolt(L.px + Math.cos(a) * 20, L.gy - 50 + Math.sin(a) * 20, L.px + Math.cos(a) * 66, L.gy - 50 + Math.sin(a) * 48, col, 2); }
+}
+// fireworks behind the "zone cleared" screen
+function mathParty(dt) {
+  const e = Mth.end, r = Mth.run;
+  if (Mth.view !== 'end' || !e || e.kind !== 'clear' || !r) return;
+  e.pt = (e.pt || 0) + dt; r.fwT -= dt;
+  if (r.fwT <= 0) { const L = mathLayout(); r.fwT = e.pt < 5 ? rand(0.22, 0.5) : rand(0.6, 1.2); mFirework(rand(20, L.SW - 20), rand(20, L.gy - 30), null, e.pt > 3); mConfetti(L, 5); }
 }
 // the letter keys A B C D answer (not numbers: they get mixed up with the answers); Enter or Space moves on after a miss
 function mathKey(code) {
@@ -482,6 +612,105 @@ function buildMath() {
   if (v === 'menu') { const b = document.querySelector('#mzones .btn'); if (b) b.focus(); }
 }
 
+// ---------- the show: what makes a right answer feel enormous ----------
+const MWORDS = ['POW!', 'BAM!', 'WHAM!', 'SMASH!', 'CRUNCH!', 'KA-POW!', 'BOOM!', 'THWACK!'];
+const MCHEERS = { 3: 'ON FIRE!', 8: 'UNSTOPPABLE!', 13: 'MATH MONSTER!', 18: 'LEGENDARY!' };
+const MULT_STYLE = { gojirex: 'beam', mothrai: 'storm', kragodon: 'quake', raijura: 'wave', krabnok: 'cyclone', cindertusk: 'meteor' };
+const MULT_RANK = ['', 'ULTIMATE!', 'MEGA ULTIMATE!', 'GIGA ULTIMATE!'];
+const M_FIREWORK = ['#ffe14a', '#ff6a8a', '#7fe9ff', '#9dff7a', '#ffb43c', '#d98bff'];
+function mN(n) { return G.simple ? Math.ceil(n * 0.5) : n; }      // fewer bits on Simple Graphics
+function mFlash(col, a) { flash(col, G.settings && G.settings.shake === false ? a * 0.35 : a); }
+function mPop(x, y, word, col, size, star) {
+  const r = Mth.run; if (r.pops.length > 14) r.pops.shift();
+  r.pops.push({ x, y, word, col: col || '#ffe14a', size: size || 24, star: star !== false, t: 0, life: 0.8, rot: rand(-0.2, 0.2) });
+}
+function mBanner(text, col, sub, life) { Mth.run.banner = { text, col: col || '#ffe14a', sub: sub || '', t: 0, life: life || 1.3 }; }
+function mFirework(x, y, col, quiet) {
+  const c = col || pick(M_FIREWORK), n = mN(26);
+  for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.1, 0.1), sp = rand(90, 190); part(x, y, Math.cos(a) * sp, Math.sin(a) * sp, rand(0.6, 1), rand(1.8, 3), i % 4 ? c : '#ffffff', 2, { add: true, drag: 2.2, g: 90 }); }
+  ring(x, y, 60, c, 0.4, 4); if (!quiet) sfx('pop', { gap: 0.09 });
+}
+function mConfetti(L, n) { for (let i = 0; i < mN(n); i++) part(rand(0, L.SW), rand(-30, -5), rand(-30, 30), rand(60, 150), rand(1.6, 2.6), rand(2, 3.6), pick(M_FIREWORK), 1, { g: 60, drag: 0.6 }); }
+// a spiky comic-book star, drawn around the origin
+function mStar(c, rx, ry, inner, n, rot) {
+  c.beginPath();
+  for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, q = i % 2 ? inner : 1; c.lineTo(Math.cos(a) * rx * q, Math.sin(a) * ry * q); }
+  c.closePath();
+}
+// streaks of light rushing in toward one point (straight on the screen)
+function mSpeedLines(ctx, cx, cy, W, H, col, a, t) {
+  const n = 34, R = Math.hypot(W, H), fr = Math.floor(t * 20);
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = alpha(col, 0.2 * a);
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) {
+    const ang = (i + hash2(i, fr, 7)) / n * TAU, r0 = R * (0.15 + 0.13 * hash2(i, fr, 9)), w = 0.012 + 0.02 * hash2(i, fr, 3);
+    ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0); ctx.lineTo(cx + Math.cos(ang - w) * R, cy + Math.sin(ang - w) * R); ctx.lineTo(cx + Math.cos(ang + w) * R, cy + Math.sin(ang + w) * R);
+  }
+  ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+}
+function mGlowDisc(ctx, x, y, rad, col, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+  g.addColorStop(0, alpha('#ffffff', a)); g.addColorStop(0.35, alpha(col, a * 0.8)); g.addColorStop(1, alpha(col, 0));
+  ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad, 0, TAU); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+}
+// the ULTIMATE moves themselves (in stage units, on top of the fighters)
+function mathUltDraw(ctx, r, L, col, px, py, grow, t) {
+  const T = r.pt, st = r.ust.style, lvl = r.ult, gy = L.gy;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (st === 'beam' && T > 0.95 && T < 2.08) {
+    const e = clamp((T - 0.95) / 0.08, 0, 1) * clamp((2.08 - T) / 0.12, 0, 1), x0 = px + 40 * grow, y0 = py - 64 * grow, x1 = L.SW + 80;
+    const y1 = y0 + (gy - 40 - y0) / (L.fx - x0) * (x1 - x0), w = (38 + lvl * 9) * e * (0.92 + 0.08 * Math.sin(t * 70));
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [m, al, c] of [[1.9, 0.18, col], [1.25, 0.45, col], [0.75, 0.9, col], [0.36, 1, '#ffffff']]) { ctx.strokeStyle = alpha(c, al * e); ctx.lineWidth = w * m; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+    ctx.strokeStyle = alpha('#ffffff', 0.55 * e); ctx.lineWidth = 2.5;
+    for (let k = 0; k < 6; k++) { const u = (t * 2.4 + k / 6) % 1; ell(ctx, lerp(x0, x1, u), lerp(y0, y1, u), w * 0.22, w * (0.75 + u * 0.5)); ctx.stroke(); }
+    ctx.globalCompositeOperation = 'source-over';
+    mGlowDisc(ctx, x0, y0, w * 1.5, col, 0.9 * e);
+  } else if (st === 'storm') {
+    const a = clamp((T - 0.3) / 0.5, 0, 1) * clamp((2.5 - T) / 0.4, 0, 1);
+    ctx.fillStyle = 'rgba(34,30,66,' + (0.8 * a).toFixed(2) + ')';
+    for (let i = 0; i < 8; i++) { ell(ctx, L.SW * i / 7 + Math.sin(t * 0.8 + i) * 14, 6 + 16 * hash2(i, 3, 5), 100, 30 + 14 * hash2(i, 4, 5)); ctx.fill(); }
+  } else if (st === 'quake') {
+    for (const it of r.ust.items) {
+      const e = easeOut(clamp((T - it.t0) / 0.1, 0, 1)) * clamp((2.6 - T) / 0.25, 0, 1); if (e <= 0) continue;
+      const h = it.h * e, w = it.w, x = it.x;
+      ctx.beginPath(); ctx.moveTo(x - w, gy + 3); ctx.lineTo(x - w * 0.15, gy - h); ctx.lineTo(x + w * 0.9, gy + 3); ctx.closePath(); ctx.fillStyle = '#9aa2ad'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - w * 0.15, gy - h); ctx.lineTo(x + w * 0.9, gy + 3); ctx.lineTo(x + w * 0.15, gy + 3); ctx.closePath(); ctx.fillStyle = '#5f6570'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - w, gy + 3); ctx.lineTo(x - w * 0.15, gy - h); ctx.lineTo(x + w * 0.9, gy + 3); ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2.5; ctx.stroke();
+    }
+  } else if (st === 'wave' && T > 0.95) {
+    const x = mWaveX(r, L), h = 150 + lvl * 14, wob = Math.sin(t * 9) * 5;
+    ctx.beginPath(); ctx.moveTo(x - 760, gy + 14); ctx.lineTo(x - 600, gy - h * 0.42);
+    ctx.bezierCurveTo(x - 300, gy - h * 0.5 + wob, x - 150, gy - h * 0.8, x - 40, gy - h);
+    ctx.bezierCurveTo(x + 30, gy - h - 14, x + 74, gy - h * 0.8, x + 60, gy - h * 0.52);
+    ctx.bezierCurveTo(x + 34, gy - h * 0.74, x + 4, gy - h * 0.5, x + 14, gy + 14); ctx.closePath();
+    ctx.fillStyle = 'rgba(47,143,214,0.92)'; ctx.fill(); ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x - 600, gy - h * 0.26); ctx.bezierCurveTo(x - 300, gy - h * 0.3 + wob, x - 130, gy - h * 0.55, x - 46, gy - h * 0.82);
+    ctx.lineTo(x - 26, gy - h * 0.56); ctx.bezierCurveTo(x - 140, gy - h * 0.3, x - 300, gy - h * 0.1 + wob, x - 600, gy - h * 0.06); ctx.closePath();
+    ctx.fillStyle = 'rgba(140,214,255,0.6)'; ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    for (let k = 0; k < 9; k++) { const u = k / 8; ell(ctx, x - 150 + u * 210 - (u > 0.8 ? (u - 0.8) * 90 : 0), gy - h * (0.8 + 0.2 * Math.sin(Math.min(1, u * 1.3) * Math.PI * 0.5)) + (u > 0.8 ? (u - 0.8) * 170 : 0) - 4 + Math.sin(t * 12 + k) * 3, 13 - k * 0.4, 10); ctx.fill(); }
+  } else if (st === 'cyclone') {
+    ctx.globalCompositeOperation = 'lighter';
+    if (T > 0.95 && T < 1.98) for (let k = 0; k < 3; k++) { ctx.strokeStyle = alpha(k ? col : '#ffffff', 0.6); ctx.lineWidth = 5 - k; ctx.beginPath(); ctx.ellipse(px, py - 34, 50 + k * 12, 30 + k * 7, 0, t * 19 + k * 2.1, t * 19 + k * 2.1 + 2.3); ctx.stroke(); }
+    for (const it of r.ust.items) {
+      const age = T - it.t0; if (age < 0 || age > 0.24) continue;
+      const len = 95 * clamp(age / 0.07, 0, 1), f = 1 - age / 0.24, cx = Math.cos(it.a), sy = Math.sin(it.a);
+      for (const [w, c] of [[11, col], [4.5, '#ffffff']]) { ctx.strokeStyle = alpha(c, f); ctx.lineWidth = w * f; ctx.beginPath(); ctx.moveTo(it.x - cx * len, it.y - sy * len); ctx.lineTo(it.x + cx * len, it.y + sy * len); ctx.stroke(); }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  } else if (st === 'meteor') {
+    for (const it of r.ust.items) {
+      const u = (T - it.t0) / it.d; if (u <= 0 || u >= 1) continue;
+      const x = lerp(it.x0, it.x1, u), y = lerp(it.y0, it.y1, u), dx = (it.x1 - it.x0), dy = (it.y1 - it.y0), dl = Math.hypot(dx, dy), tx = x - dx / dl * 80, ty = y - dy / dl * 80;
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [w, c, al] of [[it.r * 1.9, '#ff5a2c', 0.35], [it.r * 0.9, '#ffe36a', 0.8]]) { ctx.strokeStyle = alpha(c, al); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke(); }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.beginPath(); ctx.arc(x, y, it.r, 0, TAU); ctx.fillStyle = '#5a2c1c'; ctx.fill(); ctx.strokeStyle = '#ffb43c'; ctx.lineWidth = 3; ctx.stroke();
+    }
+  }
+}
+
 // ---------- drawing the battle ----------
 function mHeart(c, x, y, s, col) {
   c.beginPath(); c.moveTo(x, y + s * 0.9);
@@ -491,7 +720,8 @@ function mHeart(c, x, y, s, col) {
 }
 function mathRender(ctx) {
   const W = G.W, H = G.H, L = mathLayout(), r = Mth.run, z = r ? r.zone : MZONES[0], t = G.realT, k = L.k, gyp = L.gy * L.zf;
-  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  const cz = 1 + (r ? r.zoom : 0), cox = W / 2 * (1 - cz) * G.dpr, coy = gyp * (1 - cz) * G.dpr;      // a little camera punch on big hits
+  ctx.setTransform(G.dpr * cz, 0, 0, G.dpr * cz, cox, coy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   // sky, hills and ground
   const g = ctx.createLinearGradient(0, 0, 0, gyp); g.addColorStop(0, z.sky[0]); g.addColorStop(1, z.sky[1]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -513,47 +743,89 @@ function mathRender(ctx) {
   ctx.fillStyle = z.edge; ctx.fillRect(0, gyp - 14 * k, W, 7 * k);
   ctx.fillStyle = 'rgba(30,27,46,0.12)'; for (let i = 0; i < 9; i++) { ell(ctx, W * hash2(i, 5, 3), gyp + (20 + 150 * hash2(i, 6, 3)) * k, (30 + 50 * hash2(i, 7, 3)) * k, 5 * k); ctx.fill(); }
 
+  const kid = r ? r.kaiju : (KAIJU[mathSave().kaiju] ? mathSave().kaiju : (KAIJU[UI.sel] ? UI.sel : 'gojirex')), K = KAIJU[kid], stage = Math.min(2, Math.floor(mathBoost() / 2));
+  const col = K.glow[0], ultOn = !!r && r.ult > 0 && r.phase === 'strike' && !!r.ust, T = r ? r.pt : 0;
+  // an ULTIMATE dims the world and pulls every eye to the kaiju
+  ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
+  if (r && r.dark > 0.01) { ctx.fillStyle = 'rgba(12,8,34,' + (0.62 * r.dark).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H); }
+  if (ultOn && T < 1.98) mSpeedLines(ctx, L.px * L.zf, (L.gy - 55) * L.zf, W, H, col, clamp(T / 0.3, 0, 1), t);
+
   // the fighters, in "stage" units so the particle effects are the right size
   const sx = G.shakeX || 0, sy = G.shakeY || 0, ZF = L.zf * G.dpr;
-  ctx.setTransform(ZF, 0, 0, ZF, sx * G.dpr, sy * G.dpr);
-  const kid = r ? r.kaiju : (KAIJU[mathSave().kaiju] ? mathSave().kaiju : (KAIJU[UI.sel] ? UI.sel : 'gojirex')), K = KAIJU[kid], stage = Math.min(2, Math.floor(mathBoost() / 2));
-  const lunge = r ? r.lunge : 0, ready = r ? (r.streak % 5) / 5 : 0;
-  const px = L.px + lunge * (r && r.ult ? 16 : 92);
-  drawKaijuFig(ctx, { body: K.body, pal: K.pal, glow: K.glow[stage] }, { x: px, y: L.gy, t, ph: 0, move: lunge > 0.05 ? 1 : 0, face: 1, scale: BASE_SCALE * 1.2, stage,
-    charge: r && r.ult ? 1 : ready * 0.6, jaw: lunge, atk: lunge, flash: !!(r && r.pflash > 0) });
+  ctx.setTransform(ZF * cz, 0, 0, ZF * cz, cox + sx * G.dpr, coy + sy * G.dpr);
+  const lunge = r ? r.lunge : 0, pips = r ? r.streak % 5 : 0;
+  let px = L.px + lunge * 92, py = L.gy, grow = 1, spin, pjaw = lunge, patk = lunge, pmove = lunge > 0.05 ? 1 : 0, pcharge = pips / 5 * 0.6;
+  if (ultOn) {
+    const a = clamp((T - 0.95) / 1.03, 0, 1), st = r.ust.style, on = T > 0.95 && T < 1.98;
+    grow = 1 + 0.22 * easeOut(clamp(T / 0.5, 0, 1)) * clamp((2.7 - T) / 0.4, 0, 1); pcharge = 1; pjaw = on ? 1 : 0.6; patk = on ? 1 : 0; pmove = 1;
+    if (st === 'quake') py -= Math.sin(clamp((T - 0.55) / 0.4, 0, 1) * Math.PI) * 110;
+    else if (st === 'storm') py -= 26 * (grow - 1) / 0.22;
+    else if (st === 'cyclone' && on) { px = lerp(L.px, L.fx + 56, 1 - Math.abs(((a * 4) % 2) - 1)); spin = T * 28; }
+    else if (st === 'beam' && on) px -= 6 + Math.sin(t * 50) * 1.5;
+  } else if (r && r.phase === 'down') { py -= Math.abs(Math.sin(r.pt * 8)) * 14; pjaw = 1; }      // a happy stomp
+  if (r && G.state === 'math' && pips === 4 && r.phase === 'ask') mGlowDisc(ctx, px, py - 46, 96 + 8 * Math.sin(t * 6), col, 0.3 + 0.1 * Math.sin(t * 6));
+  const pscale = BASE_SCALE * 1.2 * grow, plook = { body: K.body, pal: K.pal, glow: K.glow[stage] };
+  if (r && !r.ult && r.phase === 'strike' && lunge > 0.3) {      // speed ghosts behind a lunge
+    for (let i = 2; i >= 1; i--) { ctx.globalAlpha = 0.14 * (3 - i); drawKaijuFig(ctx, plook, { x: px - i * 30, y: py, t, ph: 0, move: 1, face: 1, scale: pscale, stage, charge: 0, jaw: 0, atk: lunge }); }
+    ctx.globalAlpha = 1;
+  }
+  drawKaijuFig(ctx, plook, { x: px, y: py, t, ph: 0, move: pmove, face: 1, scale: pscale, stage, charge: pcharge, jaw: pjaw, atk: patk, flash: !!(r && r.pflash > 0), spin });
   if (r) {
-    const f = r.foe, fade = f.dead > 0 ? clamp(1 - f.dead / 0.5, 0, 1) : 1;
+    const f = r.foe, d = f.dead, hop = f.hop > 0 ? Math.sin(f.hop / 0.75 * Math.PI) * 95 : 0;
     const fx = L.fx + (1 - f.slide) * L.SW * 0.45 - r.flunge * 96, charge = r.clockMax < 1e8 && r.phase === 'ask' ? r.clock / r.clockMax : 0;
-    if (fade > 0.01) {
-      ctx.globalAlpha = fade;
-      if (f.boss) {
-        drawKaijuFig(ctx, BOSS_LOOK[f.boss], { x: fx, y: L.gy + f.dead * 30, t: f.t, ph: 1.7, move: r.flunge > 0.05 ? 1 : 0, face: -1, scale: BASE_SCALE * 1.45, stage: 1,
-          charge, jaw: Math.max(r.flunge, charge > 0.8 ? 0.6 : 0), atk: r.flunge, flash: f.flash > 0 });
-      } else {
-        const E = ENEMY[f.type], sc = E.fly ? 2.6 : clamp(84 / E.w, 2.2, 5.2);
-        ctx.save();
+    if (f.boss) {
+      const fall = d > 1.75 ? Math.min(1, (d - 1.75) / 0.55) : 0, jit = d > 0 && d < 1.75 ? rand(-3, 3) : 0, fade = d > 2.7 ? clamp(1 - (d - 2.7) / 0.6, 0, 1) : 1;
+      const roar = r.phase === 'intro' && r.pt > 1.95 && r.pt < 2.6 ? 1 : 0;
+      if (fade > 0.01) {
+        ctx.globalAlpha = fade;
+        drawKaijuFig(ctx, BOSS_LOOK[f.boss], { x: fx + f.kx + jit, y: L.gy - hop, t: f.t, ph: 1.7, move: r.flunge > 0.05 || f.slide < 1 ? 1 : 0, face: -1, scale: BASE_SCALE * 1.45, stage: 1,
+          charge: Math.max(charge, roar), jaw: Math.max(r.flunge, roar, charge > 0.8 ? 0.6 : 0), atk: r.flunge, flash: f.flash > 0, lean: -(f.tilt * 0.6 + fall * fall * 1.45) });
+        ctx.globalAlpha = 1;
+      }
+    } else {
+      const E = ENEMY[f.type], sc = E.fly ? 2.6 : clamp(84 / E.w, 2.2, 5.2), cy = E.fly ? -56 : -28;      // cy: the middle of the machine, above its feet
+      let ox = fx + f.kx, oy = L.gy - hop, rot = f.tilt, s2 = 1, show = true;
+      if (d > 0) { const u = d / 0.95; show = u < 1; ox = lerp(fx, L.SW - 34, u); oy = lerp(L.gy, 76 - cy, u) - Math.sin(u * Math.PI) * 30; rot = d * 15; s2 = 1 - 0.8 * u; }      // blasted off over the horizon
+      if (show) {
+        if (E.fly && !d) shadow(ctx, fx, L.gy, 30, 7, 0.22);
+        ctx.save(); ctx.translate(ox, oy + cy); ctx.rotate(rot); ctx.scale(s2, s2); ctx.translate(0, -cy);
         if (E.fly) {      // flying machines are drawn high above their own shadow: bring them down to hover just over the ground
-          const alt = f.type === 'jet' || f.type === 'saucer' ? 70 : 46;
-          shadow(ctx, fx, L.gy, 30, 7, 0.22);
-          ctx.beginPath(); ctx.rect(fx - 320, -80, 640, L.gy + 72); ctx.clip();
-          ctx.translate(0, alt * sc - 56 + Math.sin(f.t * 2) * 3);
+          ctx.beginPath(); ctx.rect(-320, -420, 640, 460); ctx.clip();
+          ctx.translate(0, (f.type === 'jet' || f.type === 'saucer' ? 70 : 46) * sc - 56 + Math.sin(f.t * 2) * 3);
         }
-        ctx.translate(fx, L.gy + f.dead * 30); ctx.scale(sc, sc);
+        ctx.scale(sc, sc);
         drawEnemyFig(ctx, { type: f.type, x: 0, y: 0, t: f.t, aim: Math.PI, heading: Math.PI, face: -1, moving: r.flunge > 0.05, flash: f.flash, charge });
         ctx.restore();
       }
-      ctx.globalAlpha = 1;
     }
-    // the ULTIMATE: a great beam of light
-    if (r.ult && r.phase === 'strike' && r.pt > 0.3 && r.pt < 0.95) {
-      const a = Math.sin((r.pt - 0.3) / 0.65 * Math.PI), y0 = L.gy - 62, col = K.glow[0];
-      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-      for (const [w, al, c] of [[38, 0.25, col], [22, 0.55, col], [10, 1, '#ffffff']]) { ctx.strokeStyle = alpha(c, al * a); ctx.lineWidth = w * (0.9 + 0.1 * Math.sin(t * 60)); ctx.beginPath(); ctx.moveTo(px + 34, y0); ctx.lineTo(L.fx, L.gy - 40); ctx.stroke(); }
-      ctx.globalCompositeOperation = 'source-over';
-    }
+    if (ultOn) mathUltDraw(ctx, r, L, col, px, py, grow, t);
+    if (r.nova > 0) { const u = r.nova / 0.7; mGlowDisc(ctx, L.fx, L.gy - 40, 40 + 240 * easeOut(u), col, 1 - u); }
+    if (r.twinkle) { const u = r.twinkle.t / 0.5, q = Math.sin(u * Math.PI) * 26; ctx.save(); ctx.translate(r.twinkle.x, r.twinkle.y); ctx.rotate(u * 1.4); mStar(ctx, q, q, 0.2, 4, 0); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.strokeStyle = '#ffe14a'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); }
   }
   drawParticles(ctx, 0); drawRings(ctx);
   ctx.globalCompositeOperation = 'lighter'; drawParticles(ctx, 1); ctx.globalCompositeOperation = 'source-over';
+  drawBoltsBeams(ctx);
+  if (r) {
+    // comic-book words where the hits land
+    for (const p of r.pops) {
+      const u = p.t / p.life, q = u < 0.16 ? 0.4 + 0.95 * easeOut(u / 0.16) : 1.35 - 0.35 * clamp((u - 0.16) / 0.14, 0, 1);
+      ctx.save(); ctx.globalAlpha = clamp((1 - u) * 4, 0, 1); ctx.translate(p.x, p.y - u * 14); ctx.rotate(p.rot); ctx.scale(q, q);
+      if (p.star) {
+        ctx.font = p.size.toFixed(1) + 'px ' + TITLE_FONT; const tw = ctx.measureText(p.word).width, rx = tw * 0.5 + p.size * 1.05, ry = p.size * 1.5;
+        mStar(ctx, rx, ry, 0.74, 11, p.rot * 4); ctx.fillStyle = p.col; ctx.fill(); ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.stroke();
+        mStar(ctx, rx * 0.82, ry * 0.8, 0.74, 11, p.rot * 4); ctx.fillStyle = '#fffbe0'; ctx.fill();
+        bigTxt(ctx, p.word, 0, 1, p.size, '#ff3b3b');
+      } else bigTxt(ctx, p.word, 0, 0, p.size, p.col);
+      ctx.restore();
+    }
+    // the streak, loud and proud above the kaiju
+    if (G.state === 'math' && r.streak >= 2 && !ultOn && !r.banner && r.phase !== 'intro') {
+      const q = 1 + clamp(r.cpop / 0.35, 0, 1) * 0.8, ccol = r.streak >= 15 ? '#ff6ad5' : r.streak >= 10 ? '#ff5a3c' : r.streak >= 5 ? '#ffb43c' : '#ffe14a';
+      ctx.save(); ctx.translate(L.px - 4, L.gy - 146); ctx.rotate(-0.08); ctx.scale(q, q);
+      txt(ctx, String(r.streak), 0, 0, 34, ccol, 'center', 700, 7); bigTxt(ctx, 'IN A ROW!', 0, 23, 14, '#ffffff');
+      ctx.restore();
+    }
+  }
   drawTexts(ctx);
   ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
   if (G.flash && G.flash.a > 0.01) { ctx.fillStyle = alpha(G.flash.col, clamp(G.flash.a, 0, 1)); ctx.fillRect(0, 0, W, H); }
@@ -563,11 +835,11 @@ function mathRender(ctx) {
   const u = uiScale(), f = r.foe;
   panel(ctx, 12 * u, 10 * u, 270 * u, 84 * u, 16 * u);
   for (let i = 0; i < 5; i++) mHeart(ctx, (38 + i * 36) * u, 36 * u, 12 * u * (i === r.hearts && r.pflash > 0 ? 1.4 : 1), i < r.hearts ? '#ff4a5a' : 'rgba(255,255,255,0.18)');
-  const pips = r.streak % 5, hot = pips === 4;
-  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < pips ? K.glow[0] : 'rgba(255,255,255,0.18)'; rrect(ctx, (24 + i * 26) * u, 62 * u, 21 * u, 12 * u, 5 * u); ctx.fill(); ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2 * u; ctx.stroke(); }
+  const hot = pips === 4;
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < pips ? col : 'rgba(255,255,255,0.18)'; rrect(ctx, (24 + i * 26) * u, 62 * u, 21 * u, 12 * u, 5 * u); ctx.fill(); ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 2 * u; ctx.stroke(); }
   txt(ctx, hot ? 'NEXT: ULTIMATE!' : 'Ultimate', 158 * u, 68 * u, (hot ? 12.5 + Math.sin(t * 8) : 13) * u, hot ? '#ffe14a' : '#ffffff', 'left', 700);
   bigTxt(ctx, z.name.toUpperCase(), W / 2, 30 * u, 30 * u, '#ffe14a');
-  txt(ctx, 'Floor ' + r.floor + (z.endless ? '' : ' of 5') + (r.streak >= 2 ? '   Streak ' + r.streak : ''), W / 2, 60 * u, 16 * u, '#ffffff', 'center', 600);
+  txt(ctx, 'Floor ' + r.floor + (z.endless ? '' : ' of 5'), W / 2, 60 * u, 16 * u, '#ffffff', 'center', 600);
   const bw = 230 * u, bx = W - 24 * u - bw;
   panel(ctx, bx - 12 * u, 10 * u, bw + 24 * u, (r.clockMax < 1e8 ? 84 : 62) * u, 16 * u);
   txt(ctx, f.name, bx + bw, 27 * u, 16 * u, f.boss ? '#ffb43c' : '#ffffff', 'right', 700);
@@ -575,6 +847,32 @@ function mathRender(ctx) {
   if (r.clockMax < 1e8) {
     const c = r.phase === 'ask' ? r.clock / r.clockMax : 0;
     uiBar(ctx, bx, 70 * u, bw, 9 * u, c, c > 0.75 ? '#ff5a3c' : '#ffd54a', c > 0.75 ? '#c93a2c' : '#ff9a2c');
+  }
+  // a boss is coming: hazard tape and a big red warning
+  if (f.boss && r.phase === 'intro' && r.pt < 1.9) {
+    const a = clamp(r.pt / 0.2, 0, 1) * clamp((1.9 - r.pt) / 0.3, 0, 1), pulse = 0.5 + 0.5 * Math.sin(t * 9), h = 36 * u, step = 64 * u;
+    ctx.fillStyle = 'rgba(255,40,40,' + (0.16 * a * pulse).toFixed(3) + ')'; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = a;
+    for (const [y, dir] of [[H * 0.2, 1], [H * 0.46, -1]]) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, y, W, h); ctx.clip(); ctx.fillStyle = '#ffd21e'; ctx.fillRect(0, y, W, h); ctx.fillStyle = '#1e1b2e';
+      for (let x = -step * 2 + ((t * 120 * dir) % step); x < W + step; x += step) { ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x + h, y); ctx.lineTo(x + h + step * 0.45, y); ctx.lineTo(x + step * 0.45, y + h); ctx.fill(); }
+      ctx.restore();
+    }
+    bigTxt(ctx, 'WARNING!', W / 2, H * 0.345, 74 * u * (1 + 0.05 * pulse), '#ff3b3b');
+    ctx.globalAlpha = 1;
+  }
+  // banners that slam in across the screen
+  if (r.banner) {
+    const b = r.banner, bu = b.t / b.life, q = bu < 0.12 ? 3 - 2 * easeOut(bu / 0.12) : 1 + 0.03 * Math.sin(t * 14), y = H * 0.25;
+    ctx.font = '100px ' + TITLE_FONT; const size = Math.min(80 * u, W * 0.86 / Math.max(1, ctx.measureText(b.text).width) * 100);
+    ctx.globalAlpha = clamp((1 - bu) * 5, 0, 1) * clamp(bu / 0.06, 0, 1);
+    ctx.beginPath(); ctx.moveTo(-20, y - size * 0.8); ctx.lineTo(W + 20, y - size * 1.02); ctx.lineTo(W + 20, y + size * 0.6); ctx.lineTo(-20, y + size * 0.82); ctx.closePath();
+    ctx.fillStyle = 'rgba(22,18,40,0.74)'; ctx.fill();
+    ctx.strokeStyle = b.col; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.moveTo(-20, y - size * 0.8); ctx.lineTo(W + 20, y - size * 1.02); ctx.moveTo(W + 20, y + size * 0.6); ctx.lineTo(-20, y + size * 0.82); ctx.stroke();
+    ctx.save(); ctx.translate(W / 2, y); ctx.rotate(-0.03); ctx.scale(q, q);
+    bigTxt(ctx, b.text, 0, size * 0.06, size, b.col);
+    if (b.sub) txt(ctx, b.sub, 0, -size * 0.66, size * 0.27, '#ffffff', 'center', 700);
+    ctx.restore(); ctx.globalAlpha = 1;
   }
   ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
 }

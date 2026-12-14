@@ -179,6 +179,10 @@ function drawTexts(ctx) {
 }
 // bright things that are drawn after night-time darkness, so they really glow
 function drawGlows(ctx) {
+  drawBoltsBeams(ctx);
+  drawEntityGlows(ctx);
+}
+function drawBoltsBeams(ctx) {
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.globalCompositeOperation = 'lighter';
   for (const b of G.beams) {
@@ -195,7 +199,6 @@ function drawGlows(ctx) {
     }
   }
   ctx.globalCompositeOperation = 'source-over';
-  drawEntityGlows(ctx);
 }
 
 // ---------- weather (drawn straight on the screen) ----------
