@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Kaiju Escape</title>
+<meta name="description" content="Smash, grow and escape from Japan as a giant kaiju. Then free the Titan Isles!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=d7a11aeefa">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="loading">Waking the kaiju...</div>
+
+<div id="overlay">
+  <section id="scr-title" class="screen">
+    <h1 class="logo"><span>KAIJU</span><span>ESCAPE</span></h1>
+    <p class="tag">Smash. Grow. Escape from Japan!</p>
+    <div class="menu" id="title-menu"></div>
+  </section>
+
+  <section id="scr-select" class="screen">
+    <h2>Choose your Kaiju</h2>
+    <div id="cards"></div>
+    <div id="kinfo"></div>
+    <div id="diff"></div>
+    <div class="rowb center">
+      <button class="btn" data-act="back">Back</button>
+      <button class="btn big" data-act="start">START!</button>
+    </div>
+    <p class="note">Starting a new game replaces your saved game.</p>
+  </section>
+
+  <section id="scr-howto" class="screen panel">
+    <h2>How to Play</h2>
+    <div id="howto-body"></div>
+    <button class="btn" data-act="back">Back</button>
+  </section>
+
+  <section id="scr-pause" class="screen panel narrow">
+    <h2>Paused</h2>
+    <div id="pause-body" class="menu"></div>
+  </section>
+
+  <section id="scr-craft" class="screen panel">
+    <h2>The Altar <small>turn what you collect into new powers</small></h2>
+    <div id="craft-body"></div>
+    <button class="btn" data-act="close">Close (Esc)</button>
+  </section>
+
+  <section id="scr-trade" class="screen panel">
+    <h2>Tanuki Trading Co.</h2>
+    <div id="trade-body"></div>
+    <button class="btn" data-act="close">Close (Esc)</button>
+  </section>
+
+  <section id="scr-dialog" class="screen" data-act="dialog">
+    <div class="dlg">
+      <b id="dlg-who"></b>
+      <p id="dlg-text"></p>
+      <span class="next">SPACE</span>
+    </div>
+  </section>
+
+  <section id="scr-dead" class="screen panel narrow">
+    <h2>Knocked Out!</h2>
+    <div id="dead-body" class="menu"></div>
+  </section>
+
+  <section id="scr-win" class="screen panel">
+    <h1 class="logo small" id="win-logo"><span>YOU</span><span>ESCAPED!</span></h1>
+    <div id="win-body" class="menu"></div>
+  </section>
+</div>
+
+<script src="js/util.js?v=d7a11aeefa"></script>
+<script src="js/world.js?v=d7a11aeefa"></script>
+<script src="js/data.js?v=d7a11aeefa"></script>
+<script src="js/audio.js?v=d7a11aeefa"></script>
+<script src="js/art_objects.js?v=d7a11aeefa"></script>
+<script src="js/art_creatures.js?v=d7a11aeefa"></script>
+<script src="js/fx.js?v=d7a11aeefa"></script>
+<script src="js/render.js?v=d7a11aeefa"></script>
+<script src="js/entities.js?v=d7a11aeefa"></script>
+<script src="js/abilities.js?v=d7a11aeefa"></script>
+<script src="js/ui.js?v=d7a11aeefa"></script>
+<script src="js/game.js?v=d7a11aeefa"></script>
+</body>
+</html>
