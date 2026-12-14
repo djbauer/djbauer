@@ -196,7 +196,7 @@ function mathLayout() {
 function mAfter(t, fn) { Mth.run.timers.push({ t, fn }); }
 
 function mathOpen() {
-  mathLoad(); Mth.run = null; Mth.view = 'menu';
+  mathLoad(); Mth.run = null; Mth.bg = null; Mth.view = 'menu';
   G.player = null; G.state = 'mathmenu'; fxReset(); setMusic('title'); buildMath();
 }
 function mathStart(zoneId, floor) {
@@ -204,7 +204,7 @@ function mathStart(zoneId, floor) {
   Mth.run = { zone: mathZone(zoneId), floor: floor || 1, kaiju: KAIJU[s.kaiju] ? s.kaiju : (KAIJU[UI.sel] ? UI.sel : 'gojirex'), hearts: 5, streak: 0, best: 0, kos: 0,
     asked: 0, first: 0, count: 0, missed: {}, queue: [], recent: [], timers: [], t: 0, pt: 0, phase: 'intro', prob: null, opts: [], picked: -1,
     clock: 0, clockMax: Infinity, qt: 0, lunge: 0, flunge: 0, pflash: 0, ult: 0, foe: null, tip: !s.solved,
-    pops: [], banner: null, twinkle: null, ust: null, freeze: 0, zoom: 0, dark: 0, cpop: 0, nova: 0, fast: false, dmg: 1, sdur: 0.74, ddur: 1.7, intro: 1.3, fwT: 0 };
+    pops: [], banner: null, twinkle: null, ust: null, freeze: 0, zoom: 0, dark: 0, cpop: 0, nova: 0, fast: false, dmg: 1, sdur: 0.74, ddur: 1.7, intro: 1.3, fwT: 0, scene: null, smashed: 0, wipe: false };
   G.state = 'math'; fxReset(); showScreen('math'); mathFloor();
 }
 function mathFloor() {
@@ -214,6 +214,7 @@ function mathFloor() {
   else if (z.endless) { type = pick(['tank', 'heli', 'maser', 'jet', 'bot', 'walker', 'drone', 'zapper', 'saucer', 'missile']); hp = 4 + Math.min(5, Math.floor(r.floor / 4)); }
   else { type = z.foes[(r.floor - 1) % z.foes.length]; hp = 4 + Math.ceil(r.floor / 2); }
   r.foe = { type, boss, hp, max: hp, name: boss ? BOSS[boss].name : ENEMY[type].name, slide: 0, flash: 0, t: 0, dead: 0, kx: 0, tilt: 0, hop: 0 };
+  r.scene = mScnMake(z, r.floor);      // a new place, time of day and weather on every floor
   r.phase = 'intro'; r.pt = 0; r.prob = null; r.timers.length = 0; r.lunge = 0; r.flunge = 0;
   setMusic(bossFloor ? 'boss' : 'battle');
   r.intro = boss ? 2.9 : 1.3; r.pops.length = 0; r.ust = null; r.ult = 0; r.nova = 0; r.twinkle = null;
@@ -221,11 +222,11 @@ function mathFloor() {
   if (boss) {      // a boss gets a proper entrance: alarms, stomping, and a roar that shakes the screen
     const glow = BOSS_LOOK[boss].glow;
     sfx('alarm'); mAfter(0.75, () => sfx('alarm'));
-    for (let i = 0; i < 4; i++) mAfter(0.75 + i * 0.3, () => { shake(9 + i * 2); sfx('step'); sfx('heavy', { gap: 0.02 }); puff(L.fx + (1 - r.foe.slide) * L.SW * 0.45, L.gy - 4, 6, '#b9a98a', 10, 24); });
+    for (let i = 0; i < 4; i++) mAfter(0.75 + i * 0.3, () => { shake(9 + i * 2); sfx('step'); sfx('heavy', { gap: 0.02 }); const bx = L.fx + (1 - r.foe.slide) * L.SW * 0.45; puff(bx, L.gy - 4, 6, '#b9a98a', 10, 24); mBlast(r.scene, bx, 50, 9); mMark(r.scene, 'crack', bx + rand(-16, 16), rand(0, 16), 24); });
     mAfter(1.95, () => {
       sfx('roar', { kind: BOSS[boss].roar || boss, vol: 0.8 }); shake(20); mFlash(glow, 0.25); r.zoom = 0.08;
       for (let k = 0; k < 3; k++) mAfter(k * 0.14, () => ring(L.fx - 30, L.gy - 62, 240, glow, 0.6, 7));
-      mBanner(BOSS[boss].name.toUpperCase() + '!', glow, 'BOSS BATTLE', 1.0);
+      mBanner(BOSS[boss].name.toUpperCase() + '!', glow, 'BOSS BATTLE', 1.0); mScnRattle(r.scene, true);
     });
   } else mAfter(0.9, () => { puff(L.fx, L.gy - 4, 6, '#cfc8be', 9, 20); shake(4); });
   mathPanel();
@@ -309,6 +310,7 @@ function mathImpact(dmg, second) {
   const r = Mth.run, L = mathLayout(), f = r.foe, col = KAIJU[r.kaiju].glow[0], y = L.gy - 40;
   f.hp = Math.max(0, f.hp - dmg); f.flash = 0.28; f.kx = 22 + dmg * 6; f.tilt = 0.22;
   r.freeze = 0.07; r.zoom = Math.max(r.zoom, 0.05);
+  mBlast(r.scene, L.fx + 18, 62 + dmg * 22, 1); mMark(r.scene, second || dmg > 1 ? 'crater' : 'crack', L.fx + rand(-26, 30), rand(-2, 18), 16 + dmg * 6);
   sfx(second ? 'heavy' : 'hit'); shake(8 + dmg * 3);
   burst(L.fx, L.gy - 10, f.boss ? 'crystal' : 'metal', mN(10 + dmg * 4), 1.3);
   sparks(L.fx - 10, y, mN(14), col, 260);
@@ -320,7 +322,7 @@ function mathImpact(dmg, second) {
 // five in a row: each kaiju has its own gigantic move
 function mathUlt() {
   const r = Mth.run, L = mathLayout(), K = KAIJU[r.kaiju], col = K.glow[0], lvl = r.ult, style = MULT_STYLE[r.kaiju] || 'beam';
-  const ab = K.abil.find(a => a.ult), T0 = 0.95, fy = L.gy - 40, items = [];
+  const ab = K.abil.find(a => a.ult), T0 = 0.95, fy = L.gy - 40, items = [], sc = r.scene;
   const tick = (n, t0, t1, fn) => { for (let i = 0; i < n; i++) mAfter(t0 + (t1 - t0) * i / n, () => fn(i)); };
   r.ust = { style, items };
   mBanner((ab ? ab.name : 'ULTIMATE') + '!', col, MULT_RANK[lvl].replace('!', ''), 1.3);
@@ -333,7 +335,8 @@ function mathUlt() {
   });
   if (style === 'beam') {
     mAfter(T0, () => { sfx('maser'); sfx('boom'); mFlash('#ffffff', 0.35); });
-    tick(12, T0, 1.9, () => { shake(9); sparks(L.fx, fy + rand(-20, 20), mN(8), col, 320); if (Math.random() < 0.5) explosion(L.fx + rand(-30, 40), fy + rand(-30, 20), 22, col); r.foe.flash = 0.12; r.foe.kx = Math.max(r.foe.kx, 10); });
+    tick(12, T0, 1.9, () => { shake(9); sparks(L.fx, fy + rand(-20, 20), mN(8), col, 320); if (Math.random() < 0.5) explosion(L.fx + rand(-30, 40), fy + rand(-30, 20), 22, col); r.foe.flash = 0.12; r.foe.kx = Math.max(r.foe.kx, 10);
+      const q = sc.props.find(p => !p.st && p.x > L.fx - 20); if (q) { explosion(q.x, q.y - q.def.h * q.s * 0.5, 26, col); mPropHurt(sc, q, 9, 1); } });      // the beam carries on and cuts down everything behind the foe
   } else if (style === 'storm') {
     sfx('wind');
     tick(9 + lvl * 2, T0, 1.9, (i) => {
@@ -342,25 +345,29 @@ function mathUlt() {
       sparks(x, y, mN(8), col, 240); ring(x, L.gy - 4, 46, col, 0.25, 3); shake(8); sfx(i % 2 ? 'zap' : 'thunder');
       if (i % 3 === 0) mFlash('#ffffff', 0.16);
       r.foe.flash = 0.1;
+      const q = mPropPick(sc);      // stray bolts set the scenery alight
+      if (q && i % 2 === 0) { const ty = q.y - q.def.h * q.s * 0.8; bolt(q.x + rand(-80, 80), -30, q.x, ty, '#ffffff', 4); sparks(q.x, ty, mN(6), col, 200); mPropHurt(sc, q, 2, q.x > L.SW / 2 ? 1 : -1); if (q.def.burn && !q.st) q.fire = 30; }
     });
     tick(10, 0.6, 1.9, () => { for (let k = 0; k < mN(5); k++) part(rand(-20, L.SW * 0.5), rand(20, L.gy), rand(420, 640), rand(-30, 30), 0.5, rand(1.5, 2.6), '#ffffff', 2, { add: true }); });
   } else if (style === 'quake') {
-    mAfter(T0, () => { shake(24); sfx('bigboom'); ring(L.px, L.gy - 4, 150, '#fff3c4', 0.5, 8); burst(L.px, L.gy - 4, 'rock', mN(18), 1.6); puff(L.px, L.gy - 6, 8, '#b9a98a', 12, 30); r.freeze = 0.08; });
+    mAfter(T0, () => { shake(24); sfx('bigboom'); ring(L.px, L.gy - 4, 150, '#fff3c4', 0.5, 8); burst(L.px, L.gy - 4, 'rock', mN(18), 1.6); puff(L.px, L.gy - 6, 8, '#b9a98a', 12, 30); r.freeze = 0.08; mScnRattle(sc, false); mMark(sc, 'crater', L.px, 8, 34); });
     const n = 8;
     for (let i = 0; i < n; i++) {
       const x = lerp(L.px + 74, L.fx + 26, i / (n - 1)), t0 = T0 + 0.12 + i * 0.07;
       items.push({ x, t0, h: 46 + i * 11 + lvl * 8, w: 20 + i * 2.4 });
-      mAfter(t0, () => { burst(x, L.gy - 4, 'rock', mN(7), 1.4); shake(9); sfx('rock', { gap: 0.03 }); if (i === n - 1) { r.foe.hop = 0.001; r.foe.flash = 0.2; } });
+      mAfter(t0, () => { burst(x, L.gy - 4, 'rock', mN(7), 1.4); shake(9); sfx('rock', { gap: 0.03 }); mBlast(sc, x, 44, 9); mMark(sc, 'crack', x, rand(2, 14), 22); if (i === n - 1) { r.foe.hop = 0.001; r.foe.flash = 0.2; } });
     }
   } else if (style === 'wave') {
     mAfter(T0 - 0.1, () => sfx('wave')); mAfter(T0 + 0.5, () => sfx('wave'));
-    tick(13, T0, 2.05, () => { const x = mWaveX(r, L); for (let k = 0; k < mN(6); k++) part(x + rand(-40, 30), L.gy - rand(60, 170), rand(-40, 160), rand(-200, -60), 0.6, rand(2, 4), pick(['#ffffff', '#bfe9ff', '#7fd0ff']), 0, { g: 520 }); shake(6); });
+    tick(13, T0, 2.05, () => { const x = mWaveX(r, L); for (let k = 0; k < mN(6); k++) part(x + rand(-40, 30), L.gy - rand(60, 170), rand(-40, 160), rand(-200, -60), 0.6, rand(2, 4), pick(['#ffffff', '#bfe9ff', '#7fd0ff']), 0, { g: 520 }); shake(6); mSweep(sc, x - 30); });
+    mAfter(2.2, () => mSweep(sc, 1e9));
   } else if (style === 'cyclone') {
     sfx('wind');
     tick(6 + lvl, T0 + 0.08, 1.9, (i) => {
       items.push({ t0: r.pt, a: rand(-0.9, 0.9) + (i % 2 ? 1.6 : 0), x: L.fx + rand(-14, 14), y: fy + rand(-16, 16) });
       sparks(L.fx, fy, mN(10), '#ffffff', 300); sfx('pinch', { gap: 0.02 }); shake(10);
       r.foe.flash = 0.1; r.foe.kx = 14; r.foe.tilt = (i % 2 ? -1 : 1) * 0.3;
+      mBlast(sc, L.fx + rand(-80, 80), 56, 2); mBlast(sc, rand(L.px, L.fx), 40, 1);
       mPop(L.fx + rand(-56, 56), fy - rand(24, 76), pick(['SLASH!', 'SNIP!', 'CHOP!', 'CRUNCH!']), '#ffffff', 14, false);
     });
   } else {      // a volcano on legs: it erupts, and the sky falls on the foe
@@ -369,7 +376,13 @@ function mathUlt() {
     for (let i = 0; i < n; i++) {
       const t0 = T0 - 0.2 + 0.95 * i / n, x1 = L.fx + rand(-64, 64), y1 = L.gy - rand(0, 46);
       items.push({ t0, x1, y1, x0: x1 - rand(120, 220), y0: -40, d: 0.3, r: rand(9, 15) });
-      mAfter(t0 + 0.3, () => { explosion(x1, y1, 30, '#ff8a2c'); shake(10); sfx(i % 2 ? 'boom' : 'cannon', { gap: 0.05 }); r.foe.flash = 0.1; r.foe.kx = 10; });
+      mAfter(t0 + 0.3, () => { explosion(x1, y1, 30, '#ff8a2c'); shake(10); sfx(i % 2 ? 'boom' : 'cannon', { gap: 0.05 }); r.foe.flash = 0.1; r.foe.kx = 10; mBlast(sc, x1, 46, 2); mMark(sc, 'crater', x1, rand(-2, 16), 20, 1); });
+    }
+    for (let i = 0; i < 3 + lvl; i++) {      // a few go astray and land on the scenery
+      const q = mPropPick(sc); if (!q) break;
+      const t0 = T0 + rand(0, 0.9), x1 = q.x, y1 = q.y - q.def.h * q.s * 0.5;
+      items.push({ t0, x1, y1, x0: x1 - rand(120, 220), y0: -40, d: 0.3, r: rand(8, 13) });
+      mAfter(t0 + 0.3, () => { explosion(x1, y1, 28, '#ff8a2c'); shake(8); mPropHurt(sc, q, 9, 1); mMark(sc, 'crater', x1, rand(0, 12), 18, 1); });
     }
   }
   // the final blow
@@ -382,6 +395,7 @@ function mathUlt() {
     burst(L.fx, L.gy - 10, f.boss ? 'crystal' : 'metal', mN(26), 2); sparks(L.fx, fy, mN(30), col, 420);
     mPop(L.fx - 30, fy - 34, MULT_RANK[lvl], col, 24 + lvl * 2);
     floatText(L.fx + 30, L.gy - 132, '−' + dmg, '#ffffff', 26);
+    mBlast(sc, L.fx, lvl >= 3 ? 9999 : 150 + lvl * 60, 9); mMark(sc, 'crater', L.fx, 6, 50 + lvl * 8, 1); mScnReact(sc);      // and the scenery pays for it
   });
 }
 function mWaveX(r, L) { const T = r.pt; return -120 + (L.fx + 200) * clamp((T - 0.95) / 1.03, 0, 1) + Math.max(0, T - 1.98) * 1500; }
@@ -395,6 +409,7 @@ function mathMiss(i) {
     r.hearts--; r.pflash = 0.3;
     sfx('hurt'); shake(9); flash('#ff3b3b', 0.22);
     burst(L.px, L.gy - 20, 'rock', 8, 1);
+    mBlast(r.scene, L.px - 14, 84, 1); mMark(r.scene, 'scorch', L.px + rand(-30, 20), rand(0, 16), 22);
     floatText(L.px, L.gy - 112, late ? 'Too slow!' : 'Ouch!', '#ff9a8a', 15);
   });
   mathPanel();
@@ -404,19 +419,21 @@ function mathFoeDown() {
   r.phase = 'down'; r.pt = 0; r.ddur = f.boss ? 3.7 : 1.7; r.lunge = 0;
   if (f.boss) {      // a boss goes down in a chain of explosions, then one enormous one
     r.freeze = 0.25; sfx('boom'); shake(14);
-    for (let k = 0; k < 13; k++) mAfter(0.1 + k * 0.12, () => { explosion(L.fx + rand(-46, 46), L.gy - rand(6, 96), rand(22, 38), pick(['#ff9a3c', '#ffe14a', '#ffffff'])); f.flash = 0.07; shake(8 + k); sfx(k % 2 ? 'boom' : 'cannon', { gap: 0.05 }); });
+    for (let k = 0; k < 13; k++) mAfter(0.1 + k * 0.12, () => { explosion(L.fx + rand(-46, 46), L.gy - rand(6, 96), rand(22, 38), pick(['#ff9a3c', '#ffe14a', '#ffffff'])); f.flash = 0.07; shake(8 + k); sfx(k % 2 ? 'boom' : 'cannon', { gap: 0.05 }); const q = mPropPick(r.scene); if (q) mPropHurt(r.scene, q, 2, q.x > L.fx ? 1 : -1); });
     mAfter(1.75, () => {
       sfx('bigboom'); sfx('levelup'); sfx('roar', { kind: r.kaiju, vol: 0.7 }); shake(26); mFlash('#ffffff', 0.6); r.nova = 0.001; r.zoom = 0.12; r.freeze = 0.12;
       for (let k = 0; k < 3; k++) ring(L.fx, L.gy - 40, 160 + k * 90, k ? '#ffe14a' : '#ffffff', 0.6 + k * 0.2, 10 - k * 2);
       burst(L.fx, L.gy - 10, 'gold', mN(30), 2.2); burst(L.fx, L.gy - 10, 'crystal', mN(20), 1.8);
+      mBlast(r.scene, L.fx, 9999, 9); mScnReact(r.scene); mMark(r.scene, 'crater', L.fx, 6, 70, 1);      // nothing is left standing
       mBanner('BOSS DEFEATED!', '#ffe14a', r.zone.endless ? '' : r.zone.name.toUpperCase() + ' IS YOURS', 1.9); mConfetti(L, 40);
     });
-    mAfter(2.32, () => { shake(16); sfx('heavy'); puff(L.fx + 46, L.gy - 4, 10, '#b9a98a', 12, 24); });
+    mAfter(2.32, () => { shake(16); sfx('heavy'); puff(L.fx + 46, L.gy - 4, 10, '#b9a98a', 12, 24); mMark(r.scene, 'crack', L.fx + 60, 8, 40); });
     for (let k = 0; k < 9; k++) mAfter(2.0 + k * 0.17, () => mFirework(rand(30, L.SW - 30), rand(60, L.gy - 60)));
   } else {      // everything else is sent flying over the horizon
     sfx('boom'); sfx('levelup'); shake(14); r.freeze = 0.1;
     explosion(L.fx, L.gy - 30, 40, '#ff9a3c'); burst(L.fx, L.gy - 10, 'metal', mN(18), 1.8);
     ring(L.fx, L.gy - 30, 170, '#fff3c4', 0.6, 8);
+    mBlast(r.scene, L.fx, 130, 1); mMark(r.scene, 'crater', L.fx, 6, 34, 1);
     mAfter(0.95, () => { r.twinkle = { x: L.SW - 34, y: 76, t: 0 }; sfx('star'); sfx('pickup'); });
     mAfter(0.5, () => mFirework(L.SW / 2 - 70, L.gy - 180)); mAfter(0.8, () => mFirework(L.SW / 2 + 70, L.gy - 200));
   }
@@ -426,12 +443,12 @@ function mathNextFloor() {
   const r = Mth.run, s = mathSave(), z = r.zone;
   if (z.endless && r.floor > s.inf) { s.inf = r.floor; mathStore(); }
   if (!z.endless && r.floor >= 5) { mathEnd('clear'); return; }
-  r.floor++; r.hearts = Math.min(5, r.hearts + 1);
+  r.floor++; r.hearts = Math.min(5, r.hearts + 1); r.wipe = true;
   mathFloor();
 }
 function mathEnd(kind) {
   const r = Mth.run, s = mathSave(), z = r.zone, acc = r.asked ? r.first / r.asked : 1;
-  const e = Mth.end = { kind, zone: z, floor: r.floor, acc, asked: r.asked, first: r.first, best: r.best, missed: Object.keys(r.missed).map(k => r.missed[k]), stars: 0, newBoost: false };
+  const e = Mth.end = { kind, zone: z, floor: r.floor, acc, asked: r.asked, first: r.first, best: r.best, missed: Object.keys(r.missed).map(k => r.missed[k]), stars: 0, newBoost: false, smashed: r.smashed };
   if (kind === 'clear') {
     e.stars = Math.min(r.kos ? 2 : 3, acc >= 0.9 ? 3 : acc >= 0.75 ? 2 : 1);
     const old = s.zones[z.id] || { stars: 0, clears: 0 };
@@ -445,7 +462,7 @@ function mathEnd(kind) {
 function mathRetry() {
   const r = Mth.run; if (!r) { mathOpen(); return; }
   if (r.zone.endless) { mathStart('inf', 1); return; }
-  r.kos++; r.hearts = 5; r.streak = 0; r.queue.length = 0;
+  r.kos++; r.hearts = 5; r.streak = 0; r.queue.length = 0; r.wipe = false;
   G.state = 'math'; fxReset(); showScreen('math'); mathFloor();
 }
 
@@ -453,6 +470,7 @@ function mathUpdate(dt) {
   const r = Mth.run;
   if (r && G.state === 'math' && r.freeze > 0) { r.freeze -= dt; dt *= 0.06; }      // a tiny freeze when a big hit lands
   updateFx(dt);
+  if (!r || G.state === 'math' || Mth.view === 'end') mScnUpdate(mScene(), dt);      // (the scenery holds still while paused)
   if (!r) return;
   if (G.state !== 'math') { mathParty(dt); return; }
   r.t += dt; r.pt += dt;
@@ -525,7 +543,7 @@ function mathAct(name, id) {
     case 'mans': mathAnswer(+id); break;
     case 'mnext': if (Mth.run && G.state === 'math' && Mth.run.phase === 'reveal') mathAsk(); break;
     case 'mcard': Mth.view = 'card'; buildMath(); break;
-    case 'mmenu': Mth.run = null; Mth.view = 'menu'; G.state = 'mathmenu'; setMusic('title'); buildMath(); break;
+    case 'mmenu': Mth.run = null; Mth.bg = null; Mth.view = 'menu'; G.state = 'mathmenu'; setMusic('title'); buildMath(); break;
     case 'mretry': mathRetry(); break;
     case 'mresume': if (Mth.run) { G.state = 'math'; showScreen('math'); mathPanel(); } break;
     case 'mquit': Mth.run = null; G.state = 'title'; setMusic('title'); buildTitle(); break;
@@ -593,7 +611,7 @@ function buildMath() {
   } else {
     const e = Mth.end, z = e.zone, pct = Math.round(e.acc * 100);
     const review = e.missed.length ? '<p class="mtricky"><b>Worth another look:</b> ' + e.missed.slice(0, 8).map(p => '<span>' + mathFull(p) + '</span>').join('') + '</p>' : '<p class="hint">Not a single miss. Amazing!</p>';
-    const line = '<p>' + e.first + ' of ' + e.asked + ' right first time (' + pct + '%). Best streak: ' + e.best + '.</p>';
+    const line = '<p>' + e.first + ' of ' + e.asked + ' right first time (' + pct + '%). Best streak: ' + e.best + '.' + (e.smashed ? ' Things smashed: ' + e.smashed + '.' : '') + '</p>';
     if (e.kind === 'clear') {
       const nx = MZONES[MZONES.indexOf(z) + 1];
       T.textContent = z.name + ' cleared!';
@@ -722,26 +740,9 @@ function mathRender(ctx) {
   const W = G.W, H = G.H, L = mathLayout(), r = Mth.run, z = r ? r.zone : MZONES[0], t = G.realT, k = L.k, gyp = L.gy * L.zf;
   const cz = 1 + (r ? r.zoom : 0), cox = W / 2 * (1 - cz) * G.dpr, coy = gyp * (1 - cz) * G.dpr;      // a little camera punch on big hits
   ctx.setTransform(G.dpr * cz, 0, 0, G.dpr * cz, cox, coy); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  // sky, hills and ground
-  const g = ctx.createLinearGradient(0, 0, 0, gyp); g.addColorStop(0, z.sky[0]); g.addColorStop(1, z.sky[1]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = z.hill;
-  for (let i = 0; i < 5; i++) { ell(ctx, W * (0.02 + i * 0.25), gyp + 10 * k, W * 0.2, (70 + 46 * hash2(i, 2, 11)) * k); ctx.fill(); }
-  // the tower itself, with a lit window for every floor you have beaten
-  const floors = 5, at = r ? (r.floor - 1) % 5 : -1, tw = 150 * k, th = 52 * k, tx = W / 2;
-  for (let i = 0; i < floors; i++) {
-    const w = tw * (1 - i * 0.1), y = gyp - (i + 1) * th;
-    ctx.fillStyle = mixHex(z.ground, '#1e1b2e', 0.45 + i * 0.05); rrect(ctx, tx - w / 2, y, w, th + 2, 6 * k); ctx.fill();
-    ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 3 * k; ctx.stroke();
-    const lit = r && (i < at || (r.phase === 'down' && i === at)), now = r && i === at && r.phase !== 'down';
-    ctx.fillStyle = lit ? '#ffe14a' : now ? alpha('#ff6a3c', 0.55 + 0.45 * Math.sin(t * 5)) : 'rgba(20,18,40,0.6)';
-    rrect(ctx, tx - 13 * k, y + 13 * k, 26 * k, 26 * k, 6 * k); ctx.fill();
-  }
-  ctx.strokeStyle = '#1e1b2e'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.moveTo(tx, gyp - floors * th); ctx.lineTo(tx, gyp - floors * th - 46 * k); ctx.stroke();
-  ctx.fillStyle = '#ff6a3c'; ctx.beginPath(); ctx.moveTo(tx, gyp - floors * th - 46 * k); ctx.lineTo(tx + (30 + 4 * Math.sin(t * 3)) * k, gyp - floors * th - 36 * k); ctx.lineTo(tx, gyp - floors * th - 26 * k); ctx.fill();
-  ctx.fillStyle = z.ground; ctx.fillRect(0, gyp - 14 * k, W, H);
-  ctx.fillStyle = z.edge; ctx.fillRect(0, gyp - 14 * k, W, 7 * k);
-  ctx.fillStyle = 'rgba(30,27,46,0.12)'; for (let i = 0; i < 9; i++) { ell(ctx, W * hash2(i, 5, 3), gyp + (20 + 150 * hash2(i, 6, 3)) * k, (30 + 50 * hash2(i, 7, 3)) * k, 5 * k); ctx.fill(); }
+  // the place itself: sky, far scenery, things to smash, the tower and the ground (see mathscene.js)
+  const sc = mScene();
+  mScnDraw(ctx, sc, L, r, t, cz, cox, coy);
 
   const kid = r ? r.kaiju : (KAIJU[mathSave().kaiju] ? mathSave().kaiju : (KAIJU[UI.sel] ? UI.sel : 'gojirex')), K = KAIJU[kid], stage = Math.min(2, Math.floor(mathBoost() / 2));
   const col = K.glow[0], ultOn = !!r && r.ult > 0 && r.phase === 'strike' && !!r.ust, T = r ? r.pt : 0;
@@ -805,6 +806,7 @@ function mathRender(ctx) {
   drawParticles(ctx, 0); drawRings(ctx);
   ctx.globalCompositeOperation = 'lighter'; drawParticles(ctx, 1); ctx.globalCompositeOperation = 'source-over';
   drawBoltsBeams(ctx);
+  mScnRain(ctx, sc, L, t);
   if (r) {
     // comic-book words where the hits land
     for (const p of r.pops) {
@@ -874,5 +876,8 @@ function mathRender(ctx) {
     if (b.sub) txt(ctx, b.sub, 0, -size * 0.66, size * 0.27, '#ffffff', 'center', 700);
     ctx.restore(); ctx.globalAlpha = 1;
   }
+  // a quick wipe hides the change of scenery between floors
+  if (r.phase === 'down' && (z.endless || r.floor < 5) && r.pt > r.ddur - 0.3) mScnWipe(ctx, clamp((r.pt - (r.ddur - 0.3)) / 0.3, 0, 1), true);
+  else if (r.phase === 'intro' && r.wipe && r.pt < 0.36) mScnWipe(ctx, r.pt / 0.36, false);
   ctx.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
 }
