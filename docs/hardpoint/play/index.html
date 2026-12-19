@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Hardpoint hex battle prototype</title>
+<meta name="claude:search" content="A mech auto-battler prototype on a large painted hex board. Pick a faction, fill a drop within a tonnage limit, place each walking war machine on a drop hex, give it an objective, then watch a three to five minute replay with terrain, height, sight lines, smoke, fire and wind. Board wargame style, with synthesised sound and music.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=82">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Hardpoint</h1><span class="sub">Hex battle prototype</span></div>
+  <nav class="tools">
+    <button id="homeBtn" class="ghost">Home</button>
+    <button id="skirmBtn" class="ghost">Skirmish</button>
+    <button id="gauntletBtn" class="ghost">Gauntlet</button>
+    <button id="seasonBtn" class="ghost">Season</button>
+    <button id="worldBtn" class="ghost">Map of Verge</button>
+    <button id="howBtn" class="ghost">How to play</button>
+    <button id="muteBtn" class="ghost" aria-pressed="false">Sound on</button>
+    <label class="vol">Music <input id="volMusic" type="range" min="0" max="1" step="0.05"></label>
+    <label class="vol">Effects <input id="volSfx" type="range" min="0" max="1" step="0.05"></label>
+  </nav>
+</header>
+<div id="steps" class="steps" hidden></div>
+
+<main id="home" hidden></main>
+
+<main id="company" hidden>
+  <div id="sBar" class="sbarE"><div><b>Your season company</b><span>Up to 300 tonnes. These mechs, pilots and battle plans fly your sorties and defend every site you hold.</span></div><button id="sDone" class="go small">Save and return to the season</button></div>
+  <section id="brief" class="brief">
+    <canvas id="briefMap" width="1040" height="600" aria-label="Map preview"></canvas>
+    <div class="briefR">
+      <h2>The battlefield</h2>
+      <div id="briefText"></div>
+      <div class="briefCtl">
+        <label class="seed">Map seed <input id="seed" inputmode="numeric"></label>
+        <button id="newMap" class="ghost">New map</button>
+        <label class="seed wsel">Terrain <select id="biomeSel"></select></label>
+        <label class="seed wsel">Weather <select id="weatherSel"></select></label>
+        <label class="chk"><input id="mirrored" type="checkbox" checked> <span>Mirrored map (equal ground for both sides)</span></label>
+        <label class="chk"><input id="neutralsOn" type="checkbox" checked> <span>Neutral forces (turrets, drone nests, garrison, Scrappers, convoys)</span></label>
+      </div>
+      <div id="reqBox" class="req"></div>
+      <button id="studyMap" class="ghost wide">Study the map up close</button>
+    </div>
+  </section>
+  <section class="col">
+    <h2>Your faction</h2>
+    <div id="factions" class="factions"></div>
+  </section>
+  <section class="col" id="colDrop">
+    <div class="droptop">
+      <h2>Your drop</h2>
+      <label class="tonpick">Tonnage limit <select id="tonCap"><option>200</option><option selected>300</option><option>400</option><option>500</option></select></label>
+      <div class="tons"><div id="tonBar" class="tonbar"></div><span id="tonText"></span></div>
+    </div>
+    <p class="hint">Any number of mechs, as long as they fit the tonnage. Choose each mech's pilot and battle plan here; drop points and objectives come next, on the map.</p>
+    <div class="dropbtns"><button id="pilotsBtn" class="ghost">Pilots: your commander and the hiring hall</button><button id="newDesign" class="ghost">Mech lab: design your own</button></div>
+    <div id="drop" class="drop"></div>
+    <h3>Hangar</h3>
+    <div id="hangar" class="hangar"></div>
+  </section>
+  <section class="col">
+    <h2>Opposition</h2>
+    <div id="oppFactions" class="oppf"></div>
+    <div id="oppDrop" class="oppdrop"></div>
+    <button id="oppReroll" class="ghost wide">New opposing drop</button>
+    <label class="chk"><input id="hideOpp" type="checkbox" checked> <span>Hide their mechs until the battle starts</span></label>
+    <p class="hint">The map seed also sets the wind and the dice. The same seed, drops, positions and plans always give the same fight.</p>
+    <button id="toField" class="go">Choose drop points</button>
+  </section>
+</main>
+
+<main id="world" hidden>
+  <div class="worldwrap"><canvas id="worldMap" width="1400" height="840" aria-label="Map of Verge"></canvas></div>
+  <aside id="worldPanel" class="wpanel"></aside>
+  <section id="landfall" class="landfall"></section>
+</main>
+
+<main id="hq" hidden></main>
+
+<main id="season" hidden></main>
+
+<main id="field" hidden>
+  <div class="bstrip">
+    <div id="sideA" class="sidehead"></div>
+    <div class="mid"><div id="clock" class="clock">Deployment</div><div id="pois" class="pois"></div><div id="wind" class="wind"></div></div>
+    <div id="sideB" class="sidehead right"></div>
+  </div>
+  <div class="arena">
+    <aside id="panelA" class="panel"></aside>
+    <div class="board">
+      <canvas id="cv" aria-label="Battle map"></canvas>
+      <canvas id="mini" width="208" height="120" aria-label="Minimap"></canvas>
+      <div class="zoom"><button id="zIn" class="ghost" aria-label="Zoom in">+</button><button id="zOut" class="ghost" aria-label="Zoom out">−</button><button id="zFit" class="ghost">Fit</button></div>
+      <div id="wxBadge" class="wxbadge"></div>
+      <div id="hexinfo" class="hexinfo"></div>
+      <div id="tip" class="tip" hidden><p></p><button>Got it</button></div>
+      <div id="result" class="result" hidden></div>
+    </div>
+    <aside id="panelB" class="panel"></aside>
+  </div>
+  <div id="deployBar" class="controls">
+    <button id="autoDeploy" class="ghost">Auto-deploy</button>
+    <button id="clearDeploy" class="ghost">Clear</button>
+    <span id="deployMsg" class="msg"></span>
+    <button id="backCompany" class="ghost">Change company</button>
+    <button id="launch" class="go small">Launch</button>
+  </div>
+  <div id="replayBar" class="controls" hidden>
+    <button id="playBtn">Pause</button>
+    <button id="restartBtn" class="ghost">Restart</button>
+    <div class="speeds" role="group" aria-label="Speed"><button data-sp="0.5" class="ghost">½×</button><button data-sp="1" class="ghost on">1×</button><button data-sp="2" class="ghost">2×</button><button data-sp="4" class="ghost">4×</button><button data-sp="8" class="ghost">8×</button></div>
+    <button id="nextBtn" class="ghost">Next contact</button>
+    <button id="camBtn" class="ghost on" aria-pressed="true">Auto camera</button>
+    <input id="scrub" type="range" min="0" max="1200" value="0" aria-label="Timeline">
+    <button id="backDeploy" class="ghost">Back to deployment</button>
+  </div>
+  <ol id="radio" class="radio" aria-label="Radio" hidden></ol>
+</main>
+
+<dialog id="how">
+  <h2>How to play</h2>
+  <div class="howgrid">
+    <section><h3>The idea</h3><p>You command a company of walking tanks. You choose who drops, where each lands, what it goes for and how its pilot fights. Then you watch the replay.</p></section>
+    <section><h3>Your drop</h3><p>Any number of mechs within the tonnage limit. Eight scouts or three giants: your call. Each mech lands on its own hex in one of your three drop zones, and strong wind can scatter it.</p></section>
+    <section><h3>Objectives</h3><p>Every mech gets a first objective and a follow-up: take or defend one of the five points, hunt, or escort a friend. Points you hold score every second (refineries double); destroyed mechs score their tonnage. First to 1,000 wins, or whoever leads after five minutes.</p></section>
+    <section><h3>Taking points</h3><p>The side with clearly more tonnage within two hexes of a point takes it. Depots repair the mechs holding them. The relay tower reveals enemies near it.</p></section>
+    <section><h3>Movement</h3><p>Everything moves hex by hex. A mech stands in one hex (outlined in its colour), steps to the next, and pauses there. The hex it stands in decides its cover and height; the hex it steps into decides how long the step takes: roads are quick, woods, rocks, water and climbing are slow.</p></section>
+    <section><h3>Height and sight</h3><p>Numbers on the board are height. Hills, buildings, woods and smoke block sight depending on how tall your mech is. High ground adds range and accuracy. Rocks, rubble, water and ridges hide a mech's legs.</p></section>
+    <section><h3>Buildings and marsh</h3><p>Buildings stand along the roads and round the points. One can cover up to four hexes, and the pips at its foot are its storeys (the relay tower is five). They block movement and sight. A building can be brought down: shots that miss a mech standing beside one hit it, and so do artillery shells. The taller and wider it is, the more it takes. It falls as a whole, leaves rubble (slow ground that hides legs) and a cloud of dust, and a building of three storeys or more hurts the legs of anyone beside it. Heavy mechs can walk straight through a one-storey building, and assault mechs through two storeys, at a cost in time and leg armour.</p><p>Marsh lies beside water. It slows every mech, and the heavier the mech the worse: a light crosses it almost as fast as woods, an assault mech at a crawl. Tanks cannot enter it. It gives no cover and does not cool.</p></section>
+    <section><h3>Weapons</h3><p>Lasers and guns need a clear line. Long-range missiles arc over hills if a friend can see the target. Lasers are weakest through smoke. Flamers and artillery set woods alight.</p></section>
+    <section><h3>Smoke, fire, wind</h3><p>Burning woods and smoke mortars make smoke that drifts downwind and blocks sight. Fire spreads downwind too, and cooks anything standing in it. Wind also throws missiles off.</p></section>
+    <section><h3>Heat and damage</h3><p>Firing makes heat; water cools. Too hot and the mech shuts down. Hits land on body parts. Each torso section has a rear plate, shown as a strip under it on the unit card: a shot from behind hits the plate first, and once the plate is gone shots from behind do 70% more damage. In the mech lab you can choose thin, standard or thick rear plates, trading against front torso armour, and under Spread pick Custom to move armour between head, torso, arms and legs with sliders; lose the head or centre torso and the pilot ejects. Losing an arm or a leg wrenches the side torso it hangs from, which loses 60% of its armour; losing a side torso costs the centre torso 25%. A lost arm or side torso takes its weapons with it. One leg gone halves a mech's speed and its jump jets no longer work; with both legs gone it barely crawls and aims a quarter worse.</p></section>
+    <section><h3>The computer's mechs</h3><p>About six in ten of the computer's mechs are its own designs on the usual chassis, named for how they fight: a Mauler is fitted for close range, a Marksman for long range, a Battery carries missiles, a Mk II is mixed. They use the same parts and weight limits you do, including plating, equipment and jump jets, and in fog, dust or at night the computer builds more Maulers. A company of three or more may send one mech down by drop pod near the relay half a minute in, and may fit its lightest mech with a cargo rig. By default you see only the opposition's faction and tonnage before a battle, as it sees nothing of yours; untick "Hide their mechs until the battle starts" on the set-up screen to see its list.</p></section>
+    <section><h3>Building mechs</h3><p>Use a stock design, or open the mech lab: pick a chassis, then spend its tonnage on drive, armour, weapons, heat sinks and equipment. Defences (reflective or reactive plate, point defence, ECM, smoke, a deflector) cost the same tonnage as guns.</p></section>
+    <section><h3>Pilots</h3><p>Every mech needs a pilot. Skills change how well they shoot, dodge, hold their nerve and repair. Strengths help; flaws can override your plan: a hot-head won't fall back, a glory hound chases kills.</p><p><b>Abilities</b> come in three schools, each learned in order. Marksman: Steady Aim, Called Shot, Mark Target. Vanguard: Brace, Alpha Strike, Death from Above. Technician: Second Wind, Coolant Flush, Field Repair. A pilot's strongest skills set their school. In a skirmish or a season every pilot knows all of their own school and the first ability of the other two, so who sits in which mech decides what it can do. In the Gauntlet a pilot starts with one ability and learns another at levels 2, 4 and 6, from any school, or works off a flaw instead.</p></section>
+    <section><h3>Drop pods</h3><p>A mech fitted with a drop pod harness can land outside the zones: in your half at the start, or anywhere 30 or 60 seconds in. Pods scatter more and arrive alone.</p></section>
+    <section><h3>Convoys</h3><p>With neutral forces on, each side has a supply convoy. At 0:45 three trucks leave your refinery (B in the west, D in the east), drive round by the relay tower and on to your depot (A or E). Each truck that arrives pays 40 points to whoever holds that depot at that moment, so a depot you have lost pays the enemy. Trucks are unarmed and nobody shoots them by accident except artillery. A mech given the objective "Raid their convoy" waits at the relay until the enemy's trucks are on the road, then goes for them before anything else. Destroying a truck costs 15 points for firing on civilians and leaves a supply crate to salvage, so a raid pays when it stops more than it costs.</p></section>
+    <section><h3>Neutral forces</h3><p>Foundry turrets and drone nests attack everyone and lie low until you are close. Scrappers turn up a minute in to steal salvage and run when hurt. A garrison at the relay stays neutral unless you cross its perimeter; pay it before the drop for safe passage, or to fight for you.</p></section>
+    <section><h3>The season</h3><p>A practice version of the campaign your group will play. Each faction is a team with one home site; the Foundry holds the rest of the fifteen battle sites. Each day your company may fly two sorties of up to 300 tonnes against sites next to your team's territory. Win outright and the site is yours, and from then on your company defends it automatically whenever it is attacked. Ending the day lets the other companies move and brings the War Report: 2 War Points for each battle site, 1 for each supply point whose neighbouring sites you hold, 5 for the Core. From the second act the Foundry counterattacks the leading team each night and the team in last place flies one extra sortie. In the third act the Core can be assaulted. Most War Points at the end wins. After the first act a team also wins outright by holding most of the battle sites (9 of 15 with four teams, 10 with three, 12 with two) at two War Reports running. Home sites cannot be taken.</p></section>
+    <section><h3>Weather</h3><p>Weather applies to both sides, and it changes which mechs do well. Fog stops anyone aiming a gun past 6 hexes, so brawlers thrive and snipers suffer; guided missiles still reach if a friend can see the target. Night more than halves sight and makes shots past 5 hexes less accurate, though firing gives you away. Rain weakens lasers and cools mechs. Dust spoils everyone's aim. Snow slows everything and cools mechs. Heat waves make shutdowns easy and fires spread. Storms throw lightning at the tallest machine on high ground, so keep tall mechs off the hills.</p></section>
+    <section><h3>Resources</h3><p>Give a mech the Secure resources objective to tag caches, fuel, alloy, data cores and wrecks. At the end your salvage ship lifts what you tagged and still hold, up to its tonnage. A mech with a cargo rig carries one out itself, and keeps it even if you lose.</p></section>
+    <section><h3>World map and Landfall</h3><p>The World map shows Verge and its regions; each region has its own ground and weather. Pick a battle site to skirmish there. Landfall is the story campaign: short missions with Old Dace that teach the game one idea at a time. New players should start there.</p></section>
+    <section><h3>Gauntlet</h3><p>A run of harder and harder battles with one company. Damage stays until you pay to repair it; pilots earn skill points and mechs earn tuning; pay and salvage are your income. Once you launch, the result stands. Three defeats end the run.</p></section>
+    <section><h3>Controls</h3><p>Drag to pan, scroll or use the buttons to zoom, click the minimap to jump. Space pauses; arrow keys skip ten seconds.</p></section>
+  </div>
+  <form method="dialog"><button class="go small">Got it</button></form>
+</dialog>
+
+<dialog id="mdlg">
+  <div id="mBody"></div>
+  <div class="dlgbtns"><button id="mBegin" class="go small">Begin</button><button id="mCancel" class="ghost">Not now</button></div>
+</dialog>
+
+<dialog id="lab">
+  <h2>Mech lab</h2>
+  <div id="labBody" class="labBody"></div>
+  <div class="dlgbtns"><button id="labSaveAdd" class="go small">Save and add to drop</button><button id="labSave" class="ghost">Save design</button><button id="labCancel" class="ghost">Cancel</button></div>
+</dialog>
+
+<dialog id="pilots">
+  <h2>Your commander</h2>
+  <p class="hint">Create one pilot of your own. Everyone else comes from the hiring hall below; assign pilots on each mech's card.</p>
+  <div id="cmdBody"></div>
+  <div class="dlgbtns"><button id="cmdSave" class="go small">Save commander</button></div>
+  <h2 class="hallh">Hiring hall</h2>
+  <p class="hint">Sixteen pilots looking for work. Hover a strength or flaw to see what it does.</p>
+  <div id="hallList" class="hall"></div>
+  <div class="dlgbtns"><button id="hallNew" class="ghost">New faces</button><button id="pilotsClose" class="ghost">Close</button></div>
+</dialog>
+
+<script src="sim.js?v=82"></script>
+<script src="campaign.js?v=82"></script>
+<script src="season.js?v=82"></script>
+<script src="audio.js?v=82"></script>
+<script src="app.js?v=82"></script>
+</body>
+</html>
