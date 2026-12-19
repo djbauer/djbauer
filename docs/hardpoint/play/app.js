@@ -1735,13 +1735,13 @@
     const c = $('#seasonMap'); if (!c) return;
     const cw = c.clientWidth || 900, want = Math.max(900, Math.min(2600, Math.round(cw * DPR() / 40) * 40));
     if (c.width !== want) { c.width = want; c.height = Math.round(want * 0.6); }
-    if (!ATLAS.base || ATLAS.W !== want) buildAtlas(want);
+    atlasFor(want);
     const g = c.getContext('2d'), k = c.width / 100, W = ATLAS.W, H = ATLAS.H;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ATLAS.base, 0, 0);
     // a wash of the holder's colour over each territory, strongest at its border
     const ownerOf = WD.SITES.map(x => (x.kind === 'supply' ? SE.supplyOwner(SN, x.id) : SN.sites[x.id].owner));
     const rgb = ownerOf.map(o => { if (!o) return null; const n = parseInt(sCol(o).slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255, o === 'foundry' ? 0.55 : 1]; });
-    const oc = document.createElement('canvas'); oc.width = W; oc.height = H; const og = oc.getContext('2d'), im = og.createImageData(W, H), d = im.data, own = ATLAS.owner, ed = ATLAS.edge, n = W * H, glow = 2.2 * 32;
+    const oc = ATLAS.wash && ATLAS.wash.width === W ? ATLAS.wash : (ATLAS.wash = Object.assign(document.createElement('canvas'), { width: W, height: H })); const og = oc.getContext('2d', { willReadFrequently: true }), im = og.createImageData(W, H), d = im.data, own = ATLAS.owner, ed = ATLAS.edge, n = W * H, glow = 2.2 * 32;
     for (let i = 0; i < n; i++) { const si = own[i]; if (si < 0) continue; const q = rgb[si]; if (!q) continue; const e = ed[i], o = i * 4, t = e < glow ? 1 - e / glow : 0; d[o] = q[0]; d[o + 1] = q[1]; d[o + 2] = q[2]; d[o + 3] = (58 + 150 * t * t) * q[3]; }
     og.putImageData(im, 0, 0); g.drawImage(oc, 0, 0);
     g.setTransform(k, 0, 0, k, 0, 0); g.lineJoin = 'round';
@@ -2134,9 +2134,14 @@
     return best;
   }
   // The atlas is painted once at the real pixel size of the screen, so it stays sharp on large and high-density monitors.
+  // The atlas for this width, built if needed, and rebuilt if the browser has thrown its picture away (seen as a blank map).
+  function atlasFor(want) {
+    if (ATLAS.base && ATLAS.W === want) { try { if (ATLAS.base.getContext('2d').getImageData(ATLAS.W >> 1, ATLAS.H >> 1, 1, 1).data[3] === 0) ATLAS.base = null; } catch (e) { ATLAS.base = null; } }
+    if (!ATLAS.base || ATLAS.W !== want) buildAtlas(want);
+  }
   function buildAtlas(W) {
     const H = Math.round(W * 0.6), k = W / 100, aa = 1 / k;
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); // kept in ordinary memory: a canvas on the graphics card can be wiped by the browser
     const img = g.createImageData(W, H), D8 = img.data, owner = new Int8Array(W * H).fill(-1), edge = new Uint8Array(W * H);
     const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
     const S_ = WD.SITES, nS = S_.length, sx = S_.map(s => s.x), sy = S_.map(s => s.y), sreg = S_.map(s => s.region), scol = S_.map(s => rgb(PAPER[s.biome])), samp = S_.map(s => RELIEF[s.biome] || 0.3);
@@ -2291,7 +2296,7 @@
   function drawWorld() {
     const c = $('#worldMap'), cw = c.clientWidth || 900, want = Math.max(900, Math.min(2600, Math.round(cw * DPR() / 40) * 40));
     if (c.width !== want) { c.width = want; c.height = Math.round(want * 0.6); }
-    if (!ATLAS.base || ATLAS.W !== want) buildAtlas(want);
+    atlasFor(want);
     const g = c.getContext('2d'), k = c.width / 100, W = ATLAS.W, H = ATLAS.H;
     g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(ATLAS.base, 0, 0);
     // the selected territory: lifted with a light wash and a firm outline
