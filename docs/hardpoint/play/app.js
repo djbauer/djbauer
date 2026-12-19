@@ -1733,6 +1733,7 @@
   }
   function drawSeasonMap() {
     const c = $('#seasonMap'); if (!c) return;
+    keepCanvas(c, drawSeasonMap);
     const cw = c.clientWidth || 900, want = Math.max(900, Math.min(2600, Math.round(cw * DPR() / 40) * 40));
     if (c.width !== want) { c.width = want; c.height = Math.round(want * 0.6); }
     atlasFor(want);
@@ -2135,6 +2136,9 @@
   }
   // The atlas is painted once at the real pixel size of the screen, so it stays sharp on large and high-density monitors.
   // The atlas for this width, built if needed, and rebuilt if the browser has thrown its picture away (seen as a blank map).
+  // After the browser resets its graphics (the page flashes grey), a canvas comes back empty: draw it again.
+  function keepCanvas(c, redraw) { if (c._kept) return; c._kept = 1; c.addEventListener('contextlost', e => e.preventDefault()); c.addEventListener('contextrestored', () => { if (c.isConnected) redraw(); }); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (mode === 'world') drawWorld(); if (mode === 'season' && SN) drawSeasonMap(); });
   function atlasFor(want) {
     if (ATLAS.base && ATLAS.W === want) { try { if (ATLAS.base.getContext('2d').getImageData(ATLAS.W >> 1, ATLAS.H >> 1, 1, 1).data[3] === 0) ATLAS.base = null; } catch (e) { ATLAS.base = null; } }
     if (!ATLAS.base || ATLAS.W !== want) buildAtlas(want);
@@ -2294,7 +2298,7 @@
     return out;
   }
   function drawWorld() {
-    const c = $('#worldMap'), cw = c.clientWidth || 900, want = Math.max(900, Math.min(2600, Math.round(cw * DPR() / 40) * 40));
+    const c = $('#worldMap'); keepCanvas(c, drawWorld); const cw = c.clientWidth || 900, want = Math.max(900, Math.min(2600, Math.round(cw * DPR() / 40) * 40));
     if (c.width !== want) { c.width = want; c.height = Math.round(want * 0.6); }
     atlasFor(want);
     const g = c.getContext('2d'), k = c.width / 100, W = ATLAS.W, H = ATLAS.H;
