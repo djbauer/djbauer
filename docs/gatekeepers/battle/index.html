@@ -195,6 +195,11 @@ ol.log { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 3px; 
 ol.log li { display: grid; grid-template-columns: 38px 1fr; gap: 6px; }
 ol.log time { font-family: var(--font-display); font-size: 10px; color: var(--muted); padding-top: 2px; }
 
+.opponent { display: grid; gap: 6px; margin-bottom: 8px; }
+.opponent .row { flex-wrap: wrap; }
+.opponent select { font: inherit; background: var(--panel-2, #172045); color: var(--fg); border: 1px solid var(--line); padding: 2px 6px; }
+.why { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--gold); background: #0c1129; }
+.why ul { margin: 4px 0 0; padding-left: 18px; }
 .cheats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 .cheat { background: var(--panel-2); border: 2px solid var(--line); padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
 .cheat b { font-family: var(--font-display); font-size: 11px; font-weight: 400; color: var(--gold); letter-spacing: .04em; }
@@ -210,7 +215,8 @@ footer { color: var(--muted); font-size: 13px; }
     </div>
     <div class="row"><span class="sfxctl" id="sfxCtl"></span><button class="btn small" id="howBtn">How to play</button></div>
   </header>
-  <p class="lead">Set your fleet's orders in four steps on the right, then watch it fight on its own. In the real game you set orders when it suits you and battles play out overnight. You only see the enemy's silhouettes until you have fought them once; after that, change your orders and rematch.</p>
+  <p class="lead">Set your fleet's orders in four steps on the right, then watch it fight on its own. In the real game you set orders when it suits you and battles play out when the round resolves. Here you can practise: you only see the enemy's silhouettes until you have fought them once; after that, change your orders and rematch.</p>
+  <p class="lead" id="practiceNote" hidden><b>Practising a fleet from your game.</b> Your ships, formation and doctrine are loaded, and you can rearrange them or swap ships of the same total value. Pick an opponent in step 4. Rival fleets whose ships you can't see in the game are guesses here, and rematches and real dice differ, so treat a result as a hint, not a forecast.</p>
 
   <div class="layout">
     <section class="stagecol" aria-label="Battle">
@@ -279,6 +285,8 @@ footer { color: var(--muted); font-size: 13px; }
           </div>
           <div data-pane="engage" hidden>
             <div class="stepintro">Check your orders against what you know of the enemy, then engage. The battle plays on the screen to the left.</div>
+            <h3>Opponent</h3>
+            <div id="opponent" class="opponent"></div>
             <div class="summary" id="summary"></div>
             <div class="bigbtns"><button class="btn primary" id="engage2">Engage</button><button class="btn" id="rematch2" disabled>Rematch (same enemy, same dice)</button><button class="btn" id="newfoe2">New opponent</button></div>
           </div>
@@ -306,9 +314,12 @@ footer { color: var(--muted); font-size: 13px; }
       <li>Doctrine changes how ships fight (advance, hold, focus fire and so on).</li>
       <li>Retreat: when your losses reach this share, the fleet jumps out.</li></ul></section>
     <section><h3>4 · Engage</h3><ul>
+      <li>Choose the opponent's house and size: half, three-quarters, equal, one and a half or double your fleet. Size usually decides battles.</li>
       <li>Watch the battle, read the report, then change your orders.</li>
       <li><b>Rematch</b> keeps the enemy and the dice, so only your choices change the result.</li>
-      <li><b>New opponent</b> rolls a fresh enemy fleet you can't see yet.</li></ul></section>
+      <li><b>New opponent</b> rolls a fresh enemy fleet you can't see yet.</li>
+      <li>The battle report says which ships did the damage, and suggests what might work better.</li>
+      <li>In the game, each fleet in the Fleets step has a <b>Practise</b> button that brings it here.</li></ul></section>
   </div>
   <h3>What beats what</h3>
   <div class="cheats" id="cheats2"></div>
@@ -365,6 +376,19 @@ const DOCTRINES = {
   decap:    { name: 'Decapitate', desc: 'Favour their biggest ships. +15% damage.', use: "For when a rival's strength is in a few cruisers, carriers or house ships.", range: 0.6, dmg: 1.15, focus: 20 },
 };
 const RETREATS = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1, 'Never']];
+// Advice on fleet make-up, shown by both pages (the battle page's "What beats what", the game's Fleet tips)
+const TIPS = [
+  ['Size', 'Usually decides a battle. In test battles a fleet half its enemy\'s size won 1 time in 100, and one three-quarters the size about 1 in 8, whatever they were made of.'],
+  ['Corvettes', 'Cheap screens. Their point defence shoots down torpedoes and fighters.'],
+  ['Torpedoes', 'Destroyers and Shades wreck cruisers, carriers and other big ships, but torpedoes are slow and corvettes shoot many down.'],
+  ['Lances', 'Cruiser beams strip shields fast, so shielded ships (Solenne, frigates) suffer.'],
+  ['Railguns', 'Frigate slugs ignore armour: the answer to Varkas, and to cruisers once their shields drop.'],
+  ['Fighters', 'Carriers launch wings that swarm slow, unscreened fleets. Keep carriers in the rear; corvettes shred fighters.'],
+  ['Formation', 'The vanguard (right-hand column) is shot first. Put sturdy or fast ships there and fragile ones behind.'],
+  ['House ships', 'Each house has one ship nobody else can build: Bastion, Warden, Q-ship, Lancer, Shade, Arkship or Penitent.'],
+  ['Retreat', 'Retreating ships spool their jump drives for a few seconds, then warp out. An early retreat saves ships but gives up the fight.'],
+  ['A safe start', 'A mixed fleet, with corvettes in front, a cruiser or destroyers in the line and a carrier at the rear, using the Advance doctrine.'],
+];
 
 // Sprites face right. h = hull, m = house paint, w = window, x = hangar light, e = engine.
 // Outlines and three-band cel shading are added automatically.
@@ -483,31 +507,46 @@ function sfx(kind, x, arg) { if (fx.sound) fx.sound(kind, x, arg); }
 function budgetFor(houseKey) { return BUDGET + (HOUSES[houseKey].budget || 0); }
 function gridCost(grid) { return grid.reduce((s, h) => s + (h ? HULLS[h].cost : 0), 0); }
 
-function makeEnemy(seed) {
+// A random enemy. opts.house picks its house and opts.scale its size against a standard budget, or against opts.base
+// points (practice on the battle page); without them the result is exactly as before, since the dice are drawn in the same order either way.
+function makeEnemy(seed, opts = {}) {
   const r = mulberry32(seed ^ 0x9e3779b9);
-  const house = HOUSE_KEYS[Math.floor(r() * HOUSE_KEYS.length)];
-  return makeFleet(house, r);
+  const rolled = HOUSE_KEYS[Math.floor(r() * HOUSE_KEYS.length)], house = opts.house || rolled;
+  return makeFleet(house, r, opts.scale ? Math.round((opts.base || budgetFor(house)) * opts.scale) : undefined);
+}
+// A random fleet of exactly n squadrons for a house, whatever they cost: a stand-in for a rival fleet whose size
+// is known but whose ships are not (only Nyx sees those).
+function sizedFleet(house, n, r) {
+  const doctrines = Object.keys(DOCTRINES);
+  const doctrine = doctrines[Math.floor(r() * doctrines.length)];
+  const retreat = HOUSES[house].noRetreat ? 1 : RETREATS[Math.floor(r() * RETREATS.length)][0];
+  const grid = Array(9).fill(null), pool = [...BUILDABLE, UNIQUE[house], UNIQUE[house]];
+  for (let k = 0; k < Math.min(9, n); k++) slotHull(grid, pool[Math.floor(r() * pool.length)], r);
+  return { house, doctrine, retreat, grid };
+}
+// Where each hull likes to sit: column 0 rear, 1 line, 2 vanguard
+const HULL_COLS = { corvette: [2], frigate: [2, 1], destroyer: [1, 0], cruiser: [1, 2], carrier: [0], bastion: [1, 2], warden: [1, 2], qship: [2, 1], lancer: [2], shade: [1, 0], arkship: [0], penitent: [2] };
+function slotHull(grid, hull, r) {
+  let slot = -1;
+  const lanes = [1, 0, 2].sort(() => r() - 0.5);
+  for (const c of HULL_COLS[hull]) { for (const l of lanes) if (grid[l * 3 + c] === null) { slot = l * 3 + c; break; } if (slot >= 0) break; }
+  if (slot < 0) slot = grid.indexOf(null);
+  if (slot >= 0) grid[slot] = hull;
+  return slot;
 }
 
 // A random but legal fleet for a house: random doctrine, retreat threshold and squadrons within budget.
-function makeFleet(house, r) {
+function makeFleet(house, r, money = budgetFor(house)) {
   const doctrines = Object.keys(DOCTRINES);
   const doctrine = doctrines[Math.floor(r() * doctrines.length)];
   const retreat = HOUSES[house].noRetreat ? 1 : RETREATS[Math.floor(r() * RETREATS.length)][0];
   const grid = Array(9).fill(null);
-  let money = budgetFor(house);
-  const prefCol = { corvette: [2], frigate: [2, 1], destroyer: [1, 0], cruiser: [1, 2], carrier: [0], bastion: [1, 2], warden: [1, 2], qship: [2, 1], lancer: [2], shade: [1, 0], arkship: [0], penitent: [2] };
   const pool = [...BUILDABLE, UNIQUE[house], UNIQUE[house]];
   for (let tries = 0; tries < 40 && money >= 2; tries++) {
     const hull = pool[Math.floor(r() * pool.length)];
     if (HULLS[hull].cost > money) continue;
-    const cols = prefCol[hull];
-    let slot = -1;
-    const lanes = [1, 0, 2].sort(() => r() - 0.5);
-    for (const c of cols) { for (const l of lanes) if (grid[l * 3 + c] === null) { slot = l * 3 + c; break; } if (slot >= 0) break; }
-    if (slot < 0) slot = grid.indexOf(null);
-    if (slot < 0) break;
-    grid[slot] = hull; money -= HULLS[hull].cost;
+    if (slotHull(grid, hull, r) < 0) break;
+    money -= HULLS[hull].cost;
   }
   return { house, doctrine, retreat, grid };
 }
@@ -550,7 +589,9 @@ function newBattle(a, b, seed) {
   const mk = f => ({ house: f.house, doctrine: f.doctrine, retreat: HOUSES[f.house].noRetreat ? 1 : f.retreat, init: 0, lostValue: 0, lostShips: 0, retreating: false, started: 0, escaped: 0 });
   const sides = [mk(a), mk(b)];
   ships.forEach(s => { sides[s.side].init += s.value; sides[s.side].started++; });
-  battle = { R, ships, sides, t: 0, over: false, post: 0, shown: false, log: [], winner: -1, acc: 0 };
+  // dmg[side][hull]: damage each side's ship types dealt (fighters count as 'fighters'); stopped[side]: enemy torpedoes
+  // its point defence shot down. Bookkeeping for the battle report only: nothing in the battle reads them.
+  battle = { R, ships, sides, t: 0, over: false, post: 0, shown: false, log: [], winner: -1, acc: 0, dmg: [{}, {}], stopped: [0, 0] };
   fx.beams.length = 0; fx.shots.length = 0; fx.parts.length = 0;
   return battle;
 }
@@ -588,6 +629,7 @@ function zeal(side) { const H_ = HOUSES[side.house]; return H_.zeal ? 1 + Math.m
 function damage(T, amt, type, src) {
   const B = battle;
   if (!T.alive) return;
+  const before = Math.max(0, T.hp) + Math.max(0, T.sh);
   if (type === 'torp' && T.h.big) amt *= 1.6;
   const mult = (type === 'pulse' || type === 'lance') ? 1.5 : type === 'rail' ? 0.7 : 1;
   let toSh = type === 'torp' ? amt * 0.25 : type === 'ram' ? amt * 0.5 : amt;
@@ -604,6 +646,7 @@ function damage(T, amt, type, src) {
     for (let i = 0; i < 3; i++) fx.parts.push({ x: T.x, y: T.y, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .25, max: .25, kind: 'spark' });
   }
   T.lastHit = B.t;
+  if (src && B.dmg) { const k = src.fighter ? 'fighters' : src.hull, d = B.dmg[src.side]; d[k] = (d[k] || 0) + before - Math.max(0, T.hp) - Math.max(0, T.sh); }
   if (T.hp <= 0) kill(T, src, type);
 }
 function kill(T, src, type, quiet) {
@@ -811,7 +854,7 @@ function step(dt) {
         if (best) {
           s.pdcd = isT ? 1.1 : .5; sfx('pd', s.x);
           fx.beams.push({ x1: s.x, y1: s.y - 1, x2: best.x, y2: best.y, life: .06, max: .06, kind: 'pd', col: '#fff1a8' });
-          if (isT) { if (B.R() < .4) { best.dead = true; explode(best.x, best.y, .35); } }
+          if (isT) { if (B.R() < .4) { best.dead = true; explode(best.x, best.y, .35); if (B.stopped) B.stopped[s.side]++; } }
           else if (B.R() < .6) damage(best, 4, 'pulse', s);
         }
       }
@@ -1129,17 +1172,14 @@ const state = {
   house: 'varkas', brush: 'frigate', doctrine: 'advance', retreat: 0.5, speed: 1,
   grid: [null, 'destroyer', 'corvette', 'frigate', 'cruiser', 'frigate', null, 'frigate', 'corvette'],
   enemy: null, seed: 0, revealed: false, step: 'house', seen: new Set(['house']),
+  foeHouse: '', foeScale: 1,   // the opponent: '' = any house; its size against a standard fleet
+  practice: null,              // a fleet brought from the game (see readPractice): { budget, foes, foe }
 };
+// Points you may spend: a standard budget, or in practice the value of the fleet you brought from the game
+const myBudget = () => state.practice ? state.practice.budget : budgetFor(state.house);
+const SCALES = [[0.5, '½'], [0.75, '¾'], [1, 'Equal'], [1.5, '1½×'], [2, '2×']];
 const STEPS = [['house', 'House'], ['formation', 'Formation'], ['doctrine', 'Doctrine'], ['engage', 'Engage']];
-const CHEATS = [
-  ['Torpedoes', "Destroyers wreck cruisers and carriers, but they're slow and corvette point defence can shoot them down."],
-  ['Lances', 'Cruiser beams strip shields fast. Frigates and shielded ships suffer.'],
-  ['Railguns', 'Frigate slugs ignore armour. Good against Varkas and against cruisers once their shields drop.'],
-  ['Fighters', 'Carrier wings swarm slow, unscreened fleets. Corvettes shred them.'],
-  ['Formation', 'Ships at the front get shot first. Put fragile ships behind a screen.'],
-  ['House ships', "Each house has one ship nobody else can build: Bastion, Warden, Q-ship, Lancer, Shade, Arkship or Penitent."],
-  ['Retreat', 'Retreating ships spool their jump drives for a few seconds, then warp out. An early retreat saves ships for later rounds.'],
-];
+const CHEATS = TIPS; // shared with the game page (engine/sim.js)
 let preview = [];
 
 function startBattle() {
@@ -1353,7 +1393,7 @@ function renderFormation() {
       : `<button class="cell" data-i="${i}" aria-label="${col}, ${lane} lane: empty">empty</button>`);
   }
   $('formation').innerHTML = cells.join('');
-  const used = gridCost(state.grid), max = budgetFor(state.house);
+  const used = gridCost(state.grid), max = myBudget();
   $('budgettxt').textContent = used + ' / ' + max + ' pts';
   $('meterfill').style.width = Math.min(100, used / max * 100) + '%';
 }
@@ -1370,7 +1410,7 @@ function renderIntel() {
   let html = `<div class="housecard" style="border-color:${H_.pal.mid}"><b>${H_.name}</b><span class="muted">${H_.tag}. ${H_.combat}</span></div>`;
   if (known) {
     const counts = {}; ships.forEach(h => counts[h] = (counts[h] || 0) + 1);
-    html += `<p class="muted">${state.revealed ? 'Seen in battle.' : 'Your spies got their orders.'} ${pts} fleet points.</p>`;
+    html += `<p class="muted">${state.revealed ? 'Seen in battle.' : foeGuessed() ? 'Guessed ships:' : 'Your spies got their orders.'} ${pts} fleet points.</p>`;
     html += `<div class="contacts">${Object.entries(counts).map(([h, n]) => `<span class="chip"><img alt="" src="${iconURL(E.house, h, 2)}">${n} × ${HULLS[h].name}</span>`).join('')}</div>`;
     html += `<p class="muted">Doctrine: <b style="color:var(--fg)">${DOCTRINES[E.doctrine].name}</b> · Retreat: <b style="color:var(--fg)">${E.retreat >= 1 ? 'never' : Math.round(E.retreat * 100) + '%'}</b></p>`;
   } else {
@@ -1378,6 +1418,7 @@ function renderIntel() {
     const warPts = gridCost(E.grid.map(h => h && HULLS[h].disguise ? null : h));
     html += `<p class="muted">Sensors show ${ships.length - convoys} warship squadrons, about ${Math.round(warPts / 4) * 4} fleet points${convoys ? `, plus ${convoys} trade convoy${convoys > 1 ? 's' : ''}` : ''}. Their make-up and orders are unknown until you fight them (or play House Nyx).</p>`;
   }
+  if (foeGuessed()) html += `<p class="muted">A guess: the right house and size from your game, with invented ships. Only Nyx sees what a rival fleet is made of.</p>`;
   $('intel').innerHTML = html;
   const pal = H_.pal;
   $('swB').style.background = pal.mid;
@@ -1392,13 +1433,13 @@ function renderSteps() {
   document.querySelectorAll('.stepbody > [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== state.step; });
   const prev = STEPS[i - 1], next = STEPS[i + 1];
   $('stepNav').innerHTML = `${prev ? `<button class="btn" data-goto="${prev[0]}">‹ ${prev[1]}</button>` : '<span></span>'}${next ? `<button class="btn primary" data-goto="${next[0]}">Next: ${next[1]} ›</button>` : '<span></span>'}`;
-  const used = gridCost(state.grid), max = budgetFor(state.house);
+  const used = gridCost(state.grid), max = myBudget();
   $('ordLbl').textContent = `${used} of ${max} points used`;
 }
 function renderSummary() {
   const H_ = HOUSES[state.house], ships = state.grid.filter(Boolean), counts = {};
   ships.forEach(h => counts[h] = (counts[h] || 0) + 1);
-  const used = gridCost(state.grid), max = budgetFor(state.house), E = state.enemy, known = state.revealed || H_.intel;
+  const used = gridCost(state.grid), max = myBudget(), E = state.enemy, known = state.revealed || H_.intel;
   const front = [2, 5, 8].filter(i => state.grid[i]).length, warns = [];
   if (!ships.length) warns.push('Your fleet is empty. Place some ships in step 2.');
   else if (max - used >= 4) warns.push(`You have ${max - used} unspent points. A corvette costs ${HULLS.corvette.cost}.`);
@@ -1426,6 +1467,35 @@ function syncButtons() {
 }
 function hideBanner() { $('banner').hidden = true; }
 
+// Why the battle went as it did: which ship types did the damage on each side (counted by the battle rules), and a few
+// suggestions drawn from the fleets and the damage. Suggestions are hints, not guarantees.
+const dmgName = k => k === 'fighters' ? 'fighters' : HULLS[k].name.toLowerCase() + 's';
+function shares(d) {
+  const tot = Object.values(d).reduce((a, b) => a + b, 0);
+  return Object.entries(d).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => [k, Math.round(100 * v / (tot || 1))]);
+}
+function whyHtml(B) {
+  if (!B.dmg) return '';
+  const mine = shares(B.dmg[0]), theirs = shares(B.dmg[1]), me = state.grid, foe = state.enemy, win = B.winner === 0;
+  const share = (list, keys) => list.filter(([k]) => keys.includes(k)).reduce((a, [, p]) => a + p, 0);
+  const count = (g, h) => g.filter(x => x === h).length;
+  const line = list => list.slice(0, 3).map(([k, p]) => `${dmgName(k)} ${p}%`).join(', ') || 'nothing landed';
+  const hints = [], ratio = gridCost(foe.grid) / Math.max(1, gridCost(me));
+  if (!win && ratio >= 1.3) hints.push(`Their fleet was worth about ${Math.round((ratio - 1) * 100)}% more than yours. A gap that size is hard to overcome with make-up alone: bring more ships, or avoid the fight.`);
+  if (win && ratio <= 0.8) hints.push(`You had the bigger fleet, by about ${Math.round((1 / ratio - 1) * 100)}%: size usually decides battles.`);
+  const torp = share(theirs, ['destroyer', 'shade']), fighters = share(theirs, ['fighters']), corv = count(me, 'corvette');
+  if (torp >= 30 && corv < 2) hints.push(`Their torpedoes did ${torp}% of their damage. Corvettes' point defence shoots many torpedoes down.`);
+  if (fighters >= 25 && corv < 2) hints.push(`Their fighters did ${fighters}% of their damage. Corvettes shred fighters.`);
+  if (B.stopped[0] >= 2) hints.push(`Your point defence shot down ${B.stopped[0]} of their torpedoes.`);
+  if (foe.house === 'varkas' && count(me, 'frigate') < 2 && !win) hints.push('Varkas armour blunts most weapons. Frigates\' railguns ignore armour.');
+  if (foe.house === 'solenne' && count(me, 'cruiser') < 1 && !win) hints.push('Solenne shields are strong. Cruisers\' lances strip shields fast.');
+  const fragile = [2, 5, 8].map(i => me[i]).filter(h => h && ['carrier', 'destroyer', 'shade', 'arkship'].includes(h));
+  if (fragile.length && !win) hints.push(`Your ${[...new Set(fragile)].map(h => HULLS[h].name.toLowerCase()).join(' and ')} sat in the vanguard, where ships are shot first. They do better behind a screen.`);
+  if (win && mine.length) hints.push(`What worked: your ${dmgName(mine[0][0])} did ${mine[0][1]}% of your damage.`);
+  return `<div class="why"><b>Why it went this way</b><ul>
+    <li>Your damage came from: ${line(mine)}.</li><li>Theirs came from: ${line(theirs)}.</li>
+    ${hints.slice(0, 3).map(h => `<li>${h}</li>`).join('')}</ul></div>`;
+}
 function showResult() {
   const B = battle, win = B.winner === 0, loss = B.winner === 1;
   const ban = $('banner');
@@ -1451,6 +1521,7 @@ function showResult() {
       <tr><td>Still fighting</td><td>${rows[0].left}</td><td>${rows[1].left}</td></tr>
       <tr><td>Fleet value lost</td><td>${rows[0].pct}%</td><td>${rows[1].pct}%</td></tr>
     </tbody></table>
+    ${whyHtml(B)}
     <ol class="log">${B.log.map(e => `<li><time>${fmt(e.t)}</time><span>${e.text}</span></li>`).join('') || '<li><time></time><span>No ships were lost.</span></li>'}</ol>
     <p class="muted">The enemy's orders are now revealed above. Change yours and press Rematch: the enemy fleet and the dice stay the same, so only your choices change the result.</p>`;
   renderIntel(); renderSummary();
@@ -1459,9 +1530,11 @@ function showResult() {
   syncButtons();
 }
 
+document.addEventListener('change', e => { if (e.target.id === 'foeHouse') { state.foeHouse = e.target.value; newOpponent(true); } });
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
+  if (t.matches('.house') && state.practice) { Sfx.play('error'); return; }
   if (t.matches('.house')) { Sfx.play('select'); state.house = t.dataset.k; state.grid = state.grid.map(h => h && HULLS[h].house && HULLS[h].house !== state.house ? null : h); if (state.brush && HULLS[state.brush].house) state.brush = UNIQUE[state.house]; if (HOUSES[state.house].noRetreat) state.retreat = 1; else if (state.retreat === 1) state.retreat = 0.5; trimToBudget(); setAccent(); renderHouses(); renderPalette(); renderDoctrines(); ordersChanged(); }
   else if (t.matches('.hullbtn')) { state.brush = t.dataset.h; renderPalette(); Sfx.play('select'); }
   else if (t.dataset.goto) { state.step = t.dataset.goto; renderSteps(); renderSummary(); Sfx.play('step'); }
@@ -1469,14 +1542,16 @@ document.addEventListener('click', e => {
   else if (t.id === 'howClose') { $('how').close(); }
   else if (t.id === 'engage2' || t.id === 'rematch2') { if (gridCost(state.grid) > 0) { startBattle(); $('engage').disabled = true; $('rematch').disabled = true; syncButtons(); renderSummary(); $('cv').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   else if (t.id === 'newfoe2') { newOpponent(); Sfx.play('select'); }
+  else if (t.dataset.foe != null) { state.practice.foe = t.dataset.foe === '' ? null : +t.dataset.foe; newOpponent(true); Sfx.play('select'); }
+  else if (t.dataset.scale) { state.foeScale = +t.dataset.scale; newOpponent(true); Sfx.play('select'); }
   else if (t.matches('.cell')) {
     const i = +t.dataset.i, cur = state.grid[i];
     let next = state.brush || null;
     if (next && cur === next) next = null;
     const delta = (next ? HULLS[next].cost : 0) - (cur ? HULLS[cur].cost : 0);
-    if (gridCost(state.grid) + delta > budgetFor(state.house)) {
+    if (gridCost(state.grid) + delta > myBudget()) {
       const b = $('budget'); b.classList.remove('over'); void b.offsetWidth; b.classList.add('over');
-      $('budgetmsg').innerHTML = `<span style="color:var(--bad)">Not enough points: a ${HULLS[next].name} costs ${HULLS[next].cost}${cur ? ` (${HULLS[cur].cost} back for the ${HULLS[cur].name})` : ''}, and you have ${budgetFor(state.house) - gridCost(state.grid)} left.</span>`;
+      $('budgetmsg').innerHTML = `<span style="color:var(--bad)">Not enough points: a ${HULLS[next].name} costs ${HULLS[next].cost}${cur ? ` (${HULLS[cur].cost} back for the ${HULLS[cur].name})` : ''}, and you have ${myBudget() - gridCost(state.grid)} left.</span>`;
       Sfx.play('error'); return;
     }
     $('budget').classList.remove('over'); $('budgetmsg').textContent = '';
@@ -1491,25 +1566,65 @@ document.addEventListener('click', e => {
   else if (t.id === 'newfoe') { newOpponent(); Sfx.play('select'); }
 });
 function trimToBudget() {
-  const max = budgetFor(state.house);
+  const max = myBudget();
   for (let i = 8; i >= 0 && gridCost(state.grid) > max; i--) if (state.grid[i]) state.grid[i] = null;
 }
-function newOpponent() {
-  state.seed = (Math.random() * 2 ** 31) | 0;
-  state.enemy = makeEnemy(state.seed);
+// The opponent for this seed: a rival fleet brought from the game (its real ships if your spies saw them, otherwise a
+// guess of the right house and size), or a random fleet of the chosen house and size
+function rollEnemy() {
+  const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null;
+  if (foe && foe.grid) return { house: foe.house, grid: foe.grid.slice(), doctrine: foe.doctrine || 'advance', retreat: foe.retreat ?? 0.5 };
+  if (foe) return sizedFleet(foe.house, foe.n, mulberry32(state.seed ^ 0x51ed));
+  return makeEnemy(state.seed, { house: state.foeHouse || undefined, scale: state.foeScale, base: P ? P.budget : undefined });
+}
+const foeGuessed = () => { const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null; return !!foe && !foe.grid; };
+function newOpponent(sameSeed) {
+  if (!sameSeed) state.seed = (Math.random() * 2 ** 31) | 0;
+  state.enemy = rollEnemy();
   state.revealed = false;
   battle = null; fx.beams.length = 0; fx.shots.length = 0; hideBanner();
   $('recap').innerHTML = '<p class="muted">No battle yet. Press Engage to fight this opponent.</p>';
   $('rematch').disabled = true;
-  rebuildPreview(); renderIntel(); renderSummary();
+  rebuildPreview(); renderIntel(); renderSummary(); renderOpponent();
   $('engage').disabled = gridCost(state.grid) === 0;
   syncButtons();
+}
+function renderOpponent() {
+  const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null;
+  const foes = P ? P.foes.map((f, i) => `<button class="btn small" data-foe="${i}" aria-pressed="${P.foe === i}">${esc(HOUSES[f.house].short)} fleet ${esc(f.where)}, ${f.n} squadron${f.n === 1 ? '' : 's'}${f.grid ? ' (your spies saw it)' : ''}</button>`).join('') : '';
+  $('opponent').innerHTML = `${P ? `<p class="muted">Fleets you can see from <b>${esc(P.from)}</b> in your game:</p><div class="row">${foes || '<span class="muted">none in sight</span>'}<button class="btn small" data-foe="" aria-pressed="${P.foe == null}">Any fleet</button></div>` : ''}
+    ${foe ? '' : `<div class="row"><label class="muted">House <select id="foeHouse"><option value="">Any (random)</option>${HOUSE_KEYS.map(k => `<option value="${k}"${state.foeHouse === k ? ' selected' : ''}>${HOUSES[k].short}</option>`).join('')}</select></label></div>
+    <div class="row"><span class="muted">Size against ${P ? 'your fleet' : 'a standard fleet'}</span><div class="seg" role="group" aria-label="Enemy fleet size">${SCALES.map(([v, l]) => `<button data-scale="${v}" aria-pressed="${state.foeScale === v}">${l}</button>`).join('')}</div></div>`}
+    ${foe && !foe.grid ? `<p class="muted">In the game you see only this fleet's size, so its ships here are <b>a guess</b> of the right house and size, not the real fleet. Press New guess to try other make-ups.</p>` : ''}`;
+  $('newfoe2').textContent = foeGuessed() ? 'New guess' : 'New opponent'; $('newfoe').textContent = $('newfoe2').textContent;
+}
+// A fleet sent from the game's Fleets step: #practice=<base64 JSON> (your own fleet and the rival fleets you can see;
+// nothing the game page doesn't already show you). Anything malformed is ignored.
+function readPractice() {
+  const m = /[#&]practice=([^&]+)/.exec(location.hash);
+  if (!m) return null;
+  try {
+    const d = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+    const okGrid = (g, h) => Array.isArray(g) && g.length === 9 && g.every(x => x === null || (HULLS[x] && x !== 'fighter' && (!HULLS[x].house || HULLS[x].house === h)));
+    if (!d || !HOUSES[d.house] || !okGrid(d.grid, d.house) || !d.grid.some(Boolean)) return null;
+    const foes = (Array.isArray(d.foes) ? d.foes : []).filter(f => f && HOUSES[f.house] && f.n >= 1 && f.n <= 9 && (!f.grid || okGrid(f.grid, f.house))).slice(0, 8)
+      .map(f => ({ house: f.house, n: Math.round(f.n), where: String(f.where || '').slice(0, 40), grid: f.grid || null, doctrine: DOCTRINES[f.doctrine] ? f.doctrine : null, retreat: typeof f.retreat === 'number' ? f.retreat : null }));
+    return { house: d.house, grid: d.grid, doctrine: DOCTRINES[d.doctrine] ? d.doctrine : 'advance', retreat: RETREATS.some(x => x[0] === d.retreat) ? d.retreat : 0.5,
+      from: String(d.from || 'your fleet').slice(0, 60), foes };
+  } catch (e) { return null; }
 }
 
 // ---------- Boot ----------
 state.seed = 20261122;
-state.enemy = makeEnemy(state.seed);
-setAccent(); renderHouses(); renderPalette(); renderFormation(); renderDoctrines(); renderIntel(); rebuildPreview(); renderSummary(); renderSteps();
+const brought = readPractice();
+if (brought) {
+  Object.assign(state, { house: brought.house, grid: brought.grid, doctrine: brought.doctrine, retreat: brought.retreat, step: 'engage' });
+  state.practice = { budget: Math.max(gridCost(brought.grid), 1), foes: brought.foes, foe: brought.foes.length ? 0 : null, from: brought.from };
+  STEPS.forEach(([k]) => state.seen.add(k));
+}
+state.enemy = rollEnemy();
+setAccent(); renderHouses(); renderPalette(); renderFormation(); renderDoctrines(); renderIntel(); rebuildPreview(); renderSummary(); renderSteps(); renderOpponent();
+if (state.practice) $('practiceNote').hidden = false;
 $('recap').innerHTML = '<p class="muted">No battle yet. Set your orders, then press Engage.</p>';
 const cheatHtml = CHEATS.map(([k, v]) => `<div class="cheat"><b>${k}</b>${v}</div>`).join('');
 $('cheats1').innerHTML = cheatHtml; $('cheats2').innerHTML = cheatHtml;

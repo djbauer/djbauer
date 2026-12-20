@@ -146,6 +146,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); out
 }
 .btn:hover { background: #22306a; }
 .btn:active { box-shadow: inset 3px 3px 0 rgba(0,0,0,.35); }
+a.btn { display: inline-block; text-decoration: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink, #fff); }
 .btn.primary:hover { filter: brightness(1.1); }
 .btn.small { padding: 5px 8px; font-size: 11px; }
@@ -538,6 +539,19 @@ const DOCTRINES = {
   decap:    { name: 'Decapitate', desc: 'Favour their biggest ships. +15% damage.', use: "For when a rival's strength is in a few cruisers, carriers or house ships.", range: 0.6, dmg: 1.15, focus: 20 },
 };
 const RETREATS = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1, 'Never']];
+// Advice on fleet make-up, shown by both pages (the battle page's "What beats what", the game's Fleet tips)
+const TIPS = [
+  ['Size', 'Usually decides a battle. In test battles a fleet half its enemy\'s size won 1 time in 100, and one three-quarters the size about 1 in 8, whatever they were made of.'],
+  ['Corvettes', 'Cheap screens. Their point defence shoots down torpedoes and fighters.'],
+  ['Torpedoes', 'Destroyers and Shades wreck cruisers, carriers and other big ships, but torpedoes are slow and corvettes shoot many down.'],
+  ['Lances', 'Cruiser beams strip shields fast, so shielded ships (Solenne, frigates) suffer.'],
+  ['Railguns', 'Frigate slugs ignore armour: the answer to Varkas, and to cruisers once their shields drop.'],
+  ['Fighters', 'Carriers launch wings that swarm slow, unscreened fleets. Keep carriers in the rear; corvettes shred fighters.'],
+  ['Formation', 'The vanguard (right-hand column) is shot first. Put sturdy or fast ships there and fragile ones behind.'],
+  ['House ships', 'Each house has one ship nobody else can build: Bastion, Warden, Q-ship, Lancer, Shade, Arkship or Penitent.'],
+  ['Retreat', 'Retreating ships spool their jump drives for a few seconds, then warp out. An early retreat saves ships but gives up the fight.'],
+  ['A safe start', 'A mixed fleet, with corvettes in front, a cruiser or destroyers in the line and a carrier at the rear, using the Advance doctrine.'],
+];
 
 // Sprites face right. h = hull, m = house paint, w = window, x = hangar light, e = engine.
 // Outlines and three-band cel shading are added automatically.
@@ -656,31 +670,46 @@ function sfx(kind, x, arg) { if (fx.sound) fx.sound(kind, x, arg); }
 function budgetFor(houseKey) { return BUDGET + (HOUSES[houseKey].budget || 0); }
 function gridCost(grid) { return grid.reduce((s, h) => s + (h ? HULLS[h].cost : 0), 0); }
 
-function makeEnemy(seed) {
+// A random enemy. opts.house picks its house and opts.scale its size against a standard budget, or against opts.base
+// points (practice on the battle page); without them the result is exactly as before, since the dice are drawn in the same order either way.
+function makeEnemy(seed, opts = {}) {
   const r = mulberry32(seed ^ 0x9e3779b9);
-  const house = HOUSE_KEYS[Math.floor(r() * HOUSE_KEYS.length)];
-  return makeFleet(house, r);
+  const rolled = HOUSE_KEYS[Math.floor(r() * HOUSE_KEYS.length)], house = opts.house || rolled;
+  return makeFleet(house, r, opts.scale ? Math.round((opts.base || budgetFor(house)) * opts.scale) : undefined);
+}
+// A random fleet of exactly n squadrons for a house, whatever they cost: a stand-in for a rival fleet whose size
+// is known but whose ships are not (only Nyx sees those).
+function sizedFleet(house, n, r) {
+  const doctrines = Object.keys(DOCTRINES);
+  const doctrine = doctrines[Math.floor(r() * doctrines.length)];
+  const retreat = HOUSES[house].noRetreat ? 1 : RETREATS[Math.floor(r() * RETREATS.length)][0];
+  const grid = Array(9).fill(null), pool = [...BUILDABLE, UNIQUE[house], UNIQUE[house]];
+  for (let k = 0; k < Math.min(9, n); k++) slotHull(grid, pool[Math.floor(r() * pool.length)], r);
+  return { house, doctrine, retreat, grid };
+}
+// Where each hull likes to sit: column 0 rear, 1 line, 2 vanguard
+const HULL_COLS = { corvette: [2], frigate: [2, 1], destroyer: [1, 0], cruiser: [1, 2], carrier: [0], bastion: [1, 2], warden: [1, 2], qship: [2, 1], lancer: [2], shade: [1, 0], arkship: [0], penitent: [2] };
+function slotHull(grid, hull, r) {
+  let slot = -1;
+  const lanes = [1, 0, 2].sort(() => r() - 0.5);
+  for (const c of HULL_COLS[hull]) { for (const l of lanes) if (grid[l * 3 + c] === null) { slot = l * 3 + c; break; } if (slot >= 0) break; }
+  if (slot < 0) slot = grid.indexOf(null);
+  if (slot >= 0) grid[slot] = hull;
+  return slot;
 }
 
 // A random but legal fleet for a house: random doctrine, retreat threshold and squadrons within budget.
-function makeFleet(house, r) {
+function makeFleet(house, r, money = budgetFor(house)) {
   const doctrines = Object.keys(DOCTRINES);
   const doctrine = doctrines[Math.floor(r() * doctrines.length)];
   const retreat = HOUSES[house].noRetreat ? 1 : RETREATS[Math.floor(r() * RETREATS.length)][0];
   const grid = Array(9).fill(null);
-  let money = budgetFor(house);
-  const prefCol = { corvette: [2], frigate: [2, 1], destroyer: [1, 0], cruiser: [1, 2], carrier: [0], bastion: [1, 2], warden: [1, 2], qship: [2, 1], lancer: [2], shade: [1, 0], arkship: [0], penitent: [2] };
   const pool = [...BUILDABLE, UNIQUE[house], UNIQUE[house]];
   for (let tries = 0; tries < 40 && money >= 2; tries++) {
     const hull = pool[Math.floor(r() * pool.length)];
     if (HULLS[hull].cost > money) continue;
-    const cols = prefCol[hull];
-    let slot = -1;
-    const lanes = [1, 0, 2].sort(() => r() - 0.5);
-    for (const c of cols) { for (const l of lanes) if (grid[l * 3 + c] === null) { slot = l * 3 + c; break; } if (slot >= 0) break; }
-    if (slot < 0) slot = grid.indexOf(null);
-    if (slot < 0) break;
-    grid[slot] = hull; money -= HULLS[hull].cost;
+    if (slotHull(grid, hull, r) < 0) break;
+    money -= HULLS[hull].cost;
   }
   return { house, doctrine, retreat, grid };
 }
@@ -723,7 +752,9 @@ function newBattle(a, b, seed) {
   const mk = f => ({ house: f.house, doctrine: f.doctrine, retreat: HOUSES[f.house].noRetreat ? 1 : f.retreat, init: 0, lostValue: 0, lostShips: 0, retreating: false, started: 0, escaped: 0 });
   const sides = [mk(a), mk(b)];
   ships.forEach(s => { sides[s.side].init += s.value; sides[s.side].started++; });
-  battle = { R, ships, sides, t: 0, over: false, post: 0, shown: false, log: [], winner: -1, acc: 0 };
+  // dmg[side][hull]: damage each side's ship types dealt (fighters count as 'fighters'); stopped[side]: enemy torpedoes
+  // its point defence shot down. Bookkeeping for the battle report only: nothing in the battle reads them.
+  battle = { R, ships, sides, t: 0, over: false, post: 0, shown: false, log: [], winner: -1, acc: 0, dmg: [{}, {}], stopped: [0, 0] };
   fx.beams.length = 0; fx.shots.length = 0; fx.parts.length = 0;
   return battle;
 }
@@ -761,6 +792,7 @@ function zeal(side) { const H_ = HOUSES[side.house]; return H_.zeal ? 1 + Math.m
 function damage(T, amt, type, src) {
   const B = battle;
   if (!T.alive) return;
+  const before = Math.max(0, T.hp) + Math.max(0, T.sh);
   if (type === 'torp' && T.h.big) amt *= 1.6;
   const mult = (type === 'pulse' || type === 'lance') ? 1.5 : type === 'rail' ? 0.7 : 1;
   let toSh = type === 'torp' ? amt * 0.25 : type === 'ram' ? amt * 0.5 : amt;
@@ -777,6 +809,7 @@ function damage(T, amt, type, src) {
     for (let i = 0; i < 3; i++) fx.parts.push({ x: T.x, y: T.y, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, life: .25, max: .25, kind: 'spark' });
   }
   T.lastHit = B.t;
+  if (src && B.dmg) { const k = src.fighter ? 'fighters' : src.hull, d = B.dmg[src.side]; d[k] = (d[k] || 0) + before - Math.max(0, T.hp) - Math.max(0, T.sh); }
   if (T.hp <= 0) kill(T, src, type);
 }
 function kill(T, src, type, quiet) {
@@ -984,7 +1017,7 @@ function step(dt) {
         if (best) {
           s.pdcd = isT ? 1.1 : .5; sfx('pd', s.x);
           fx.beams.push({ x1: s.x, y1: s.y - 1, x2: best.x, y2: best.y, life: .06, max: .06, kind: 'pd', col: '#fff1a8' });
-          if (isT) { if (B.R() < .4) { best.dead = true; explode(best.x, best.y, .35); } }
+          if (isT) { if (B.R() < .4) { best.dead = true; explode(best.x, best.y, .35); if (B.stopped) B.stopped[s.side]++; } }
           else if (B.R() < .6) damage(best, 4, 'pulse', s);
         }
       }
@@ -3789,8 +3822,20 @@ function dockHtml(f, here, canBuild) {
     <div class="row">${move}</div>
     ${active ? destsHtml(f) : ''}
     <div class="row">${many && !sel && n && into && planned(into) ? `<button class="btn small" data-merge="${f.id}" ${room ? '' : 'disabled'}>${room && n > room ? `Move ${room} into` : 'Merge into'} ${esc(into ? into.name : '')}</button>` : ''}
+      ${n ? `<a class="btn small" href="${practiseUrl(f)}" target="_blank" rel="noopener" title="Try this fleet against the rival fleets in sight, on the battle page">Practise ▸</a>` : ''}
       <button class="btn small" data-howfight="${f.id}" aria-expanded="${ui.fight === f.id}">${DOCTRINES[f.doctrine].name} · ${f.retreat >= 1 ? 'never retreats' : 'retreats at ' + Math.round(f.retreat * 100) + '%'} ${ui.fight === f.id ? '▴' : '▾'}</button>${!n ? `<button class="btn small" data-act="newfleetoff">Cancel new fleet</button>` : ''}</div>
     ${ui.fight === f.id ? fightHtml(f) : ''}</div>`;
+}
+// "Practise" opens the battle page with this fleet as planned, and the rival fleets in sight here and next door. Only what
+// this page already shows goes along: rivals' size and house (their ships and orders too, for Nyx, whose spies see them).
+function practiseUrl(f) {
+  const h = human(), spies = h === 'nyx', near = new Set([f.sys, ...neighbours(game, f.sys)]);
+  const foes = game.fleets.filter(x => x.house !== h && near.has(x.sys) && vis().has(x.sys) && squads(x) > 0).slice(0, 8)
+    .map(x => ({ house: x.house, n: squads(x), where: (x.sys === f.sys ? 'here at ' : 'at ') + sysAt(x.sys).name,
+      ...(spies && !x.hidden ? { grid: x.grid, doctrine: x.doctrine, retreat: x.retreat } : {}) }));
+  const data = { house: h, grid: planGrid(f).map(c => c ? c.h : null), doctrine: f.doctrine, retreat: f.retreat, from: f.name + ' at ' + sysAt(f.sys).name, foes };
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(data)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return (location.pathname.includes('/gatekeepers/') ? '../battle/' : '../fleet-battle/index.html') + '#practice=' + code;
 }
 function fightHtml(f) {
   return `<h3>Doctrine: how it fights</h3>
@@ -3818,13 +3863,8 @@ function placeHtml(sid) {
 }
 // Plain advice on fleet make-up and formation, for players who have not studied the battle rules
 const FLEET_TIPS = `<details class="tips"><summary>Fleet tips: what beats what</summary><ul>
-  <li><b>Corvettes</b> are cheap screens. Their point defence shoots down torpedoes and fighters, so they blunt destroyers, Shades and carriers.</li>
-  <li><b>Destroyers</b> fire torpedoes that wreck big ships, but corvettes' point defence stops many of them.</li>
-  <li><b>Cruisers</b> are tough and strip shields; <b>frigates</b>' railguns ignore armour, so they suit heavily armoured enemies such as Varkas.</li>
-  <li><b>Carriers</b> launch fighters from the back; keep them in the <b>Rear</b> column and bring corvettes against enemy carriers.</li>
-  <li><b>Formation:</b> the Vanguard meets the enemy first, so put sturdy or fast ships there (corvettes, frigates, cruisers) and fragile ones behind.</li>
-  <li><b>Size matters most.</b> A fleet half the size rarely wins, whatever its make-up. You see the size of rival fleets in sight; only Nyx sees what they are made of. A shared-sight treaty shows you more of the map.</li>
-  <li>Unsure? A mixed fleet (corvettes in front, a cruiser or destroyers in the line, a carrier at the rear) with the <b>Advance</b> doctrine is a safe start.</li></ul></details>`;
+  ${TIPS.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}
+  <li><b>Scouting:</b> you see the size of rival fleets in sight; only Nyx sees what they are made of. A shared-sight treaty shows you more of the map. Each fleet's <b>Practise</b> button tries it out on the battle page.</li></ul></details>`;
 function fleetsHtml() {
   const h = human(), home = me().home, all = game.systems.map(s => s.id).sort((a, b) => (b === home) - (a === home) || a - b);
   const places = all.filter(id => fleetsHere(id).length || buildOrderAt(id) || (id === ui.sel && canBuildAt(game, h, id))), yards = all.filter(id => canBuildAt(game, h, id) && !places.includes(id));
