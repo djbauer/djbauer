@@ -197,6 +197,7 @@ ol.log time { font-family: var(--font-display); font-size: 10px; color: var(--mu
 
 .opponent { display: grid; gap: 6px; margin-bottom: 8px; }
 .opponent .row { flex-wrap: wrap; }
+.designer { display: grid; gap: 8px; padding: 8px; border: 1px dashed var(--line); }
 .opponent select { font: inherit; background: var(--panel-2, #172045); color: var(--fg); border: 1px solid var(--line); padding: 2px 6px; }
 .why { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--gold); background: #0c1129; }
 .why ul { margin: 4px 0 0; padding-left: 18px; }
@@ -315,6 +316,7 @@ footer { color: var(--muted); font-size: 13px; }
       <li>Retreat: when your losses reach this share, the fleet jumps out.</li></ul></section>
     <section><h3>4 · Engage</h3><ul>
       <li>Choose the opponent's house and size: half, three-quarters, equal, one and a half or double your fleet. Size usually decides battles.</li>
+      <li>Or press <b>Design the enemy fleet yourself</b> to set its house, ships, doctrine and retreat, for example to copy a rival you have seen.</li>
       <li>Watch the battle, read the report, then change your orders.</li>
       <li><b>Rematch</b> keeps the enemy and the dice, so only your choices change the result.</li>
       <li><b>New opponent</b> rolls a fresh enemy fleet you can't see yet.</li>
@@ -1174,6 +1176,7 @@ const state = {
   enemy: null, seed: 0, revealed: false, step: 'house', seen: new Set(['house']),
   foeHouse: '', foeScale: 1,   // the opponent: '' = any house; its size against a standard fleet
   practice: null,              // a fleet brought from the game (see readPractice): { budget, foes, foe }
+  custom: null, cbrush: 'corvette', // an enemy you design yourself: { house, grid, doctrine, retreat }
 };
 // Points you may spend: a standard budget, or in practice the value of the fleet you brought from the game
 const myBudget = () => state.practice ? state.practice.budget : budgetFor(state.house);
@@ -1410,7 +1413,7 @@ function renderIntel() {
   let html = `<div class="housecard" style="border-color:${H_.pal.mid}"><b>${H_.name}</b><span class="muted">${H_.tag}. ${H_.combat}</span></div>`;
   if (known) {
     const counts = {}; ships.forEach(h => counts[h] = (counts[h] || 0) + 1);
-    html += `<p class="muted">${state.revealed ? 'Seen in battle.' : foeGuessed() ? 'Guessed ships:' : 'Your spies got their orders.'} ${pts} fleet points.</p>`;
+    html += `<p class="muted">${state.custom ? 'Your design.' : state.revealed ? 'Seen in battle.' : foeGuessed() ? 'Guessed ships:' : 'Your spies got their orders.'} ${pts} fleet points.</p>`;
     html += `<div class="contacts">${Object.entries(counts).map(([h, n]) => `<span class="chip"><img alt="" src="${iconURL(E.house, h, 2)}">${n} × ${HULLS[h].name}</span>`).join('')}</div>`;
     html += `<p class="muted">Doctrine: <b style="color:var(--fg)">${DOCTRINES[E.doctrine].name}</b> · Retreat: <b style="color:var(--fg)">${E.retreat >= 1 ? 'never' : Math.round(E.retreat * 100) + '%'}</b></p>`;
   } else {
@@ -1530,10 +1533,36 @@ function showResult() {
   syncButtons();
 }
 
-document.addEventListener('change', e => { if (e.target.id === 'foeHouse') { state.foeHouse = e.target.value; newOpponent(true); } });
+document.addEventListener('change', e => {
+  if (e.target.id === 'foeHouse') { state.foeHouse = e.target.value; newOpponent(true); }
+  if (e.target.id === 'customHouse') {   // another house's ship can't stay: it becomes the new house's own
+    const C = state.custom, h = e.target.value;
+    C.grid = C.grid.map(x => x && HULLS[x].house ? UNIQUE[h] : x); C.house = h;
+    if (state.cbrush && HULLS[state.cbrush].house) state.cbrush = UNIQUE[h];
+    newOpponent(true);
+  }
+});
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
+  if (t.dataset.custom) {
+    const a = t.dataset.custom, E = state.enemy;
+    if (a === 'on') state.custom = { house: E.house, grid: E.grid.slice(), doctrine: E.doctrine, retreat: E.retreat };
+    if (a === 'off') { state.custom = null; if (state.practice) state.practice.foe = null; newOpponent(); Sfx.play('select'); return; }
+    if (a === 'copy') { const C = state.custom; C.grid = state.grid.map(h => h && HULLS[h].house ? UNIQUE[C.house] : h); C.doctrine = state.doctrine; C.retreat = state.retreat; }
+    if (a === 'clear') state.custom.grid = Array(9).fill(null);
+    newOpponent(true); Sfx.play('select'); return;
+  }
+  if (t.dataset.cbrush != null) { state.cbrush = t.dataset.cbrush; renderOpponent(); Sfx.play('select'); return; }
+  if (t.dataset.ccell != null) {
+    const C = state.custom, i = +t.dataset.ccell, next = state.cbrush || null;
+    C.grid[i] = C.grid[i] === next ? null : next;
+    Sfx.play(C.grid[i] ? 'place' : 'click'); newOpponent(true);
+    const b = document.querySelector(`[data-ccell="${i}"]`); if (b) b.focus();
+    return;
+  }
+  if (t.dataset.cdoc) { state.custom.doctrine = t.dataset.cdoc; newOpponent(true); Sfx.play('select'); return; }
+  if (t.dataset.cret && !t.disabled) { state.custom.retreat = +t.dataset.cret; newOpponent(true); Sfx.play('select'); return; }
   if (t.matches('.house') && state.practice) { Sfx.play('error'); return; }
   if (t.matches('.house')) { Sfx.play('select'); state.house = t.dataset.k; state.grid = state.grid.map(h => h && HULLS[h].house && HULLS[h].house !== state.house ? null : h); if (state.brush && HULLS[state.brush].house) state.brush = UNIQUE[state.house]; if (HOUSES[state.house].noRetreat) state.retreat = 1; else if (state.retreat === 1) state.retreat = 0.5; trimToBudget(); setAccent(); renderHouses(); renderPalette(); renderDoctrines(); ordersChanged(); }
   else if (t.matches('.hullbtn')) { state.brush = t.dataset.h; renderPalette(); Sfx.play('select'); }
@@ -1541,8 +1570,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'howBtn') { $('how').showModal(); Sfx.play('click'); }
   else if (t.id === 'howClose') { $('how').close(); }
   else if (t.id === 'engage2' || t.id === 'rematch2') { if (gridCost(state.grid) > 0) { startBattle(); $('engage').disabled = true; $('rematch').disabled = true; syncButtons(); renderSummary(); $('cv').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
-  else if (t.id === 'newfoe2') { newOpponent(); Sfx.play('select'); }
-  else if (t.dataset.foe != null) { state.practice.foe = t.dataset.foe === '' ? null : +t.dataset.foe; newOpponent(true); Sfx.play('select'); }
+  else if (t.id === 'newfoe2') { state.custom = null; newOpponent(); Sfx.play('select'); }
+  else if (t.dataset.foe != null) { state.custom = null; state.practice.foe = t.dataset.foe === '' ? null : +t.dataset.foe; newOpponent(true); Sfx.play('select'); }
   else if (t.dataset.scale) { state.foeScale = +t.dataset.scale; newOpponent(true); Sfx.play('select'); }
   else if (t.matches('.cell')) {
     const i = +t.dataset.i, cur = state.grid[i];
@@ -1563,7 +1592,7 @@ document.addEventListener('click', e => {
   else if (t.closest('#retreat') && !t.disabled) { state.retreat = +t.dataset.r; renderDoctrines(); ordersChanged(); Sfx.play('select'); }
   else if (t.closest('#speed')) { Sfx.play('click'); state.speed = +t.dataset.s; document.querySelectorAll('#speed button').forEach(b => b.setAttribute('aria-pressed', b === t)); }
   else if (t.id === 'engage' || t.id === 'rematch') { if (gridCost(state.grid) > 0) { startBattle(); $('engage').disabled = true; $('rematch').disabled = true; syncButtons(); renderSummary(); } }
-  else if (t.id === 'newfoe') { newOpponent(); Sfx.play('select'); }
+  else if (t.id === 'newfoe') { state.custom = null; newOpponent(); Sfx.play('select'); }
 });
 function trimToBudget() {
   const max = myBudget();
@@ -1572,16 +1601,17 @@ function trimToBudget() {
 // The opponent for this seed: a rival fleet brought from the game (its real ships if your spies saw them, otherwise a
 // guess of the right house and size), or a random fleet of the chosen house and size
 function rollEnemy() {
+  if (state.custom) { const C = state.custom; return { house: C.house, grid: C.grid.slice(), doctrine: C.doctrine, retreat: HOUSES[C.house].noRetreat ? 1 : C.retreat }; }
   const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null;
   if (foe && foe.grid) return { house: foe.house, grid: foe.grid.slice(), doctrine: foe.doctrine || 'advance', retreat: foe.retreat ?? 0.5 };
   if (foe) return sizedFleet(foe.house, foe.n, mulberry32(state.seed ^ 0x51ed));
   return makeEnemy(state.seed, { house: state.foeHouse || undefined, scale: state.foeScale, base: P ? P.budget : undefined });
 }
-const foeGuessed = () => { const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null; return !!foe && !foe.grid; };
+const foeGuessed = () => { if (state.custom) return false; const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null; return !!foe && !foe.grid; };
 function newOpponent(sameSeed) {
   if (!sameSeed) state.seed = (Math.random() * 2 ** 31) | 0;
   state.enemy = rollEnemy();
-  state.revealed = false;
+  state.revealed = !!state.custom;   // you designed it, so you know it
   battle = null; fx.beams.length = 0; fx.shots.length = 0; hideBanner();
   $('recap').innerHTML = '<p class="muted">No battle yet. Press Engage to fight this opponent.</p>';
   $('rematch').disabled = true;
@@ -1589,12 +1619,31 @@ function newOpponent(sameSeed) {
   $('engage').disabled = gridCost(state.grid) === 0;
   syncButtons();
 }
+// The enemy designer: house, ships (no points limit), doctrine and retreat
+function customHtml() {
+  const C = state.custom, mine = gridCost(state.grid), theirs = gridCost(C.grid), noRet = HOUSES[C.house].noRetreat;
+  return `<div class="designer">
+    <div class="row"><label class="muted">House <select id="customHouse">${HOUSE_KEYS.map(k => `<option value="${k}"${C.house === k ? ' selected' : ''}>${HOUSES[k].short}</option>`).join('')}</select></label>
+      <button class="btn small" data-custom="copy">Copy my fleet</button><button class="btn small" data-custom="clear">Empty it</button><button class="btn small" data-custom="off">Back to a random opponent</button></div>
+    <div class="palette">${hullsFor(C.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-cbrush="${h}" aria-pressed="${state.cbrush === h}"><img alt="" src="${iconURL(C.house, h)}"><span>${HULLS[h].name}</span><span class="cost">${HULLS[h].cost} pts</span></button>`).join('')}
+      <button class="hullbtn" data-cbrush="" aria-pressed="${state.cbrush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-display);font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button></div>
+    <div class="formation"><div class="colhead">◂ Vanguard</div><div class="colhead">Line</div><div class="colhead">Rear</div></div>
+    <div class="formation">${[0, 1, 2].map(l => [2, 1, 0].map(c => { const i = l * 3 + c, h = C.grid[i]; return h
+      ? `<button class="cell filled" data-ccell="${i}" aria-label="Enemy ${['rear', 'line', 'vanguard'][c]}, ${['top', 'middle', 'bottom'][l]} lane: ${HULLS[h].name}"><img alt="" src="${iconURL(C.house, h)}"><span>${HULLS[h].name}</span></button>`
+      : `<button class="cell" data-ccell="${i}" aria-label="Enemy ${['rear', 'line', 'vanguard'][c]}, ${['top', 'middle', 'bottom'][l]} lane: empty">empty</button>`; }).join('')).join('')}</div>
+    <p class="muted">${C.grid.filter(Boolean).length} squadrons, ${theirs} points (yours: ${mine}${theirs ? `, so they are ${theirs > mine ? Math.round((theirs / Math.max(1, mine) - 1) * 100) + '% bigger' : theirs < mine ? Math.round((1 - theirs / Math.max(1, mine)) * 100) + '% smaller' : 'the same size'}` : ''}). The enemy faces left, so its vanguard is on the left. No points limit.</p>
+    <div class="doctrines">${Object.entries(DOCTRINES).map(([k, d]) => `<button class="doc" data-cdoc="${k}" aria-pressed="${C.doctrine === k}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('')}</div>
+    <div class="row"><span class="muted">Retreat when losses reach</span><div class="seg" role="group" aria-label="Enemy retreat threshold">${RETREATS.map(([v, l]) => `<button data-cret="${v}" aria-pressed="${(noRet ? 1 : C.retreat) === v}" ${noRet && v !== 1 ? 'disabled' : ''}>${l}</button>`).join('')}</div></div>
+  </div>`;
+}
 function renderOpponent() {
+  if (state.custom) { $('opponent').innerHTML = customHtml(); $('newfoe2').textContent = 'New opponent'; $('newfoe').textContent = 'New opponent'; return; }
   const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null;
   const foes = P ? P.foes.map((f, i) => `<button class="btn small" data-foe="${i}" aria-pressed="${P.foe === i}">${esc(HOUSES[f.house].short)} fleet ${esc(f.where)}, ${f.n} squadron${f.n === 1 ? '' : 's'}${f.grid ? ' (your spies saw it)' : ''}</button>`).join('') : '';
   $('opponent').innerHTML = `${P ? `<p class="muted">Fleets you can see from <b>${esc(P.from)}</b> in your game:</p><div class="row">${foes || '<span class="muted">none in sight</span>'}<button class="btn small" data-foe="" aria-pressed="${P.foe == null}">Any fleet</button></div>` : ''}
     ${foe ? '' : `<div class="row"><label class="muted">House <select id="foeHouse"><option value="">Any (random)</option>${HOUSE_KEYS.map(k => `<option value="${k}"${state.foeHouse === k ? ' selected' : ''}>${HOUSES[k].short}</option>`).join('')}</select></label></div>
     <div class="row"><span class="muted">Size against ${P ? 'your fleet' : 'a standard fleet'}</span><div class="seg" role="group" aria-label="Enemy fleet size">${SCALES.map(([v, l]) => `<button data-scale="${v}" aria-pressed="${state.foeScale === v}">${l}</button>`).join('')}</div></div>`}
+    <div class="row"><button class="btn small" data-custom="on">Design the enemy fleet yourself…</button></div>
     ${foe && !foe.grid ? `<p class="muted">In the game you see only this fleet's size, so its ships here are <b>a guess</b> of the right house and size, not the real fleet. Press New guess to try other make-ups.</p>` : ''}`;
   $('newfoe2').textContent = foeGuessed() ? 'New guess' : 'New opponent'; $('newfoe').textContent = $('newfoe2').textContent;
 }
