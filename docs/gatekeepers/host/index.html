@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- The page may only talk to the game server, whatever happens in it -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; connect-src https://gatekeepers.gatekeepers-server.workers.dev http://localhost:8787 http://127.0.0.1:8787; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Gatekeepers: Host</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600&display=swap">
+<style>
+:root { --bg: #090c1c; --panel: #10162f; --panel-2: #172045; --line: #29336a; --fg: #e7eaf8; --muted: #9aa3c9; --gold: #e8b33c; --good: #7fe0a0; --bad: #ff8d8d; --red: #b8322f; color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 'Chakra Petch', system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 32px 16px 64px; display: grid; gap: 20px; }
+h1, h2, h3, .btn { font-family: 'Silkscreen', monospace; font-weight: 400; }
+h1 { font-size: clamp(24px, 5vw, 34px); margin: 0; color: var(--gold); }
+h2 { font-size: 17px; margin: 0; color: var(--gold); }
+h3 { font-size: 14px; margin: 0; color: var(--muted); }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.card { background: var(--panel); border: 2px solid var(--line); padding: 16px; display: grid; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.between { justify-content: space-between; }
+label.field { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+input, select { font: inherit; color: var(--fg); background: var(--panel-2); border: 2px solid var(--line); padding: 8px 10px; width: 100%; }
+input[type=number] { width: 90px; } input[type=radio] { width: auto; accent-color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.btn { font-size: 13px; padding: 10px 14px; border: 2px solid #050713; background: var(--panel-2); color: var(--fg); cursor: pointer; }
+.btn:hover { background: #22306a; } .btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--red); color: #fff; } .btn.small { font-size: 11px; padding: 6px 9px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; } legend { padding: 0 0 4px; font-size: 14px; color: var(--muted); }
+.opt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.opt input[type=number], .opt select { width: auto; }
+.player { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; gap: 8px; align-items: end; }
+@media (max-width: 640px) { .player { grid-template-columns: 1fr 1fr; padding-bottom: 12px; border-bottom: 1px solid var(--line); } }
+.seat { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.seat .row { justify-content: flex-end; }
+.note { border-left: 4px solid var(--gold); padding: 8px 12px; background: #0d1229; }
+.note.good { border-color: var(--good); } .note.bad { border-color: var(--bad); }
+.tag { font-size: 12px; border: 1px solid var(--line); padding: 1px 7px; color: var(--muted); } .tag.on { color: var(--good); border-color: var(--good); }
+code { overflow-wrap: anywhere; font-size: 13px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row between"><h1>Host a game</h1><button class="btn small" id="lock" hidden>Lock</button></div>
+  <div id="msg" role="status" aria-live="polite"></div>
+  <div id="app"></div>
+</main>
+<script>
+(() => {
+'use strict';
+// The host page: set up games, add players, start them, and look after them. It holds no secrets itself, so anyone may
+// see it, but the server does nothing without the admin key. The key is typed once, then kept in this browser only in
+// encrypted form (AES-256-GCM, with a key made from your passphrase by PBKDF2); the passphrase is never stored anywhere.
+// While unlocked, the key is held in memory, and dropped when the page closes or after 30 idle minutes.
+// Everything sent to the server travels over HTTPS.
+const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+const SERVER = LOCAL ? 'http://localhost:8787' : 'https://gatekeepers.gatekeepers-server.workers.dev';
+const PLAY = LOCAL ? location.origin + '/play/' : 'https://neuronconsulting.llc/gatekeepers/play/';
+const HOUSES = { varkas: 'House Varkas', solenne: 'House Solenne', meridian: 'Meridian', kestrel: 'Kestrel', nyx: 'Nyx', ashgrove: 'Ashgrove', synod: 'Ember Synod' };
+const STORE = 'gk-host-key', ROUNDS = 600000, IDLE = 30 * 60000;
+const $ = id => document.getElementById(id), app = $('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let key = null, games = [], form = null, made = null, idle = 0;
+
+// ---------- The sealed key ----------
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a))), unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function passKey(pass, salt) {
+  const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ROUNDS }, raw, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(text, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  return JSON.stringify({ salt: b64(salt), iv: b64(iv), box: b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await passKey(pass, salt), new TextEncoder().encode(text))) });
+}
+async function unseal(stored, pass) {
+  const s = JSON.parse(stored);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(s.iv) }, await passKey(pass, unb64(s.salt)), unb64(s.box)));
+}
+const stored = () => { try { return localStorage.getItem(STORE); } catch (e) { return null; } };
+
+// ---------- The server ----------
+async function api(method, route, data) {
+  let res;
+  try { res = await fetch(SERVER + route, { method, headers: { Authorization: 'Bearer ' + key, ...(data ? { 'Content-Type': 'application/json' } : {}) }, body: data ? JSON.stringify(data) : undefined, cache: 'no-store' }); }
+  catch (e) { throw new Error("Can't reach the game server. Check your connection and try again."); }
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) { const err = new Error(out.error || 'The server said ' + res.status + '.'); err.status = res.status; throw err; }
+  return out;
+}
+function say(text, kind) { $('msg').innerHTML = text ? `<div class="note ${kind || ''}">${text}</div>` : ''; if (text) $('msg').scrollIntoView({ block: 'nearest' }); }
+
+// ---------- Signing in ----------
+function lock(why) { key = null; games = []; form = null; made = null; $('lock').hidden = true; renderLogin(); say(why || ''); }
+function renderLogin() {
+  const known = !!stored();
+  app.innerHTML = known ? `<form class="card" id="unlock"><h2>Unlock</h2><label class="field">Your passphrase<input type="password" name="pass" autocomplete="current-password" required autofocus></label>
+      <div class="row"><button class="btn primary">Unlock</button><button type="button" class="btn small" id="forget">Use a different admin key</button></div></form>`
+    : `<form class="card" id="first"><h2>Set up this browser</h2>
+      <p class="muted">You need the admin key once (GK_ADMIN_KEY in server/.env). It is then stored in this browser only, encrypted with a passphrase you choose. Don't do this on a shared computer.</p>
+      <label class="field">Admin key<input type="password" name="key" autocomplete="off" required autofocus></label>
+      <div class="grid2"><label class="field">Choose a passphrase (12 characters or more)<input type="password" name="pass" minlength="12" autocomplete="new-password" required></label>
+      <label class="field">The passphrase again<input type="password" name="again" minlength="12" autocomplete="new-password" required></label></div>
+      <div class="row"><button class="btn primary">Save and unlock</button></div></form>`;
+}
+async function enter() {
+  games = (await api('GET', '/admin/games')).games;
+  $('lock').hidden = false; touch(); render();
+}
+function touch() { clearTimeout(idle); if (key) idle = setTimeout(() => lock('Locked after 30 quiet minutes.'), IDLE); }
+for (const ev of ['click', 'keydown']) window.addEventListener(ev, touch, true);
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, v = n => f.elements[n].value, btn = f.querySelector('.btn.primary');
+  btn.disabled = true; say('');
+  try {
+    if (f.id === 'first') {
+      if (v('pass') !== v('again')) throw new Error("The two passphrases don't match.");
+      key = v('key').trim();
+      await enter();                                            // checks the key before keeping it
+      try { localStorage.setItem(STORE, await seal(key, v('pass'))); } catch (err) { say("This browser won't store the key, so you'll need to enter it next time.", 'bad'); }
+    } else if (f.id === 'unlock') {
+      try { key = await unseal(stored(), v('pass')); } catch (err) { throw new Error("That passphrase isn't right."); }
+      await enter();
+    } else if (f.id === 'game') await launch();
+  } catch (err) {
+    if (f.id !== 'game') key = null;
+    say(esc(err.status === 401 ? 'The server refused that admin key.' : err.message), 'bad');
+  }
+  if (btn.isConnected) btn.disabled = false;
+});
+
+// ---------- Setting up a game ----------
+const blank = () => ({ name: '', players: [{ name: '', email: '', house: '' }, { name: '', email: '', house: '' }], houses: 7, rounds: 20, learn: false, pace: 'daily', hour: 20, every: 12, tz: zones()[0], start: '' });
+function zones() {
+  const mine = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago';
+  return [...new Set([mine, 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Europe/London', 'UTC'])];
+}
+const hourName = h => new Date(2026, 0, 1, h).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+function formHtml() {
+  const f = form, past = games.find(g => g.players.length > 1), opt = (v, l, cur, off) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}${off ? ' disabled' : ''}>${esc(l)}</option>`;
+  return `<form class="card" id="game"><h2>New game</h2>
+    <label class="field">Name of the game<input name="name" maxlength="80" required value="${esc(f.name)}" placeholder="The second war"></label>
+    <div class="row between"><h3>Players (${f.players.length} of 7)</h3>${past ? `<button type="button" class="btn small" data-do="past">Use the players from “${esc(past.name)}”</button>` : ''}</div>
+    ${f.players.map((p, i) => `<div class="player"><label class="field">Name<input data-p="${i}" data-k="name" maxlength="40" required value="${esc(p.name)}"></label>
+      <label class="field">Email (optional)<input type="email" data-p="${i}" data-k="email" value="${esc(p.email)}"></label>
+      <label class="field">House<select data-p="${i}" data-k="house">${opt('', 'They choose', p.house)}${Object.entries(HOUSES).map(([k, l]) => opt(k, l, p.house, f.players.some((q, j) => j !== i && q.house === k))).join('')}</select></label>
+      <button type="button" class="btn small" data-do="drop" data-i="${i}" aria-label="Remove ${esc(p.name || 'this player')}" ${f.players.length < 2 ? 'disabled' : ''}>Remove</button></div>`).join('')}
+    <div class="row"><button type="button" class="btn small" data-do="add" ${f.players.length >= 7 ? 'disabled' : ''}>Add a player</button><span class="muted">Anyone with an email address gets an invitation, round results and reminders.</span></div>
+    <div class="grid2">
+      <label class="field">Houses in play<select name="houses">${[4, 5, 6, 7].filter(n => n >= f.players.length).map(n => opt(n, n + (n > f.players.length ? ` (${n - f.players.length} played by the computer)` : ' (all players)'), f.houses)).join('')}</select></label>
+      <label class="field">Rounds<select name="rounds">${[12, 20, 30, 40].map(n => opt(n, n + ' rounds', f.rounds)).join('')}</select></label>
+      <label class="field">Rules<select name="learn">${opt('0', 'Full game from round 1', f.learn ? 1 : 0)}${opt('1', 'Learning game: parts switch on gradually', f.learn ? 1 : 0)}</select></label>
+    </div>
+    ${f.learn && f.rounds < 20 ? `<p class="muted">In a learning game the council opens in round 10, so ${f.rounds} rounds leaves little of the full game. 20 or more works better.</p>` : ''}
+    <fieldset><legend>When rounds end (or sooner, once everyone has confirmed)</legend>
+      <div class="opt"><label><input type="radio" name="pace" value="daily" ${f.pace === 'daily' ? 'checked' : ''}> Every day at</label><select name="hour" aria-label="Hour">${Array.from({ length: 24 }, (_, h) => opt(h, hourName(h), f.hour)).join('')}</select><select name="tz" aria-label="Time zone">${zones().map(z => opt(z, z.replace(/_/g, ' '), f.tz)).join('')}</select></div>
+      <div class="opt"><label><input type="radio" name="pace" value="hours" ${f.pace === 'hours' ? 'checked' : ''}> Every</label><input type="number" name="every" min="1" max="168" value="${f.every}" aria-label="Hours in a round"><span>hours</span></div></fieldset>
+    ${f.players.every(p => p.house) ? '<p class="muted">Every player has a house, so the game starts within 15 minutes of launching.</p>'
+      : `<label class="field">Start no later than (optional)<input type="datetime-local" name="start" value="${esc(f.start)}"></label><p class="muted">The game starts once every player has chosen a house. If you set a time, anyone who hasn't chosen by then gets a free house at random.</p>`}
+    <div class="note" id="summary">${summary()}</div>
+    <div class="row"><button class="btn primary">Launch the game</button><button type="button" class="btn" data-do="cancel">Cancel</button></div></form>`;
+}
+function summary() {
+  const f = form, n = f.players.length, mails = f.players.filter(p => p.email).length, days = f.pace === 'daily' ? f.rounds : Math.ceil(f.rounds * f.every / 24);
+  const span = days < 14 ? `${days} days` : `${Math.round(days / 7)} weeks`;
+  return `${n} player${n === 1 ? '' : 's'} and ${f.houses - n || 'no'} computer house${f.houses - n === 1 ? '' : 's'}, ${f.rounds} rounds, about ${span} at most. ${mails ? `Launching emails an invitation to ${mails === n ? 'every player' : mails + ' of them'}.` : 'Nobody has an email address, so you will need to send the links yourself.'}`;
+}
+// Copies what is on screen into \`form\`, so redrawing it loses nothing
+function readForm() {
+  const el = $('game'); if (!el) return;
+  const v = n => el.elements[n] ? el.elements[n].value : null;
+  Object.assign(form, { name: v('name'), houses: +v('houses') || 7, rounds: +v('rounds'), learn: v('learn') === '1', pace: el.querySelector('[name=pace]:checked').value, hour: +v('hour'), tz: v('tz'), every: +v('every') || 12 });
+  if (v('start') != null) form.start = v('start');
+  for (const x of el.querySelectorAll('[data-p]')) form.players[+x.dataset.p][x.dataset.k] = x.value.trim();
+  form.houses = Math.max(form.houses, form.players.length, 4);
+}
+async function launch() {
+  readForm();
+  const f = form, open = f.players.some(p => !p.house);
+  if (open && f.start && new Date(f.start) <= new Date()) throw new Error('The start time has already passed.');
+  const res = await api('POST', '/admin/games', { name: f.name, lobby: true, deadline: open && f.start ? new Date(f.start).toISOString() : null,
+    settings: { rounds: f.rounds, learn: f.learn, houses: f.houses, deadlineHour: f.pace === 'daily' ? f.hour : null, everyHours: f.pace === 'hours' ? f.every : null, timeZone: f.tz },
+    players: f.players.map(p => ({ name: p.name, email: p.email || null, house: p.house || undefined })) });
+  made = { name: f.name, players: res.players.map((p, i) => ({ name: p.name, email: f.players[i].email, link: linkFor(res.keys[p.house]) })) };
+  form = null; say('');
+  games = (await api('GET', '/admin/games')).games;
+  render(); window.scrollTo(0, 0);
+}
+const linkFor = k => `${PLAY}#k=${k}&s=${encodeURIComponent(SERVER)}`;
+
+// ---------- The list of games ----------
+const day = iso => new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+function gameHtml(g) {
+  const lobby = g.status === 'lobby', over = g.status === 'over', S = g.settings;
+  const state = over ? `Finished after round ${g.round - 1}` : lobby ? `Waiting for players to choose houses${g.deadline.startsWith('9999') ? '' : '; starts by ' + day(g.deadline)}` : `Round ${g.round} of ${S.rounds}, due ${day(g.deadline)}`;
+  return `<section class="card" data-game="${esc(g.id)}"><div class="row between"><h2>${esc(g.name)}</h2><span class="tag ${over ? '' : 'on'}">${over ? 'Finished' : lobby ? 'Starting' : 'Playing'}</span></div>
+    <p>${state}. <span class="muted">${S.learn ? 'Learning game' : 'Full game'}, ${S.houses} houses, ${S.everyHours ? `a round every ${S.everyHours} h` : `a round a day at ${hourName(S.deadlineHour ?? 20)} (${esc((S.timeZone || '').split('/').pop().replace(/_/g, ' '))})`}.</span></p>
+    <div>${g.players.map(p => `<div class="seat"><span><b>${esc(p.name)}</b> <span class="muted">${esc(HOUSES[p.house] || 'still choosing')} · ${p.email ? esc(p.email) : 'no email'} · ${p.lastSeen ? 'last seen ' + day(p.lastSeen) : 'never opened'}</span></span>
+      <span class="row">${over || lobby ? '' : `<span class="tag ${p.submitted ? 'on' : ''}">${p.submitted ? 'Confirmed' : p.saved ? 'Saved' : 'No orders yet'}</span>`}${over ? '' : `<button class="btn small" data-do="email" data-h="${esc(p.house)}">Email…</button>`}<button class="btn small" data-do="link" data-h="${esc(p.house)}">New link…</button></span></div>`).join('')}</div>
+    <div class="row">${over ? '' : `<button class="btn small" data-do="now">${lobby ? 'Start now' : 'End this round now'}…</button>${lobby && g.deadline.startsWith('9999') ? '' : `<button class="btn small" data-do="later">Give 24 more hours</button>`}`}<button class="btn small" data-do="delete">Delete…</button></div></section>`;
+}
+function madeHtml() {
+  return `<section class="card"><h2>“${esc(made.name)}” is launched</h2><p>Players with an email address get their invitation within 15 minutes. Each link is that player's private key to the game, and this is the only time the links are shown.</p>
+    ${made.players.map((p, i) => `<div class="seat"><span><b>${esc(p.name)}</b> <span class="muted">${p.email ? 'invited by email' : 'send this link yourself'}</span></span><button class="btn small" data-do="copy" data-i="${i}">Copy link</button></div>`).join('')}
+    <div class="row"><button class="btn primary" data-do="madeok">Done</button></div></section>`;
+}
+function render() {
+  if (made) { app.innerHTML = madeHtml(); return; }
+  if (form) { app.innerHTML = formHtml(); return; }
+  app.innerHTML = `<div class="card"><div class="row"><button class="btn primary" data-do="new">Set up a new game</button><button class="btn" data-do="refresh">Refresh</button></div></div>
+    <div style="display:grid;gap:20px;margin-top:20px">${games.map(gameHtml).join('') || '<p class="muted">No games yet.</p>'}</div>`;
+}
+app.addEventListener('change', e => { if (form && e.target.closest('#game')) { readForm(); const t = e.target; if (t.matches('select, [type=radio]')) { const sel = t.dataset.p != null ? `[data-p="${t.dataset.p}"][data-k="${t.dataset.k}"]` : `[name="${t.name}"]`; render(); const n = app.querySelector(sel + (t.type === 'radio' ? ':checked' : '')); if (n) n.focus(); } else $('summary').innerHTML = summary(); } });
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'lock') { lock(); return; }
+  if (t.id === 'forget') { if (confirm('Remove the stored key from this browser? You will need the admin key to set it up again.')) { localStorage.removeItem(STORE); renderLogin(); } return; }
+  const what = t.dataset.do; if (!what || !key) return;
+  const card = t.closest('[data-game]'), g = card && games.find(x => x.id === card.dataset.game), p = g && t.dataset.h && g.players.find(x => x.house === t.dataset.h);
+  const reload = async () => { games = (await api('GET', '/admin/games')).games; render(); };
+  try {
+    if (what === 'new') { form = blank(); say(''); render(); }
+    else if (what === 'cancel') { form = null; say(''); render(); }
+    else if (what === 'add') { readForm(); form.players.push({ name: '', email: '', house: '' }); form.houses = Math.max(form.houses, form.players.length); render(); app.querySelector(`[data-p="${form.players.length - 1}"]`).focus(); }
+    else if (what === 'drop') { readForm(); form.players.splice(+t.dataset.i, 1); render(); }
+    else if (what === 'past') { readForm(); form.players = games.find(x => x.players.length > 1).players.map(x => ({ name: x.name, email: x.email || '', house: '' })); form.houses = Math.max(form.houses, form.players.length); render(); }
+    else if (what === 'madeok') { made = null; render(); }
+    else if (what === 'copy') { await navigator.clipboard.writeText(made.players[+t.dataset.i].link); t.textContent = 'Copied'; }
+    else if (what === 'refresh') { await reload(); say('Up to date.', 'good'); }
+    else if (what === 'now') {
+      const lobby = g.status === 'lobby', waiting = g.players.filter(x => lobby ? !HOUSES[x.house] : !x.submitted).map(x => x.name);
+      if (!confirm(`${lobby ? `Start "${g.name}" now?` : `End round ${g.round} of "${g.name}" now?`}${waiting.length ? `\n\n${waiting.join(', ')} ${lobby ? "will get a house at random." : "haven't confirmed. Saved orders count; a steward plays for anyone without any."}` : ''}`)) return;
+      await api('POST', `/admin/games/${g.id}/deadline`, { deadline: new Date().toISOString() }); await reload(); say('It will happen within 15 minutes.', 'good');
+    } else if (what === 'later') { const d = new Date(Math.max(Date.now(), Date.parse(g.deadline)) + 86400000); await api('POST', `/admin/games/${g.id}/deadline`, { deadline: d.toISOString() }); await reload(); say(`The new deadline is ${day(d)}.`, 'good'); }
+    else if (what === 'email') {
+      const a = prompt(`Email address for ${p.name} (leave empty for no emails):`, p.email || ''); if (a == null) return;
+      await api('POST', `/admin/games/${g.id}/email`, { house: p.house, email: a.trim() || 'off' }); await reload(); say(a.trim() ? `${esc(p.name)} gets emails at ${esc(a.trim())}, starting with an invitation.` : `No more emails for ${esc(p.name)}.`, 'good');
+    } else if (what === 'link') {
+      if (!confirm(`Make a new link for ${p.name}? Their old link stops working at once.`)) return;
+      const r = await api('POST', `/admin/games/${g.id}/key/${p.house}`); await reload();
+      say(`${esc(p.name)}'s new link${p.email ? ' (also on its way by email)' : ''}:<br><code>${esc(linkFor(r.key))}</code>`, 'good');
+    } else if (what === 'delete') {
+      const a = prompt(`Delete "${g.name}" for good, with its history and messages? This can't be undone. Type the game's name to confirm:`); if (a == null) return;
+      if (a.trim() !== g.name) { say("That isn't the game's name, so nothing was deleted.", 'bad'); return; }
+      await api('DELETE', `/admin/games/${g.id}`); await reload(); say(`Deleted “${esc(g.name)}”.`, 'good');
+    }
+  } catch (err) { if (err.status === 401) lock('The server refused the admin key. It may have been changed.'); else say(esc(err.message), 'bad'); }
+});
+renderLogin();
+})();
+</script>
+</body>
+</html>

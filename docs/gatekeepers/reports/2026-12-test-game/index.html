@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>The Gatekeepers war report</title>
+<meta name="claude:search" content="After-action report for the first multiplayer game of Gatekeepers, a turn-based space strategy game. Tells the twelve-round war in the voice of a weary galactic archivist, with the final star map, a prestige chart, gate repair bars, standings and joke commendations. Ends with feedback questions players can copy and answer. Dark plum page with house colours; a campaign recap or game chronicle.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1c1018;--b2:#2a1722;--ink:#f3e8da;--dim:#c3afa8;--line:#533443;--hot:#ff7657}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Spectral,Georgia,serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1120px;margin:auto}
+.alt{background:var(--b2)}
+h1,h2,h3,th,.n,nav,button,svg text{font-family:"Saira Condensed","Arial Narrow",sans-serif}
+h1{font-size:clamp(36px,6.4vw,52px);line-height:1.05;margin:0 0 14px;max-width:21ch;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h3{font-size:23px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 14px;max-width:68ch}
+.lede{font-size:19px}.dim,figcaption{color:var(--dim)}figcaption{font-size:15px;margin-top:8px}
+figure{margin:24px 0 0}svg{display:block;width:100%}
+nav{display:flex;gap:22px;overflow-x:auto;font-size:18px;margin-top:8px}nav a{flex:none;color:var(--ink);padding:10px 0;text-underline-offset:5px;text-decoration-color:var(--hot)}
+#map{max-width:1000px;margin:auto}#map text{font-size:12px;font-weight:700;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+@media(max-width:700px){#map text{font-size:15px}}@media(max-width:460px){#map text{font-size:18px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:30px 48px}
+.acts section{border-top:1px solid var(--line);padding:24px 0 12px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:6px 36px}
+.acts h3 span{display:block;color:var(--dim);font-size:17px;font-weight:600}
+@media(max-width:720px){.acts section{grid-template-columns:minmax(0,1fr)}}
+blockquote{margin:0 0 14px;padding:0;font-style:italic;max-width:64ch}
+blockquote b{font-style:normal}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}th{font-size:17px;text-align:left;color:var(--dim)}
+th,td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}.num td:not(:first-child),.num th:not(:first-child){text-align:right}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0 2px 9.5em;position:relative}.stack td:first-child{padding-left:0;font-size:19px}.stack td:not(:first-child)::before{content:attr(data-l);position:absolute;left:0;color:var(--dim)}}
+.gate{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;align-items:center;margin:9px 0;font-size:16px}
+@media(max-width:520px){.gate{grid-template-columns:minmax(0,1fr);gap:0}}
+.track{position:relative;height:24px}.fill{position:absolute;inset:3px auto 3px 0;background:#b9655a;border-radius:0 4px 4px 0}.need{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}.val{position:absolute;top:0;line-height:24px;padding-left:8px}
+.ask{background:#f3e8da;color:#26121d}.ask ol{padding-left:1.3em;margin:20px 0;columns:2 330px;column-gap:48px}.ask li{break-inside:avoid;margin-bottom:16px;padding-left:4px}.ask li::marker{font-weight:600;color:#a32f17}
+button{font-size:20px;font-weight:700;min-height:48px;padding:8px 22px;border:0;border-radius:4px;background:#a32f17;color:#fff;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+summary{cursor:pointer;min-height:44px;padding:10px 0}
+#tip{min-height:1.6em;font-size:16px}
+</style></head><body>
+
+<header class="band"><div class="in">
+<h1>Ashgrove wins the war by being insufferably good at maintenance</h1>
+<p class="lede">The first multiplayer Gatekeepers war ran 12 rounds, 13 to 20 December 2026. Seven houses entered. Ashgrove, commanded by David, finished on 299 prestige, 99 clear of John's Solenne. David also designed the game, wrote the rules and runs the server. The Concord has investigated and found no irregularities. The investigation was conducted by David.</p>
+<figure><svg id="map" viewBox="22 2 440 272" role="img" aria-label="Final star map: Ashgrove 10 systems, Kestrel 10, Solenne 7, Varkas 5, Meridian 2, Nyx 1, Synod 1. The Concord capital is in the centre."></svg>
+<figcaption>The galaxy at the end of round 12. Large discs are homeworlds, diamonds are gate stations, hollow marks belong to nobody.</figcaption></figure>
+<nav aria-label="Sections"><a href="#standings">Standings</a><a href="#war">The war</a><a href="#gates">The gates</a><a href="#honours">Commendations</a><a href="#feedback">Your feedback</a></nav>
+</div></header>
+
+<section class="band alt" id="standings"><div class="in">
+<h2>The three who filed orders every round finished in the top three</h2>
+<blockquote>Whoever controls the fuel controls the gates. Whoever wrote the rules controls rather more than that.<br><span class="dim">Marginalia, Concord Archive. Author's name redacted at the winner's request.</span></blockquote>
+<table class="stack" id="tab"><thead><tr><th>House and commander</th><th>Prestige</th><th>Systems</th><th>Battles won</th><th>Fuel to gates</th><th>Rounds confirmed</th><th>Secret objective</th></tr></thead><tbody></tbody></table>
+<figure><h3>Ashgrove took the lead in round 4 and never gave it back</h3><svg id="chart" height="360" role="img" aria-label="Line chart of prestige after each round. Values are in the table below."></svg><div id="tip" class="dim" aria-live="polite">Point at or tap the chart for any round's scores.</div>
+<figcaption>Prestige after each round. The round 12 jump includes end-of-game bonuses and objectives.</figcaption>
+<details><summary>Every score, every round</summary><div class="scroll"><table class="num" id="raw"></table></div></details></figure>
+</div></section>
+
+<section class="band acts" id="war"><div class="in">
+<h2>The war, as it happened</h2>
+<p>Compiled from fleet logs, council minutes and gate ledgers. Contributions and envoys marked secret at the time have been declassified, because the war is over and they're funny.</p>
+
+<section><h3>Rounds 1 to 3<span>First contact, first insults</span></h3><div>
+<p>Space was the final frontier, and everyone immediately put a flag on the nearest bit of it. Ashgrove and Solenne reached five systems each by the end of round 3. Kestrel skipped moving in round 1, then took three systems in two rounds. Meridian confirmed one set of orders, in round 2: two carriers and the capture of Eridan. Jeff then left the bridge. Ryan's Synod filed no orders at all. Concord stewards took both helms.</p>
+<p>Diplomacy opened on the public floor with the gravity the moment deserved:</p>
+<blockquote><b>Ashgrove:</b> "Everyone here except me is a poopy head."<br><b>Solenne:</b> "Takes one to know one!"<br><b>Varkas:</b> "The Varkas are lost descendants of the Klingons. Looking for allies to help colonize the galaxy"<br><b>Nyx:</b> "Welp! There goes the neighborhood!"</blockquote>
+</div></section>
+
+<section><h3>Rounds 4 and 5<span>The Dimming, and some light hypocrisy</span></h3><div>
+<p>The jump gates began to fail. Solenne rose to address the Concord:</p>
+<blockquote>"House solene respectfully requests that each house generating at least two fuel contribute 1 fuel to the maintenance of our shared infrastructure. Let the commons not be a tragedy!"</blockquote>
+<p>Ashgrove's official reply: "Sounds like socialist propaganda to me." Ashgrove then secretly gave more fuel to the commons than any other house, 55 units over the war. It had read the part of the manual where repairs pay prestige. It wrote that part of the manual.</p>
+</div></section>
+
+<section><h3>Round 6<span>The sack of Tessar</span></h3><div>
+<p>The war's first battle. Nyx sent its main fleet to Marrow. That same round Ashgrove's Second Fleet arrived at Tessar, the Nyx homeworld, and broke the two fleets left behind. Nyx lost six squadrons, Ashgrove two, and Ashgrove took the capital with no legal claim whatsoever.</p>
+<p>Charlie's envoy was already on its way to Ashgrove with a trade offer. It was declined. Kestrel had also offered Nyx a non-aggression pact that round. Nobody answered it. Remember that pact.</p>
+</div></section>
+
+<section><h3>Rounds 7 and 8<span>Nyx strikes back</span></h3><div>
+<p>Ashgrove signed Kestrel, Varkas and then Solenne, and apparently concluded that Tessar was safe. In round 8 the Nyx First Fleet came home. Ashgrove's Second Fleet had orders to hold and never retreat, and it obeyed them completely. All nine squadrons were destroyed for three of Nyx's. Ashgrove's public mandate fell from 6 to 3, helped along by a heavy tax introduced that very round.</p>
+<p>It was the finest hour of the Nyx war effort. Please enjoy it. There isn't another.</p>
+</div></section>
+
+<section><h3>Rounds 9 and 10<span>The Kestrel job</span></h3><div>
+<p>Nate's Kestrel had spent eight rounds quietly collecting systems. With its pact unanswered, its First Fleet took Nadir in round 9 without losing a squadron. Nyx's envoy crossed paths with it, proposing friendship. Kestrel declined, then took Marrow.</p>
+<p>In round 10 Kestrel also sent two fleets against Galen, Meridian's homeworld, defended by an absent commander's autopilot. They broke the first two defending fleets. Then Meridian's Fifth Fleet beat both of them, one after the other, and sent them back to Halo. The steward has requested a raise.</p>
+<p>The council's first vote then imposed a ceasefire on Meridian Drift, 8 to 2. Kestrel and Ashgrove were the two. Solenne cast four votes for peace there, and the next round sent two full fleets to Eridan, in Meridian Drift. They were stopped by the ceasefire.</p>
+</div></section>
+
+<section><h3>Round 11<span>Everyone versus Nyx, including Nyx</span></h3><div>
+<p>Ashgrove spent 12 influence to table an embargo on Nyx. It passed 16 to 4. Only Solenne voted against. The minutes record a Yes from Nyx, for an embargo on Nyx.</p>
+<p>The same round, Ashgrove and Kestrel both arrived to seize Tessar. Ashgrove won both battles there, at a cost of five squadrons. But the two attackers were treaty partners, the rules don't let anyone capture a contested system, and so neither got it. Nyx's homeworld was saved by an excess of enemies. Its beaten fleet fell back to Marrow, which Kestrel had just vacated, and so captured a system by running away. Kestrel took Lumen in the meantime.</p>
+</div></section>
+
+<section><h3>Round 12<span>Peace, of a sort</span></h3><div>
+<p>Kestrel returned to Marrow and destroyed the last three Nyx squadrons. Ashgrove, fresh from embargoing Nyx and twice attacking its capital, signed a non-aggression treaty with Nyx and sent one unit of fuel as a gift. Nyx's people revolted anyway.</p>
+<p>Solenne, whose trade treaty with Kestrel expired that round, marked the occasion by taking Jorvik from Kestrel with 18 squadrons. This was entirely legal. Nobody broke a treaty all game: eight signed, no betrayals. They simply read the small print very, very carefully.</p>
+</div></section>
+</div></section>
+
+<section class="band alt" id="gates"><div class="in two"><div>
+<h2>All nine gates held, at 3.6 times the necessary price</h2>
+<p>The great shared threat of the age needed 51 fuel in total. The galaxy supplied the equivalent of 183.5. No gate came close to failing.</p>
+<p>Solenne's engineers repair at one and a half times strength, so John alone would have saved all nine. From round 5 on, Ashgrove alone would have too. Everyone else's fuel was, strategically speaking, a nice card.</p>
+<p>It was also how the war was won. Repairs earned Ashgrove 137 of its 299 prestige. Its four battle victories earned 20.</p></div>
+<figure style="margin:0"><div id="bars"></div><figcaption>Repair strength delivered to the failing gate each round. The upright mark is what was needed.</figcaption></figure>
+</div></section>
+
+<section class="band" id="honours"><div class="in"><h2>Commendations and formal regrets</h2><div class="two" id="aw"></div></div></section>
+
+<section class="band ask" id="feedback"><div class="in">
+<h2>Now help fix the galaxy</h2>
+<p class="lede">This was a test game, and your reactions are what it was for. Answer as many or as few as you like, as bluntly as you like, and send them to David. If you dropped out early, yours are the answers that help most. No hard feelings: the steward did fine.</p>
+<ol id="qs"></ol>
+<button id="copy">Copy the questions</button> <span id="done" role="status"></span>
+</div></section>
+
+<script>{
+const $=i=>document.getElementById(i),C={varkas:'#e0504a',solenne:'#e0ad3c',meridian:'#2fb3a1',kestrel:'#f0802f',nyx:'#a274ee',ashgrove:'#5cc04c',synod:'#c3cde8'},cap=s=>s[0].toUpperCase()+s.slice(1);
+const M={"s":[["Concord",240,141,"",0,1,-1],["Fenrir",261,41,"varkas",0,0,0],["Mire",240,62,"varkas",0,0,0],["Umbra",223,45,"varkas",0,0,0],["Wyrm",234,30,"varkas",1,0,0],["Sable",390,68,"solenne",0,0,1],["Vesper",399,88,"solenne",1,0,1],["Dusk",369,97,"solenne",0,0,1],["Hesper",361,73,"solenne",0,0,1],["Galen",432,163,"meridian",1,0,2],["Halo",415,180,"kestrel",0,0,2],["Jorvik",393,166,"solenne",0,0,2],["Eridan",414,148,"meridian",0,0,2],["Bastille",299,227,"kestrel",0,0,3],["Aster",317,212,"kestrel",0,0,3],["Brume",339,225,"kestrel",1,0,3],["Xanth",318,242,"kestrel",0,0,3],["Marrow",167,212,"kestrel",0,0,4],["Nadir",185,225,"kestrel",0,0,4],["Lumen",165,244,"kestrel",0,0,4],["Tessar",145,227,"nyx",1,0,4],["Delphi",88,166,"ashgrove",0,0,5],["Quill",65,178,"ashgrove",0,0,5],["Corvus",48,162,"ashgrove",1,0,5],["Yarrow",68,147,"ashgrove",0,0,5],["Rhea",84,75,"synod",1,0,6],["Zenith",107,64,"ashgrove",0,0,6],["Pallas",121,86,"ashgrove",0,0,6],["Orrin",95,98,"ashgrove",0,0,6],["Aurum Gate",311,57,"solenne",0,0,-1],["Halcyon Gate",407,118,"solenne",0,0,-1],["Seraph Gate",366,196,"kestrel",0,0,-1],["Old Crown Gate",242,226,"kestrel",0,0,-1],["Lantern Gate",117,197,"ashgrove",0,0,-1],["Vigil Gate",82,123,"ashgrove",0,0,-1],["Orison Gate",172,66,"ashgrove",0,0,-1],["Threnody Gate",240,102,"varkas",0,0,-1],["Anchor Gate",317,154,"",0,0,-1],["Tollkeeper Gate",164,154,"",0,0,-1]],"l":[[4,1,0,-1],[1,2,0,-1],[2,3,0,-1],[3,4,0,-1],[8,5,0,-1],[5,6,0,-1],[6,7,0,-1],[7,8,0,-1],[12,9,0,-1],[9,10,0,-1],[10,11,0,-1],[11,12,0,-1],[13,14,0,-1],[14,15,0,-1],[15,16,0,-1],[16,13,0,-1],[20,17,0,-1],[17,18,0,-1],[18,19,0,-1],[19,20,0,-1],[23,24,0,-1],[24,21,0,-1],[21,22,0,-1],[22,23,0,-1],[25,26,0,-1],[26,27,0,-1],[27,28,0,-1],[28,25,0,-1],[1,8,1,29],[6,12,1,30],[11,15,1,31],[13,18,1,32],[20,21,1,33],[24,28,1,34],[27,3,1,35],[0,2,1,36],[0,11,1,37],[0,21,1,38],[1,29,0,-1],[29,8,0,-1],[6,30,0,-1],[30,12,0,-1],[11,31,0,-1],[31,15,0,-1],[13,32,0,-1],[32,18,0,-1],[20,33,0,-1],[33,21,0,-1],[24,34,0,-1],[34,28,0,-1],[27,35,0,-1],[35,3,0,-1],[0,36,0,-1],[36,2,0,-1],[0,37,0,-1],[37,11,0,-1],[0,38,0,-1],[38,21,0,-1]]};
+{let o='';let z=7;const rnd=()=>(z=z*16807%2147483647)/2147483647;
+for(let i=0;i<150;i++)o+=`<circle cx="${22+rnd()*440}" cy="${2+rnd()*272}" r="${.2+rnd()*.6}" fill="#f3e8da" opacity="${.2+rnd()*.5}"/>`;
+for(const[a,b,g]of M.l)if(!g){const p=M.s[a],q=M.s[b],same=p[3]&&p[3]===q[3];o+=`<path d="M${p[1]} ${p[2]}L${q[1]} ${q[2]}" stroke="${same?C[p[3]]:'#86687a'}" stroke-width="${same?2.4:1}" opacity=".75"/>`}
+for(const[n,x,y,w,h,k,c]of M.s){const f=w?C[w]:'#1c1018',s=w?'#1c1018':'#c3afa8';
+if(k)o+=`<circle cx="${x}" cy="${y}" r="13" fill="none" stroke="#f3e8da" stroke-width="1"/><circle cx="${x}" cy="${y}" r="8" fill="#f3e8da"/>`;
+else if(c<0)o+=`<path d="M${x} ${y-5}l5 5l-5 5l-5-5z" fill="${f}" stroke="${s}"/>`;
+else o+=(h?`<circle cx="${x}" cy="${y}" r="10" fill="none" stroke="${f}" stroke-width="1.3"/>`:'')+`<circle cx="${x}" cy="${y}" r="${h?7:4.8}" fill="${f}" stroke="${s}"/>`;
+}
+for(const[t,x,y]of[['Varkas',240,16],['Solenne',390,54],['Meridian',429,204],['Kestrel',318,262],['Nyx',137,250],['Ashgrove',62,202],['Synod',66,58],['Concord',276,136]])o+=`<text x="${x}" y="${y}">${t}</text>`;
+$('map').innerHTML=o}
+const T=[['ashgrove','David',299,10,4,55,12,'Treaties in force with three houses: done'],['solenne','John',200,7,0,47,12,'Give 15 fuel to gate repairs: done, three times over'],['kestrel','Nate',182,10,8,18,12,'Hold a system next to the capital: missed'],['varkas','Jason',83,5,0,12,5,'Hold 7 systems: missed, with 5'],['nyx','Charlie',57,1,1,10,9,'Hold a system next to the capital: missed'],['meridian','Jeff',55,2,2,9,1,'Finish with honour 8: missed, with 5'],['synod','Ryan',39,1,0,9,0,'Hold 2 systems in the Iron Marches: missed, never left home']];
+const heads=[...$('tab').rows[0].cells].map(c=>c.textContent);
+$('tab').tBodies[0].innerHTML=T.map(([h,p,...r])=>`<tr><td><i class="dot" style="background:${C[h]}"></i><b>${cap(h)}</b>, ${p}</td>${r.map((v,i)=>`<td data-l="${heads[i+1]}">${v}${i===4?' of 12':''}</td>`).join('')}</tr>`).join('');
+const K=['varkas','solenne','meridian','kestrel','nyx','ashgrove','synod'],D=[[0,0,0,0,0,0,0],[4,4,1,1,4,4,1],[9,9,5,5,9,9,2],[12,18,7,13,15,18,3],[22,34,11,20,23,37,7],[28,50,15,31,29,59,10],[39,66,19,43,36,94,14],[46,82,23,56,41,117,17],[53,98,27,70,54,142,21],[62,119,31,97,59,168,24],[69,133,45,135,63,192,28],[76,149,49,152,67,228,31],[83,200,55,182,57,299,39]];
+$('raw').innerHTML='<tr><th>Round</th>'+K.map(k=>`<th>${cap(k)}</th>`).join('')+'</tr>'+D.slice(1).map((r,i)=>`<tr><td>${i+1}</td>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('');
+const sv=$('chart'),top=['ashgrove','solenne','kestrel'];let X;
+const draw=()=>{const W=sv.clientWidth,H=360,l=34,r=118,t=12,b=34;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);const x=i=>l+(W-l-r)*i/12,y=v=>H-b-(H-t-b)*v/300;X={x,y,l,W,r};
+let o='';for(const v of[0,100,200,300])o+=`<path d="M${l} ${y(v)}H${W-r}" stroke="#533443"/><text x="${l-8}" y="${y(v)+5}" fill="#c3afa8" font-size="15" text-anchor="end">${v}</text>`;
+for(const i of[0,2,4,6,8,10,12])o+=`<text x="${x(i)}" y="${H-10}" fill="#c3afa8" font-size="15" text-anchor="middle">${i?i:'Start'}</text>`;
+const off={varkas:-10,nyx:-3,meridian:13,synod:20};
+[...K].sort((a,b)=>top.includes(a)-top.includes(b)).forEach(k=>{const j=K.indexOf(k),on=top.includes(k),v=D[12][j];o+=`<path d="M${D.map((d,i)=>x(i)+' '+y(d[j])).join('L')}" fill="none" stroke="${on?C[k]:'#927a86'}" stroke-width="${on?3:1.6}" stroke-linejoin="round"/><circle cx="${x(12)}" cy="${y(v)}" r="${on?5:3}" fill="${on?C[k]:'#927a86'}"/><text x="${x(12)+11}" y="${y(v)+5+(off[k]||0)}" fill="${on?'#f3e8da':'#c3afa8'}" font-size="${on?18:15}" font-weight="${on?700:600}">${cap(k)} ${v}</text>`});
+sv.innerHTML=o+'<path id="cur" stroke="#f3e8da" stroke-dasharray="3 4"/>'};
+const ro=new ResizeObserver(draw);ro.observe(sv);
+sv.addEventListener('pointermove',e=>{const i=Math.max(1,Math.min(12,Math.round((e.clientX-sv.getBoundingClientRect().left-X.l)/(X.W-X.l-X.r)*12)));$('cur').setAttribute('d',`M${X.x(i)} 12V326`);$('tip').textContent=`After round ${i}: `+K.map((k,j)=>[cap(k),D[i][j]]).sort((a,b)=>b[1]-a[1]).map(a=>a.join(' ')).join(', ')});
+$('bars').innerHTML=[['Tollkeeper',5,16],['Seraph',5,18],['Old Crown',5,21.5],['Vigil',6,19.5],['Anchor',6,19.5],['Seraph again',6,23],['Aurum',6,19],['Threnody',6,17.5],['Seraph, again',6,29.5]].map(([n,a,v],i)=>`<div class="gate"><span>${i+4}. ${n}</span><div class="track"><div class="fill" style="width:${v/34*100}%"></div><div class="need" style="left:${a/34*100}%"></div><span class="val" style="left:${v/34*100}%">${v}</span></div></div>`).join('');
+$('aw').innerHTML=[
+['The Golden Wrench','David, Ashgrove','Top contributor to all nine gate repairs, while denouncing the concept as propaganda. Conquest got the headlines. Plumbing got the crown.'],
+['The Conscientious Citizen','John, Solenne','Never once needed a reminder email. Ended with the largest navy in the galaxy, 35 squadrons, and fought no battles with it.'],
+['The Bounty Ledger','Nate, Kestrel','Eight victories and 28 squadrons destroyed for 12 lost, the best record of the war. Also the only commander to be beaten by an autopilot. Twice.'],
+['The Parade Medal','Jason, Varkas','Descendants of the Klingons, by their own account. Battles fought: zero. Jason twice sent the flagship to loom at the capital, and twice the steward quietly sent it home to guard a gate.'],
+['The Unkillable','Charlie, Nyx','Fought in 11 of the 15 battles, lost 28 squadrons, voted for its own embargo, and still holds its homeworld. A good day to die, repeatedly postponed.'],
+['Best Performance by a Houseplant','Jeff, Meridian','One round of orders, two carriers, and then eleven rounds of serene absence. Outscored by Nyx by only two points.'],
+['The Order of the Closed Door','Ryan, Synod','The holy fleet of the Ember Synod reached 33 squadrons and never left Rhea. Ashgrove took the other three systems in its region. The faithful still await a sign, or an order.'],
+['Employee of the War','The Concord steward','Ran up to three houses at a time, beat Kestrel twice, kept every treaty, and asked for nothing. We should be slightly worried.']
+].map(([a,b,c])=>`<div><h3>${a}</h3><p class="dim" style="margin:0 0 4px">${b}</p><p>${c}</p></div>`).join('');
+const Q=['In one sentence, how was it? Did you want to take your next turn, or did it feel like a chore?','How long did a typical turn take, and was a round every 12 hours too fast, too slow or about right?','If you missed rounds or stopped, what got in the way: time, confusion, the emails, or not much reason to come back?','Where were you confused or lost? Name the screen, the rule or the moment if you can.','The game introduced its parts gradually (gates in round 4, diplomacy in 6, home front in 8, council in 10). Did that help? Was anything too late or too early?','Did the fleet battles feel like your choices mattered? Did you watch the replays?','Did you talk or bargain with other players? What would have made you do it more?','Did it seem possible to catch the leader? When did you decide who was going to win?','What was your favourite moment, and what annoyed you most?','If David could change only one thing before the next game, what should it be?','Are you in for another? How many rounds, and how often?'];
+$('qs').innerHTML=Q.map(q=>`<li>${q}</li>`).join('');
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText('Gatekeepers feedback\n\n'+Q.map((q,i)=>`${i+1}. ${q}\n\n`).join('\n'));$('done').textContent='Copied. Paste into an email or text to David.'}catch{$('done').textContent='Copying was blocked. Select the questions above instead.'}};
+}</script></body></html>

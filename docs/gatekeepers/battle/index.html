@@ -359,10 +359,10 @@ const WEAPON_NAME = { pulse: 'pulse lasers', rail: 'railguns', torp: 'torpedoes'
 // range = preferred distance as a share of weapon range; dmg = damage multiplier; regen = shield recharge multiplier;
 // hold = wait in place until nothing is in range for 3 s; kite = back away from enemies that get close; focus = pull toward big targets.
 const DOCTRINES = {
-  advance:  { name: 'Advance', desc: 'Close to mid range. +10% damage.', range: 0.6, dmg: 1.1 },
-  hold:     { name: 'Hold the line', desc: 'Wait for them. +5% damage; shields recharge 2× faster.', range: 0.85, dmg: 1.05, regen: 2, hold: 1 },
-  skirmish: { name: 'Skirmish', desc: 'Stay at long range and back off. −5% damage (firing on the move).', range: 0.92, dmg: 0.95, kite: 1 },
-  decap:    { name: 'Decapitate', desc: 'Favour their biggest ships. +15% damage.', range: 0.6, dmg: 1.15, focus: 20 },
+  advance:  { name: 'Advance', desc: 'Close to mid range. +10% damage.', use: "A sound all-round choice, and the one for short-range ships such as corvettes.", range: 0.6, dmg: 1.1 },
+  hold:     { name: 'Hold the line', desc: 'Wait for them. +5% damage; shields recharge 2× faster.', use: "For shielded ships, and for carriers and destroyers that do their work from afar.", range: 0.85, dmg: 1.05, regen: 2, hold: 1 },
+  skirmish: { name: 'Skirmish', desc: 'Stay at long range and back off. −5% damage (firing on the move).', use: "For long-range ships such as destroyers, against slower or short-range fleets.", range: 0.92, dmg: 0.95, kite: 1 },
+  decap:    { name: 'Decapitate', desc: 'Favour their biggest ships. +15% damage.', use: "For when a rival's strength is in a few cruisers, carriers or house ships.", range: 0.6, dmg: 1.15, focus: 20 },
 };
 const RETREATS = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1, 'Never']];
 
@@ -835,11 +835,13 @@ function step(dt) {
 
 // ==== SFX START: synthesized sound effects (Web Audio, no sound files). Shared by both prototypes: edit it in ../fleet-battle/index.html, then run strategic-map/sync_sim.js. ====
 // Every sound is built from oscillators and filtered noise, so there is nothing to download.
-// Browsers only allow sound after the first click or key press, so the audio starts then.
+// Browsers only allow sound after the first click, tap or key press on a page, so the audio starts then. Nothing can
+// start it sooner: a page that wants sound to play by itself has to get that first click (see Sfx.wake).
+// The music is composed as it plays: slow pads, a low drone and scattered bells, with a pulse added during battles.
 const Sfx = (() => {
   let ac = null, master = null, noiseBuf = null, voices = 0;
-  let muted = false, vol = 0.6;
-  try { muted = localStorage.getItem('gk-sfx-muted') === '1'; const v = parseFloat(localStorage.getItem('gk-sfx-vol')); if (v >= 0 && v <= 1) vol = v; } catch (e) { /* no storage: defaults */ }
+  let muted = false, vol = 0.6, musicOn = true;
+  try { muted = localStorage.getItem('gk-sfx-muted') === '1'; const v = parseFloat(localStorage.getItem('gk-sfx-vol')); if (v >= 0 && v <= 1) vol = v; musicOn = localStorage.getItem('gk-music-off') !== '1'; } catch (e) { /* no storage: defaults */ }
   const last = {};
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -850,9 +852,70 @@ const Sfx = (() => {
       master = ac.createGain(); master.gain.value = muted ? 0 : vol; master.connect(comp);
       noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
       const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      music.start(comp);
     } catch (e) { ac = null; }
   }
-  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, init, { passive: true });
+  // On a phone, only the end of a tap counts as permission to play sound, so listen for that as well as the press
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, init, { passive: true, capture: true });
+  // ---------- Music ----------
+  const music = (() => {
+    let bus = null, wet = null, timer = 0, next = 0, beat = 0, bar = 0, mood = 'calm';
+    const LEVEL = 0.5, BAR = 9;                                    // seconds a chord lasts
+    const hz = n => 440 * Math.pow(2, (n - 69) / 12);              // MIDI note to frequency
+    // D minor, drifting: each chord is a bass note and the pad above it
+    const CHORDS = [[38, [57, 62, 65, 69, 76]], [34, [58, 62, 65, 69, 74]], [41, [57, 60, 65, 67, 72]], [36, [55, 60, 64, 67, 74]], [43, [58, 62, 67, 70, 74]], [33, [57, 60, 64, 67, 71]]];
+    const ORDER = [0, 1, 2, 3, 0, 4, 1, 5], BELLS = [74, 77, 79, 81, 84, 86, 89];
+    const target = () => musicOn && !document.hidden ? LEVEL * vol : 0;
+    const fade = secs => { if (bus) { const t = ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setTargetAtTime(target(), t, secs); } };
+    function voice(type, f, t, attack, hold, release, gain, cutoff, pan, send) {
+      const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), end = t + attack + hold + release;
+      o.type = type; o.frequency.value = f; o.detune.value = (Math.random() - 0.5) * 14;
+      lp.type = 'lowpass'; lp.frequency.setValueAtTime(cutoff * 0.5, t); lp.frequency.linearRampToValueAtTime(cutoff, t + attack + hold * 0.5); lp.frequency.linearRampToValueAtTime(cutoff * 0.4, end);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.setValueAtTime(gain, t + attack + hold); g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.connect(lp); lp.connect(g);
+      let tail = g;
+      if (ac.createStereoPanner) { tail = ac.createStereoPanner(); tail.pan.value = pan; g.connect(tail); }
+      tail.connect(bus); if (send) tail.connect(wet);
+      o.start(t); o.stop(end + 0.05); o.onended = () => { tail.disconnect(); g.disconnect(); };
+    }
+    function schedule() {
+      if (!ac || ac.state !== 'running' || !musicOn || document.hidden) return;
+      const t0 = ac.currentTime;
+      if (next < t0) { next = t0 + 0.1; beat = next; }
+      while (next < t0 + 1.5) {
+        const [bass, pad] = CHORDS[ORDER[bar % ORDER.length]], t = next;
+        voice('sine', hz(bass), t, 3, BAR - 3, 4, 0.16, 400, 0, false);
+        voice('triangle', hz(bass + 12), t, 4, BAR - 4, 4, 0.035, 500, 0, true);
+        pad.forEach((n, i) => voice('sawtooth', hz(n), t + i * 0.35, 3.5, BAR - 4, 5, 0.018, 900 + Math.random() * 500, (i - 2) * 0.35, true));
+        for (let i = 0; i < 5; i++) if (Math.random() < 0.6) {    // bells, scattered
+          const b = t + Math.random() * BAR, n = BELLS[Math.floor(Math.random() * BELLS.length)], p = Math.random() * 1.4 - 0.7;
+          voice('sine', hz(n), b, 0.01, 0.02, 2.6, 0.028, 4000, p, true);
+          voice('sine', hz(n) * 2.01, b, 0.01, 0, 1.2, 0.008, 6000, p, true);
+        }
+        next += BAR; bar++;
+      }
+      while (beat < t0 + 1.5) {                                    // the battle pulse
+        if (mood === 'battle' && beat >= t0) {
+          const root = CHORDS[ORDER[(bar + ORDER.length - 1) % ORDER.length]][0], k = Math.round(beat / 0.3) % 8;
+          voice('triangle', hz(root + (k === 3 || k === 6 ? 12 : 0)), beat, 0.01, 0.05, 0.2, k % 4 ? 0.05 : 0.09, 700, 0, false);
+        }
+        beat += 0.3;
+      }
+    }
+    return {
+      start(dest) {
+        bus = ac.createGain(); bus.gain.value = 0; bus.connect(dest);
+        const rev = ac.createConvolver(), len = Math.floor(ac.sampleRate * 3.5), ir = ac.createBuffer(2, len, ac.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+        rev.buffer = ir; wet = ac.createGain(); wet.gain.value = 0.5; wet.connect(rev); rev.connect(bus);
+        if (!timer) timer = setInterval(schedule, 400);
+        ac.addEventListener('statechange', schedule);
+        document.addEventListener('visibilitychange', () => { fade(0.4); schedule(); });
+        schedule(); fade(2);
+      },
+      fade, mood(m) { mood = m; },
+    };
+  })();
   const ready = () => ac && master && !muted && ac.state === 'running';
   const gap = (key, ms) => { const t = performance.now(); if (last[key] && t - last[key] < ms) return false; last[key] = t; return true; };
   function out(pan, gain, t0, dur, attack) {
@@ -924,19 +987,29 @@ const Sfx = (() => {
     battle(kind, x, arg) { if (ready() && voices <= 40 && S[kind]) try { S[kind](x == null ? 0 : (x / 240 - 1) * 0.7, arg); } catch (e) { /* optional */ } },
     get muted() { return muted; },
     get volume() { return vol; },
+    get musicOn() { return musicOn; },
+    toggleMusic() { musicOn = !musicOn; init(); music.fade(0.5); try { localStorage.setItem('gk-music-off', musicOn ? '0' : '1'); } catch (e) { /* fine */ } return musicOn; },
+    mood: m => music.mood(m),                                     // 'calm' or 'battle'
+    // Resolves to true if sound can play now without another click (or is switched off, so it doesn't matter)
+    async wake() {
+      if (muted && !musicOn) return true;
+      init();
+      if (ac && ac.state !== 'running') await Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 250))]);
+      return !ac || ac.state === 'running';
+    },
     toggle() { muted = !muted; init(); if (master) master.gain.value = muted ? 0 : vol; try { localStorage.setItem('gk-sfx-muted', muted ? '1' : '0'); } catch (e) { /* fine */ } return muted; },
-    setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (master && !muted) master.gain.value = vol; try { localStorage.setItem('gk-sfx-vol', String(vol)); } catch (e) { /* fine */ } },
+    setVolume(v) { vol = Math.max(0, Math.min(1, v)); if (master && !muted) master.gain.value = vol; music.fade(0.1); try { localStorage.setItem('gk-sfx-vol', String(vol)); } catch (e) { /* fine */ } },
   };
 })();
-// A small sound control: a mute button and a volume slider. Put <span class="sfxctl" id="sfxCtl"></span> in the page.
+// A small sound control: buttons for the effects and the music, and a volume slider. Put <span class="sfxctl" id="sfxCtl"></span> in the page.
 function mountSfxControl(el) {
   if (!el) return;
   const paint = () => {
-    el.innerHTML = `<button class="btn small" type="button" data-sfx="toggle" aria-pressed="${!Sfx.muted}" title="Sound effects">${Sfx.muted ? 'Sound: off' : 'Sound: on'}</button>`
-      + `<input type="range" min="0" max="100" step="5" value="${Math.round(Sfx.volume * 100)}" aria-label="Sound volume" data-sfx="vol" ${Sfx.muted ? 'disabled' : ''}>`;
+    el.innerHTML = `<button class="btn small" type="button" data-sfx="toggle" aria-pressed="${!Sfx.muted}" title="Sound effects">${Sfx.muted ? 'Sound: off' : 'Sound: on'}</button><button class="btn small" type="button" data-sfx="music" aria-pressed="${Sfx.musicOn}" title="Background music">${Sfx.musicOn ? 'Music: on' : 'Music: off'}</button>`
+      + `<input type="range" min="0" max="100" step="5" value="${Math.round(Sfx.volume * 100)}" aria-label="Volume" data-sfx="vol" ${Sfx.muted && !Sfx.musicOn ? 'disabled' : ''}>`;
   };
   paint();
-  el.addEventListener('click', e => { if (e.target.closest('[data-sfx="toggle"]')) { Sfx.toggle(); paint(); Sfx.play('select'); } });
+  el.addEventListener('click', e => { if (e.target.closest('[data-sfx="toggle"]')) { Sfx.toggle(); paint(); Sfx.play('select'); } if (e.target.closest('[data-sfx="music"]')) { Sfx.toggleMusic(); paint(); } });
   el.addEventListener('input', e => { if (e.target.dataset.sfx === 'vol') Sfx.setVolume(e.target.value / 100); });
   el.addEventListener('change', e => { if (e.target.dataset.sfx === 'vol') Sfx.play('boom', 0, 1); });
 }
@@ -1073,7 +1146,7 @@ function startBattle() {
   newBattle({ house: state.house, doctrine: state.doctrine, retreat: state.retreat, grid: state.grid }, state.enemy, state.seed);
   hideBanner();
   document.getElementById('recap').innerHTML = '<p class="muted">Battle in progress…</p>';
-  Sfx.play('engage');
+  Sfx.play('engage'); Sfx.mood('battle');
 }
 const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
@@ -1285,7 +1358,7 @@ function renderFormation() {
   $('meterfill').style.width = Math.min(100, used / max * 100) + '%';
 }
 function renderDoctrines() {
-  $('doctrines').innerHTML = Object.entries(DOCTRINES).map(([k, d]) => `<button class="doc" data-d="${k}" aria-pressed="${state.doctrine === k}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('');
+  $('doctrines').innerHTML = Object.entries(DOCTRINES).map(([k, d]) => `<button class="doc" data-d="${k}" aria-pressed="${state.doctrine === k}"><b>${d.name}</b><span>${d.desc} ${d.use}</span></button>`).join('');
   const noRet = HOUSES[state.house].noRetreat;
   $('retreat').innerHTML = RETREATS.map(([v, l]) => `<button data-r="${v}" aria-pressed="${(noRet ? 1 : state.retreat) === v}" ${noRet && v !== 1 ? 'disabled' : ''}>${l}</button>`).join('');
 }
@@ -1359,7 +1432,7 @@ function showResult() {
   ban.hidden = false;
   ban.style.animation = 'none'; void ban.offsetWidth; ban.style.animation = '';
   ban.style.color = win ? '#7fe0a0' : loss ? '#ff6b6b' : '#ffd166';
-  Sfx.play(win ? 'victory' : loss ? 'defeat' : 'stalemate');
+  Sfx.play(win ? 'victory' : loss ? 'defeat' : 'stalemate'); Sfx.mood('calm');
   ban.innerHTML = `<span>${win ? 'Victory' : loss ? 'Defeat' : 'Stalemate'}<small>${win ? 'You hold the system' : loss ? 'Survivors fall back' : 'Neither side gives ground'}</small></span>`;
   const rows = [0, 1].map(i => {
     const side = B.sides[i];
