@@ -216,7 +216,7 @@ footer { color: var(--muted); font-size: 13px; }
     </div>
     <div class="row"><span class="sfxctl" id="sfxCtl"></span><button class="btn small" id="howBtn">How to play</button></div>
   </header>
-  <p class="lead">Set your fleet's orders in four steps on the right, then watch it fight on its own. In the real game you set orders when it suits you and battles play out when the round resolves. Here you can practise: you only see the enemy's silhouettes until you have fought them once; after that, change your orders and rematch.</p>
+  <p class="lead">Set up your fleet in four steps on the right, then watch it fight on its own. In the real game you set up your fleets when it suits you and battles play out when the round resolves. Here you can practise: you only see the enemy's silhouettes until you have fought them once; after that, change your fleet and rematch.</p>
   <p class="lead" id="practiceNote" hidden><b>Practising a fleet from your game.</b> Your ships, formation and doctrine are loaded, and you can rearrange them or swap ships of the same total value. Pick an opponent in step 4. Rival fleets whose ships you can't see in the game are guesses here, and rematches and real dice differ, so treat a result as a hint, not a forecast.</p>
 
   <div class="layout">
@@ -256,7 +256,7 @@ footer { color: var(--muted); font-size: 13px; }
 
     <aside>
       <section class="card hot" aria-labelledby="h-orders">
-        <div class="row between"><h2 id="h-orders">Your orders</h2><span class="muted" id="ordLbl"></span></div>
+        <div class="row between"><h2 id="h-orders">Your fleet</h2><span class="muted" id="ordLbl"></span></div>
         <nav class="steps" id="steps" aria-label="Steps"></nav>
         <div class="stepbody">
           <div data-pane="house">
@@ -285,7 +285,7 @@ footer { color: var(--muted); font-size: 13px; }
             <p class="muted">An early retreat saves ships for later rounds but gives up the system. Nobody is ever knocked out of the game.</p>
           </div>
           <div data-pane="engage" hidden>
-            <div class="stepintro">Check your orders against what you know of the enemy, then engage. The battle plays on the screen to the left.</div>
+            <div class="stepintro">Check your fleet against what you know of the enemy, then engage. The battle plays on the screen to the left.</div>
             <h3>Opponent</h3>
             <div id="opponent" class="opponent"></div>
             <div class="summary" id="summary"></div>
@@ -297,16 +297,16 @@ footer { color: var(--muted); font-size: 13px; }
     </aside>
   </div>
 
-  <footer>Prototype for the Gatekeepers design draft. Every battle is a deterministic simulation: the same orders and the same seed always give the same result, so a server can run it once and every player watches the same replay. House abilities and house ships are first guesses at balance.</footer>
+  <footer>Prototype for the Gatekeepers design draft. Every battle is a deterministic simulation: the same fleets and the same seed always give the same result, so a server can run it once and every player watches the same replay. House abilities and house ships are first guesses at balance.</footer>
 </div>
 
 <dialog id="how" aria-labelledby="h-how"><div class="dlg">
   <h2 id="h-how">How to play</h2>
-  <p class="lead">You set orders ahead of time; the battle then fights itself. The same orders and the same dice always give the same battle.</p>
+  <p class="lead">You set up your fleet ahead of time; the battle then fights itself. The same fleets and the same dice always give the same battle.</p>
   <div class="howgrid">
     <section><h3>1 · House</h3><ul>
       <li>Each house has a battle ability and one ship nobody else can build.</li>
-      <li>Varkas is tough, Nyx sees enemy orders, the Synod never retreats, and so on.</li></ul></section>
+      <li>Varkas is tough, Nyx sees how the enemy is set up, the Synod never retreats, and so on.</li></ul></section>
     <section><h3>2 · Formation</h3><ul>
       <li>Nine slots: three lanes, each with rear, line and vanguard.</li>
       <li>The vanguard is shot first. Screen fragile ships behind sturdy ones.</li>
@@ -317,7 +317,7 @@ footer { color: var(--muted); font-size: 13px; }
     <section><h3>4 · Engage</h3><ul>
       <li>Choose the opponent's house and size: half, three-quarters, equal, one and a half or double your fleet. Size usually decides battles.</li>
       <li>Or press <b>Design the enemy fleet yourself</b> to set its house, ships, doctrine and retreat, for example to copy a rival you have seen.</li>
-      <li>Watch the battle, read the report, then change your orders.</li>
+      <li>Watch the battle, read the report, then change your fleet.</li>
       <li><b>Rematch</b> keeps the enemy and the dice, so only your choices change the result.</li>
       <li><b>New opponent</b> rolls a fresh enemy fleet you can't see yet.</li>
       <li>The battle report says which ships did the damage, and suggests what might work better.</li>
@@ -341,7 +341,7 @@ const HOUSES = {
   solenne:  { name: 'House Solenne', short: 'Solenne', tag: 'Gatewardens of the old court', pal: { dark: '#7c4f12', mid: '#d9a432', light: '#ffe39a' }, combat: '+60% shields, which also recharge twice as fast.', shMul: 1.6, regen: 2 },
   meridian: { name: 'Meridian Combine', short: 'Meridian', tag: 'Merchant princes', pal: { dark: '#0f5655', mid: '#24a796', light: '#8ff0dc' }, combat: '+2 fleet points to spend, but hulls are 15% weaker.', budget: 2, hpMul: 0.85 },
   kestrel:  { name: 'Kestrel Free Captains', short: 'Kestrel', tag: 'Privateers turned nobility', pal: { dark: '#7e3110', mid: '#e8742a', light: '#ffc07c' }, combat: '20% faster and harder to hit.', spd: 1.2, ev: 0.07 },
-  nyx:      { name: 'House Nyx', short: 'Nyx', tag: 'Spymasters', pal: { dark: '#3e1f74', mid: '#8b55dc', light: '#d4b0ff' }, combat: 'Sees enemy fleet orders before battle. Destroyers start cloaked.', intel: true, cloak: 9 },
+  nyx:      { name: 'House Nyx', short: 'Nyx', tag: 'Spymasters', pal: { dark: '#3e1f74', mid: '#8b55dc', light: '#d4b0ff' }, combat: 'Sees how enemy fleets are made up and will fight, before battle. Destroyers start cloaked.', intel: true, cloak: 9 },
   ashgrove: { name: 'Ashgrove Compact', short: 'Ashgrove', tag: 'Terraformers and colonists', pal: { dark: '#245c22', mid: '#4fb240', light: '#b6f08a' }, combat: 'Ships slowly repair their hulls during battle.', repair: 0.015 },
   synod:    { name: 'Ember Synod', short: 'Synod', tag: 'Zealous religious order', pal: { dark: '#4f5c8c', mid: '#c3cde8', light: '#ffffff' }, combat: 'Never retreats. Deals more damage as its ships fall.', noRetreat: true, zeal: 0.02 },
 };
@@ -1413,13 +1413,13 @@ function renderIntel() {
   let html = `<div class="housecard" style="border-color:${H_.pal.mid}"><b>${H_.name}</b><span class="muted">${H_.tag}. ${H_.combat}</span></div>`;
   if (known) {
     const counts = {}; ships.forEach(h => counts[h] = (counts[h] || 0) + 1);
-    html += `<p class="muted">${state.custom ? 'Your design.' : state.revealed ? 'Seen in battle.' : foeGuessed() ? 'Guessed ships:' : 'Your spies got their orders.'} ${pts} fleet points.</p>`;
+    html += `<p class="muted">${state.custom ? 'Your design.' : state.revealed ? 'Seen in battle.' : foeGuessed() ? 'Guessed ships:' : 'Your spies saw how it is set up.'} ${pts} fleet points.</p>`;
     html += `<div class="contacts">${Object.entries(counts).map(([h, n]) => `<span class="chip"><img alt="" src="${iconURL(E.house, h, 2)}">${n} × ${HULLS[h].name}</span>`).join('')}</div>`;
     html += `<p class="muted">Doctrine: <b style="color:var(--fg)">${DOCTRINES[E.doctrine].name}</b> · Retreat: <b style="color:var(--fg)">${E.retreat >= 1 ? 'never' : Math.round(E.retreat * 100) + '%'}</b></p>`;
   } else {
     const convoys = ships.filter(h => HULLS[h].disguise).length;
     const warPts = gridCost(E.grid.map(h => h && HULLS[h].disguise ? null : h));
-    html += `<p class="muted">Sensors show ${ships.length - convoys} warship squadrons, about ${Math.round(warPts / 4) * 4} fleet points${convoys ? `, plus ${convoys} trade convoy${convoys > 1 ? 's' : ''}` : ''}. Their make-up and orders are unknown until you fight them (or play House Nyx).</p>`;
+    html += `<p class="muted">Sensors show ${ships.length - convoys} warship squadrons, about ${Math.round(warPts / 4) * 4} fleet points${convoys ? `, plus ${convoys} trade convoy${convoys > 1 ? 's' : ''}` : ''}. Their make-up and doctrine are unknown until you fight them (or play House Nyx).</p>`;
   }
   if (foeGuessed()) html += `<p class="muted">A guess: the right house and size from your game, with invented ships. Only Nyx sees what a rival fleet is made of.</p>`;
   $('intel').innerHTML = html;
@@ -1451,7 +1451,7 @@ function renderSummary() {
       <li><b>${H_.name}</b>: ${esc(H_.combat)}</li>
       <li><b>${ships.length} squadrons</b>, ${used} of ${max} points${ships.length ? ': ' + Object.entries(counts).map(([h, n]) => n + ' × ' + HULLS[h].name).join(', ') : ''}</li>
       <li>Doctrine: <b>${DOCTRINES[state.doctrine].name}</b> · Retreat: <b>${(H_.noRetreat ? 1 : state.retreat) >= 1 ? 'never' : Math.round(state.retreat * 100) + '% losses'}</b></li>
-      <li>Enemy: <b>${HOUSES[E.house].name}</b>, ${known ? DOCTRINES[E.doctrine].name + ' doctrine (known)' : 'orders unknown'}</li>
+      <li>Enemy: <b>${HOUSES[E.house].name}</b>, ${known ? DOCTRINES[E.doctrine].name + ' doctrine (known)' : 'make-up and doctrine unknown'}</li>
     </ul>${warns.map(w => `<p class="warn">${w}</p>`).join('')}`;
   $('engage2').disabled = !ships.length || (battle && !battle.over);
 }
@@ -1526,7 +1526,7 @@ function showResult() {
     </tbody></table>
     ${whyHtml(B)}
     <ol class="log">${B.log.map(e => `<li><time>${fmt(e.t)}</time><span>${e.text}</span></li>`).join('') || '<li><time></time><span>No ships were lost.</span></li>'}</ol>
-    <p class="muted">The enemy's orders are now revealed above. Change yours and press Rematch: the enemy fleet and the dice stay the same, so only your choices change the result.</p>`;
+    <p class="muted">The enemy's fleet and doctrine are now revealed above. Change yours and press Rematch: the enemy fleet and the dice stay the same, so only your choices change the result.</p>`;
   renderIntel(); renderSummary();
   $('rematch').disabled = false;
   $('engage').disabled = false;
@@ -1674,7 +1674,7 @@ if (brought) {
 state.enemy = rollEnemy();
 setAccent(); renderHouses(); renderPalette(); renderFormation(); renderDoctrines(); renderIntel(); rebuildPreview(); renderSummary(); renderSteps(); renderOpponent();
 if (state.practice) $('practiceNote').hidden = false;
-$('recap').innerHTML = '<p class="muted">No battle yet. Set your orders, then press Engage.</p>';
+$('recap').innerHTML = '<p class="muted">No battle yet. Set up your fleet, then press Engage.</p>';
 const cheatHtml = CHEATS.map(([k, v]) => `<div class="cheat"><b>${k}</b>${v}</div>`).join('');
 $('cheats1').innerHTML = cheatHtml; $('cheats2').innerHTML = cheatHtml;
 mountSfxControl($('sfxCtl'));
