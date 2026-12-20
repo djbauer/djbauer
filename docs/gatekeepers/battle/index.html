@@ -271,6 +271,7 @@ footer { color: var(--muted); font-size: 13px; }
             <div class="row" style="display:grid;gap:6px">
               <div class="formation"><div class="colhead">Rear</div><div class="colhead">Line</div><div class="colhead">Vanguard ▸</div></div>
               <div class="formation" id="formation"></div>
+              <div class="row" id="fleetsize"></div>
               <div class="budget" id="budget"><div class="meter"><i id="meterfill"></i></div><b id="budgettxt"></b></div>
               <p class="muted" id="budgetmsg"></p>
             </div>
@@ -310,7 +311,7 @@ footer { color: var(--muted); font-size: 13px; }
     <section><h3>2 · Formation</h3><ul>
       <li>Nine slots: three lanes, each with rear, line and vanguard.</li>
       <li>The vanguard is shot first. Screen fragile ships behind sturdy ones.</li>
-      <li>Every hull costs points, and your fleet has a points budget.</li></ul></section>
+      <li>Every hull costs points (the same as its price in credits in the game). Choose your fleet's size above the formation: 24 points is the standard, or pick 16, 32, 40 or no limit beyond the nine places.</li></ul></section>
     <section><h3>3 · Doctrine and retreat</h3><ul>
       <li>Doctrine changes how ships fight (advance, hold, focus fire and so on).</li>
       <li>Retreat: when your losses reach this share, the fleet jumps out.</li></ul></section>
@@ -1176,10 +1177,16 @@ const state = {
   enemy: null, seed: 0, revealed: false, step: 'house', seen: new Set(['house']),
   foeHouse: '', foeScale: 1,   // the opponent: '' = any house; its size against a standard fleet
   practice: null,              // a fleet brought from the game (see readPractice): { budget, foes, foe }
-  custom: null, cbrush: 'corvette', // an enemy you design yourself: { house, grid, doctrine, retreat }
+  custom: null, cbrush: 'corvette', size: 24, // an enemy you design yourself: { house, grid, doctrine, retreat }
 };
 // Points you may spend: a standard budget, or in practice the value of the fleet you brought from the game
-const myBudget = () => state.practice ? state.practice.budget : budgetFor(state.house);
+// Fleet sizes to build to (0 = no limit beyond the 9 places). 24 is the standard the balance tests use; Meridian's
+// shipyards add 2 to any limit.
+const SIZES = [[16, '16'], [24, '24 (standard)'], [32, '32'], [40, '40'], [0, 'No limit']];
+const myBudget = () => state.practice ? state.practice.budget : !state.size ? Infinity : state.size + (HOUSES[state.house].budget || 0);
+const ofMax = (used, max) => max === Infinity ? `${used} points` : `${used} of ${max} points`;
+// What the enemy's size choice is measured against: your fleet's limit, or with no limit the fleet you have built
+const sizeBase = () => state.practice ? state.practice.budget : !state.size ? Math.max(gridCost(state.grid), 8) : state.size;
 const SCALES = [[0.5, '½'], [0.75, '¾'], [1, 'Equal'], [1.5, '1½×'], [2, '2×']];
 const STEPS = [['house', 'House'], ['formation', 'Formation'], ['doctrine', 'Doctrine'], ['engage', 'Engage']];
 const CHEATS = TIPS; // shared with the game page (engine/sim.js)
@@ -1397,8 +1404,10 @@ function renderFormation() {
   }
   $('formation').innerHTML = cells.join('');
   const used = gridCost(state.grid), max = myBudget();
-  $('budgettxt').textContent = used + ' / ' + max + ' pts';
-  $('meterfill').style.width = Math.min(100, used / max * 100) + '%';
+  $('budgettxt').textContent = max === Infinity ? used + ' pts' : used + ' / ' + max + ' pts';
+  $('meterfill').style.width = Math.min(100, used / (max === Infinity ? 45 : max) * 100) + '%';
+  $('fleetsize').innerHTML = state.practice ? `<span class="muted">Your fleet from the game: up to ${state.practice.budget} points.</span>`
+    : `<span class="muted">Fleet size</span><div class="seg" role="group" aria-label="Fleet size in points">${SIZES.map(([v, l]) => `<button data-size="${v}" aria-pressed="${state.size === v}">${l}</button>`).join('')}</div>`;
 }
 function renderDoctrines() {
   $('doctrines').innerHTML = Object.entries(DOCTRINES).map(([k, d]) => `<button class="doc" data-d="${k}" aria-pressed="${state.doctrine === k}"><b>${d.name}</b><span>${d.desc} ${d.use}</span></button>`).join('');
@@ -1437,7 +1446,7 @@ function renderSteps() {
   const prev = STEPS[i - 1], next = STEPS[i + 1];
   $('stepNav').innerHTML = `${prev ? `<button class="btn" data-goto="${prev[0]}">‹ ${prev[1]}</button>` : '<span></span>'}${next ? `<button class="btn primary" data-goto="${next[0]}">Next: ${next[1]} ›</button>` : '<span></span>'}`;
   const used = gridCost(state.grid), max = myBudget();
-  $('ordLbl').textContent = `${used} of ${max} points used`;
+  $('ordLbl').textContent = ofMax(used, max) + ' used';
 }
 function renderSummary() {
   const H_ = HOUSES[state.house], ships = state.grid.filter(Boolean), counts = {};
@@ -1445,11 +1454,11 @@ function renderSummary() {
   const used = gridCost(state.grid), max = myBudget(), E = state.enemy, known = state.revealed || H_.intel;
   const front = [2, 5, 8].filter(i => state.grid[i]).length, warns = [];
   if (!ships.length) warns.push('Your fleet is empty. Place some ships in step 2.');
-  else if (max - used >= 4) warns.push(`You have ${max - used} unspent points. A corvette costs ${HULLS.corvette.cost}.`);
+  else if (max !== Infinity && max - used >= 4) warns.push(`You have ${max - used} unspent points. A corvette costs ${HULLS.corvette.cost}.`);
   if (ships.length && !front) warns.push('Nothing in the vanguard column: your rear ships will be the ones shot first.');
   $('summary').innerHTML = `<ul>
       <li><b>${H_.name}</b>: ${esc(H_.combat)}</li>
-      <li><b>${ships.length} squadrons</b>, ${used} of ${max} points${ships.length ? ': ' + Object.entries(counts).map(([h, n]) => n + ' × ' + HULLS[h].name).join(', ') : ''}</li>
+      <li><b>${ships.length} squadrons</b>, ${ofMax(used, max)}${ships.length ? ': ' + Object.entries(counts).map(([h, n]) => n + ' × ' + HULLS[h].name).join(', ') : ''}</li>
       <li>Doctrine: <b>${DOCTRINES[state.doctrine].name}</b> · Retreat: <b>${(H_.noRetreat ? 1 : state.retreat) >= 1 ? 'never' : Math.round(state.retreat * 100) + '% losses'}</b></li>
       <li>Enemy: <b>${HOUSES[E.house].name}</b>, ${known ? DOCTRINES[E.doctrine].name + ' doctrine (known)' : 'make-up and doctrine unknown'}</li>
     </ul>${warns.map(w => `<p class="warn">${w}</p>`).join('')}`;
@@ -1572,6 +1581,9 @@ document.addEventListener('click', e => {
   else if (t.id === 'engage2' || t.id === 'rematch2') { if (gridCost(state.grid) > 0) { startBattle(); $('engage').disabled = true; $('rematch').disabled = true; syncButtons(); renderSummary(); $('cv').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
   else if (t.id === 'newfoe2') { state.custom = null; newOpponent(); Sfx.play('select'); }
   else if (t.dataset.foe != null) { state.custom = null; state.practice.foe = t.dataset.foe === '' ? null : +t.dataset.foe; newOpponent(true); Sfx.play('select'); }
+  else if (t.dataset.size != null && t.closest('#fleetsize')) {
+    state.size = +t.dataset.size; trimToBudget(); ordersChanged(); newOpponent(true); Sfx.play('select');
+  }
   else if (t.dataset.scale) { state.foeScale = +t.dataset.scale; newOpponent(true); Sfx.play('select'); }
   else if (t.matches('.cell')) {
     const i = +t.dataset.i, cur = state.grid[i];
@@ -1605,7 +1617,7 @@ function rollEnemy() {
   const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null;
   if (foe && foe.grid) return { house: foe.house, grid: foe.grid.slice(), doctrine: foe.doctrine || 'advance', retreat: foe.retreat ?? 0.5 };
   if (foe) return sizedFleet(foe.house, foe.n, mulberry32(state.seed ^ 0x51ed));
-  return makeEnemy(state.seed, { house: state.foeHouse || undefined, scale: state.foeScale, base: P ? P.budget : undefined });
+  return makeEnemy(state.seed, { house: state.foeHouse || undefined, scale: state.foeScale, base: sizeBase() });
 }
 const foeGuessed = () => { if (state.custom) return false; const P = state.practice, foe = P && P.foe != null ? P.foes[P.foe] : null; return !!foe && !foe.grid; };
 function newOpponent(sameSeed) {
