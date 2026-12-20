@@ -336,6 +336,18 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
 .dock { display: grid; gap: 5px; padding: 8px; background: #0d1229; border: 2px solid var(--line); }
 .dock.sel { border-color: var(--gold); }
 .dock .cell { height: 50px; }
+.dock .cell.fresh { border: 2px dashed var(--gold); background: #23210f; }
+.dock .cell.picked { border: 2px solid var(--gold); background: #4a3f12; }
+.dock .cell.over { border-color: var(--good); }
+.dock .cell small { color: var(--gold); font-size: 9px; }
+.dockhead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.places { display: grid; gap: 6px; }
+.place { border: 2px solid var(--line); background: var(--panel-2); }
+.place.open { border-color: #4a5aa8; background: transparent; }
+.placebtn { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 8px 10px; border: 0; background: none; }
+.placebtn:hover { background: #22306a; }
+.placebtn small { color: var(--muted); font-size: 13px; } .placebtn small b { color: var(--gold); font-weight: 500; }
+.placebody { display: grid; gap: 10px; padding: 4px 8px 10px; }
 .buildplan { display: grid; gap: 5px; padding: 8px 10px; background: #0c1129; border-left: 3px solid var(--gold); font-size: 14px; }
 .ledger td { vertical-align: top; text-align: left; }
 .ledger td:first-child { white-space: nowrap; }
@@ -436,8 +448,8 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
       <li>Table a motion: the one with the most influence behind it is next round's decree.</li>
       <li>Secretly send fuel to the failing gate (amber). Too little and it goes dark for good.</li></ul></section>
     <section><h3>2 · Fleets</h3><ul>
-      <li>You get <b>3 orders</b>: move a fleet one step, or build ships at a system you own.</li>
-      <li>Three parts: <b>Move</b>, <b>Build</b>, then <b>Organise</b> (free): formations, doctrines, and combining or splitting fleets in the same system.</li>
+      <li>You get <b>3 orders</b>: build ships at a system you own, or move a fleet one step.</li>
+      <li>Open a place to see its fleets. Click a ship type to build it, then put it, or any other ship there, wherever you like: in any place of any fleet. Arranging is free.</li>
       <li>You don't have to use every order. Early on there may not be enough to do; the panel says when nothing is left.</li>
       <li>Rival fleets in the same system fight automatically, using the formation and doctrine you set.</li>
       <li>Be the only fleet in a system at round's end to take it. Owned systems need 2+ squadrons (militia).</li></ul></section>
@@ -455,7 +467,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
       <li>The round report shows what happened, plays back your battles, and accounts for every credit.</li></ul></section>
     <section><h3>What happens when</h3><ol style="margin:0;padding-left:20px;display:grid;gap:3px;font-size:14px">
       <li>Envoys get your answers; fleets are reorganised.</li><li>Gifts and festivals.</li><li><b>Ships are built.</b></li><li><b>Fleets move</b>, all at once.</li><li><b>Battles</b>, then raids and captures.</li><li>The council votes.</li><li>The failing gate is saved, or goes dark.</li><li>Income arrives.</li><li>Treaties end, and new envoys set out.</li></ol></section>
-    <section style="grid-column:1/-1"><h3>Doctrines: how a fleet fights</h3><p class="muted">Set one for each fleet in step 2, part C. Rivals can't see which you chose (except Nyx). No doctrine is best overall; it depends on the ships.</p><ul id="howDocs"></ul>
+    <section style="grid-column:1/-1"><h3>Doctrines: how a fleet fights</h3><p class="muted">Set one for each fleet in step 2, with the button under its ships. Rivals can't see which you chose (except Nyx). No doctrine is best overall; it depends on the ships.</p><ul id="howDocs"></ul>
       <p class="muted"><b>Retreat</b> is the share of its value a fleet may lose before it breaks off. It loses the battle, but the survivors fall back to a neighbouring system. With nowhere to go, they are destroyed.</p></section>
   </div>
   <details><summary>More rules</summary><ul class="plain">
@@ -466,7 +478,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
     <li><b>Gates:</b> each gate has a station in the middle that can be held like a system (it yields 1 fuel). Crossing takes two moves, in and out. Entering a station costs a fuel toll, paid to whoever holds it. Trade partners cross free.</li>
     <li><b>Fog of war:</b> you only see fleets in and next to your systems and fleets.</li>
     <li><b>Nobody is knocked out:</b> a house with no systems can build at the Concord capital.</li>
-    <li><b>Building:</b> new ships stay where they are built, in a fleet that isn't leaving or as a new one. To send them with a departing fleet, choose that fleet under "These ships". They are built before it leaves. Ships that don't fit form a new fleet, which can move from the next round.</li>
+    <li><b>Building:</b> new ships (marked NEW) are built before fleets move, so they go wherever the fleet you put them in goes. A fleet made only of new ships can move from the next round.</li>
     <li><b>Missing a round:</b> a Concord steward plays it for you in your house's style, gently the first time and in full from the second (settings in "While you're away", under the map).</li>
     <li><b>Income:</b> the top bar shows what each resource will gain next round; hover over it, or see Your house, for where it comes from. Fuel only comes from fuel worlds (blue) and tolls paid to you.</li>
     <li><b>The map:</b> scroll or use + and − to zoom, drag to move around, Fit to see everything.</li>
@@ -1205,12 +1217,11 @@ function placeHull(grid, hull) {
 }
 // ---------- Organising fleets ----------
 // A house may rearrange its ships among its fleets in the same system, and split off new fleets, as a free change
-// (see applyFreeOrders). Ships built this round go where the build order says (`into`):
-//   nothing     a fleet here that is staying this round (the fullest with room), or else a new fleet
-//   a fleet id  that fleet, even if it has a move order: the new ships travel with it
-//   'new'       a new fleet
-//   'join'      the fullest fleet with room, moving or not (computer houses)
-// Ships that don't fit go to a staying fleet with room, or else a new fleet. A new fleet can't move until next round.
+// (see applyFreeOrders). A player's build order says exactly where each new ship goes: `slots` lists a fleet and a place in
+// its formation for every hull, so the fleet they see while planning is the fleet they get. A fleet id that doesn't exist
+// yet makes a new fleet, which can't move until next round; ships built into an existing fleet travel with it.
+// Without slots (computer houses and stewards), ships join the fullest fleet with room: any fleet if `into` is 'join',
+// otherwise only one that is staying. Whatever doesn't fit forms a new fleet.
 function newFleetName(g, h) {
   const used = new Set(g.fleets.filter(f => f.house === h).map(f => f.name));
   let n = 1; while (used.has(ordinal(n) + ' Fleet')) n++;
@@ -1229,40 +1240,32 @@ function mergeFleets(g, h) {
   }
   g.fleets = g.fleets.filter(f => f.house !== h || squads(f) > 0);
 }
-function buildTarget(g, h, sid, into, moving, made) {
-  const room = g.fleets.filter(f => f.house === h && f.sys === sid && squads(f) < slotsFor(h)).sort((a, b) => squads(b) - squads(a));
-  if (into === 'join') return room[0];
-  if (into === 'new') return room.find(f => made.has(f.id));
-  return room.find(f => f.id === into) || room.find(f => !moving.has(f.id));
+function buildTarget(g, h, a, moving) {
+  const room = g.fleets.filter(f => f.house === h && f.sys === a.sys && squads(f) < slotsFor(h)).sort((p, q) => squads(q) - squads(p));
+  return room.find(f => a.into === 'join' || !moving.has(f.id));
 }
-// Carries out one build order and returns [{ hull, fleet }], one for each squadron built.
-function runBuild(g, h, a, moving) {
-  const me = g.houses[h], out = [], made = new Set();
+// Carries out one build order and returns [{ hull, fleet }], one for each squadron built. `setup` is the player's fleet
+// settings (orders.fleets), for the doctrine and retreat of fleets that are entirely new.
+function runBuild(g, h, a, moving, setup) {
+  const me = g.houses[h], out = [], made = {};
   let rebate = -buildAdjust(h); // Meridian: credits off this order; Varkas: a surcharge (negative rebate) on the first hull
-  for (const hull of a.hulls || []) {
-    if (!hullsFor(h).includes(hull)) continue;
-    const price = Math.max(0, HULLS[hull].cost - rebate);
-    if (price > me.credits) continue;
-    let f = buildTarget(g, h, a.sys, a.into, moving, made);
+  (a.hulls || []).forEach((hull, k) => {
+    if (!hullsFor(h).includes(hull)) return;
+    const price = Math.max(0, HULLS[hull].cost - rebate), at = a.slots && a.slots[k];
+    if (price > me.credits) return;
+    let f = at ? made[at.f] || g.fleets.find(x => x.id === at.f && x.house === h && x.sys === a.sys) : buildTarget(g, h, a, moving);
     if (!f) {
-      const id = g.nextFleet++;
-      const doctrine = me.ai ? pick(Object.keys(DOCTRINES), rngFor(g, 'doc' + id)) : 'advance';
-      f = { id, house: h, sys: a.sys, name: newFleetName(g, h), grid: Array(9).fill(null), doctrine, retreat: h === 'synod' ? 1 : 0.5 };
-      g.fleets.push(f); made.add(id);
+      const id = g.nextFleet++, set = at && (setup || []).find(x => x.id === at.f) || {};
+      const doctrine = me.ai ? pick(Object.keys(DOCTRINES), rngFor(g, 'doc' + id)) : set.doctrine || 'advance';
+      f = { id, house: h, sys: a.sys, name: newFleetName(g, h), grid: Array(9).fill(null), doctrine, retreat: h === 'synod' ? 1 : set.retreat || 0.5 };
+      g.fleets.push(f); if (at) made[at.f] = f;
     }
-    if (placeHull(f.grid, hull)) { me.credits -= price; rebate = rebate > 0 ? rebate - (HULLS[hull].cost - price) : 0; out.push({ hull, fleet: f }); }
-  }
+    if (at && f.grid[at.i] === null) f.grid[at.i] = hull; else if (!placeHull(f.grid, hull)) return;
+    me.credits -= price; rebate = rebate > 0 ? rebate - (HULLS[hull].cost - price) : 0; out.push({ hull, fleet: f });
+  });
   return out;
 }
 const movingFleets = o => new Set((o.actions || []).filter(a => a.type === 'move').map(a => a.fleet));
-// What house h's build orders will do, worked out with the same code that resolves them (for the page):
-// { builds: [{ sys, placed: [{ hull, fleet }] }], fleets } with fleets as they will stand after building, before moving.
-function previewBuilds(g, h, o) {
-  const c = { ...g, fleets: clone(g.fleets.filter(f => f.house === h && squads(f) > 0)), nextFleet: 1000000, houses: { ...g.houses, [h]: { ...g.houses[h], credits: 1000000 } } };
-  const moving = movingFleets(o);
-  const builds = (o.actions || []).filter(a => a.type === 'build' && canBuildAt(g, h, a.sys)).map(a => ({ sys: a.sys, placed: runBuild(c, h, a, moving) }));
-  return { builds, fleets: c.fleets };
-}
 function strengthOf(g, h) { return g.fleets.filter(f => f.house === h).reduce((a, f) => a + fleetPts(f), 0); }
 function systemsOf(g, h) { return g.systems.filter(s => s.owner === h); }
 // Where a house may build: its own systems, or the Concord capital if it holds none (nobody is knocked out).
@@ -2353,6 +2356,7 @@ function applyFreeOrders(g, h, o) {
   const ids = {};
   for (const x of o.fleets || []) {
     let f = g.fleets.find(y => y.id === x.id && y.house === h);
+    if (f && f.id < 0) { f.id = g.nextFleet++; ids[x.id] = f.id; } // the single-player page keeps its new fleets in the game
     if (!f && x.id < 0 && Array.isArray(x.grid) && x.grid.some(Boolean) && g.systems[x.sys]) {
       f = { id: g.nextFleet++, house: h, sys: x.sys, name: newFleetName(g, h), grid: [], doctrine: 'advance', retreat: h === 'synod' ? 1 : 0.5 };
       g.fleets.push(f); ids[x.id] = f.id;
@@ -2365,7 +2369,8 @@ function applyFreeOrders(g, h, o) {
   g.fleets = g.fleets.filter(f => f.house !== h || squads(f) > 0);
   if (o.standing) g.houses[h].standing = { ...standingOf(g, h), ...o.standing };
   const real = id => ids[id] != null ? ids[id] : id;
-  return { ...o, actions: (o.actions || []).map(x => x.type === 'move' ? { ...x, fleet: real(x.fleet) } : x.type === 'build' && x.into != null ? { ...x, into: real(x.into) } : x) };
+  return { ...o, actions: (o.actions || []).map(x => x.type === 'move' ? { ...x, fleet: real(x.fleet) } : x.type === 'build' && x.slots ? { ...x, slots: x.slots.map(p => ({ f: real(p.f), i: p.i })) } : x),
+    fleets: (o.fleets || []).map(x => ({ ...x, id: real(x.id) })) };
 }
 function resolveRound(g, humanOrders) {
   const ev = [], reports = [], moves = [], round = g.round;
@@ -2442,7 +2447,7 @@ function resolveRound(g, humanOrders) {
   for (const h of hs) for (const a of orders[h].actions) if (a.type === 'build') {
     const sys = g.systems[a.sys];
     if (!canBuildAt(g, h, a.sys)) continue;
-    const built = runBuild(g, h, a, movingFleets(orders[h]));
+    const built = runBuild(g, h, a, movingFleets(orders[h]), orders[h].fleets);
     if (!built.length) continue;
     const by = new Map();
     for (const x of built) by.set(x.fleet.name, [...(by.get(x.fleet.name) || []), HULLS[x.hull].name]);
@@ -3686,60 +3691,115 @@ function councilHtml() {
       <details><summary>What each motion does</summary><dl class="motions">${Object.keys(DECREES).filter(k => k !== 'crusade' || h === 'synod').map(k => `<dt>${DECREE_LABEL[k]}</dt><dd>${esc(helpText(DECREE_HELP[k].what))} <i>Why:</i> ${esc(helpText(DECREE_HELP[k].why))}</dd>`).join('')}</dl></details>
     </div>`}`;
 }
-// Part C: every fleet of yours in the selected fleet's system, side by side. Ships move freely between them.
-// ui.pick is the ship picked up ({ f: fleet id, or 'new', i: slot }); ui.newAt is a system where an empty new fleet is open.
-const fleetsHere = sid => game.fleets.filter(f => f.house === human() && f.sys === sid && squads(f) > 0);
-function gridHtml(id, grid) {
-  return `<div class="formation">${grid.map((h, i) => `<button class="cell${h ? ' filled' : ''}${ui.pick && ui.pick.f === id && ui.pick.i === i ? ' picked' : ''}" data-cell="${i}" data-cf="${id}" aria-label="${id === 'new' ? 'New fleet' : ''} slot ${i + 1}${h ? ': ' + HULLS[h].name : ' (empty)'}">${h ? `<img alt="" src="${iconURL(human(), h)}"><span>${HULLS[h].name}</span>` : '·'}</button>`).join('')}</div>`;
+// ---------- Planning fleets ----------
+// While planning, a fleet shows its own ships and the ships being built into it. Its own ships are in fleet.grid; the new
+// ones are in that system's build order, where hulls[k] goes to slots[k] = { f: fleet id, i: place }. Both kinds are
+// moved about the same way. Fleets made while planning have negative ids; they get real ones when the round resolves.
+// ui.pick is the ship picked up ({ f, i }), and ui.openFleet a new fleet that is still empty.
+function planGrid(f) {
+  const cells = f.grid.map(h => h ? { h } : null), bo = buildOrderAt(f.sys);
+  if (bo) bo.slots.forEach((p, k) => { if (p.f === f.id) cells[p.i] = { h: bo.hulls[k], fresh: true, k }; });
+  return cells;
 }
-function fleetCard(f) {
-  const here = fleetsHere(f.sys), adding = ui.newAt === f.sys, many = here.length > 1 || adding, max = slotsFor(human());
-  const heads = '<div class="formation"><div class="colhead">Rear</div><div class="colhead">Line</div><div class="colhead">Vanguard ▸</div></div>';
-  const dock = x => { const mv = moveOrderFor(x.id); return `<div class="dock${x.id === f.id && many ? ' sel' : ''}">
-      <div class="row between"><b>${esc(x.name)}</b><span class="muted">${squads(x)} of ${max} squadrons · ${fleetPts(x)} pts</span></div>
-      ${gridHtml(x.id, x.grid)}
-      <div class="row">${mv ? `<span class="muted">Moving to <b style="color:var(--gold)">${esc(sysAt(mv.to).name)}</b></span>` : ''}
-        ${here.length > 1 && x.id !== f.id ? `<button class="btn small" data-merge="${x.id}" ${squads(f) >= max ? 'disabled' : ''}>${squads(f) + squads(x) > max ? `Move ${max - squads(f)} into` : 'Merge into'} ${esc(f.name)}</button>` : ''}</div></div>`; };
-  return `<div class="fleets" style="gap:8px">
-    <h3>Ships at ${esc(sysAt(f.sys).name)}</h3>
-    <p class="muted">Click a ship (it turns gold), then click a slot to put it there${many ? ', in this fleet or another one here' : ''}. If the slot is taken, the two swap. A fleet holds up to ${max} squadrons.${ui.fsaved ? ' <b style="color:var(--good)">Saved ✓ (no order used)</b>' : ''}</p>
-    ${heads}<div class="docklist">${here.map(dock).join('')}${adding ? `<div class="dock" style="border-style:dashed"><div class="row between"><b>A new fleet</b><button class="btn small" data-act="newfleetoff">Cancel</button></div>${gridHtml('new', Array(9).fill(null))}<span class="muted">Put a ship here to form it. It can move this round like any other fleet.</span></div>` : ''}</div>
-    ${!adding && here.some(x => squads(x) > 1) ? '<div class="row"><button class="btn small" data-act="newfleet">＋ Split off a new fleet</button></div>' : ''}
-    <h3>Doctrine: how ${esc(f.name)} fights</h3>
-    <div class="doctrines" role="group" aria-label="Doctrine">${Object.entries(DOCTRINES).map(([k, d]) => `<button data-doc="${k}" aria-pressed="${f.doctrine === k}"><b>${d.name}</b><span>${d.desc}<br>${d.use}</span></button>`).join('')}</div>
-    <h3>Retreat: when it breaks off</h3>
-    ${f.house === 'synod' ? '<p class="muted">Synod fleets never retreat.</p>' : `<div class="row"><div class="seg" role="group" aria-label="Retreat after losing">${RETREATS.map(([v, l]) => `<button data-ret="${v}" aria-pressed="${f.retreat === v}">${l}</button>`).join('')}</div></div>
-    <p class="muted">${f.retreat >= 1 ? 'It fights to the last ship.' : `Once it has lost ${Math.round(f.retreat * 100)}% of its value it loses the battle, and the survivors fall back to a neighbouring system.`}</p>`}
-  </div>`;
+const planned = f => planGrid(f).filter(Boolean).length;
+const fleetById = id => game.fleets.find(x => x.id === id && x.house === human());
+const fleetsHere = sid => game.fleets.filter(f => f.house === human() && f.sys === sid && (planned(f) > 0 || f.id === ui.openFleet));
+// The place a ship takes by itself: fast ships in front, carriers at the rear. −1 if the fleet is full.
+function usualPlace(f, hull) { const g = planGrid(f).map(c => c && c.h), was = g.slice(); return placeHull(g, hull) ? g.findIndex((x, i) => x !== was[i]) : -1; }
+function newFleet(sid) {
+  const like = fleetsHere(sid)[0] || { doctrine: 'advance', retreat: human() === 'synod' ? 1 : 0.5 };
+  const f = { id: Math.min(0, ...game.fleets.map(x => x.id)) - 1, house: human(), sys: sid, name: newFleetName(game, human()), grid: Array(9).fill(null), doctrine: like.doctrine, retreat: like.retreat };
+  game.fleets.push(f); ui.openFleet = f.id; ui.selFleet = f.id;
+  return f;
 }
-// Puts ships from slot a into slot b (swapping), where each is { f: fleet id or 'new', i: slot }
+// Swaps the contents of two places, in one fleet or two (a place may be empty)
 function swapShips(a, b) {
-  const sid = sysAt(game.fleets.find(x => x.id === ui.selFleet).sys).id;
-  const at = p => p.f === 'new' ? null : game.fleets.find(x => x.id === p.f);
-  const A = at(a), B0 = at(b), ship = p => { const f = at(p); return f ? f.grid[p.i] : null; };
-  if (!ship(a) && !ship(b)) return;
-  const make = () => {   // reuse a fleet here that has been emptied, or make a new one
-    const old = game.fleets.find(x => x.house === human() && x.sys === sid && !squads(x));
-    if (old) return old;
-    const id = online ? Math.min(0, ...game.fleets.map(x => x.id)) - 1 : game.nextFleet++, like = game.fleets.find(x => x.id === ui.selFleet);
-    const f = { id, house: human(), sys: sid, name: newFleetName(game, human()), grid: Array(9).fill(null), doctrine: like.doctrine, retreat: like.retreat };
-    game.fleets.push(f); return f;
-  };
-  const X = A || make(), Y = B0 || (b.f === 'new' && a.f === 'new' ? X : make());
-  [X.grid[a.i], Y.grid[b.i]] = [Y.grid[b.i], X.grid[a.i]];
-  if (!A || !B0) ui.newAt = null;
-  tidyFleets(sid);
+  const A = fleetById(a.f), B = fleetById(b.f); if (!A || !B || A.sys !== B.sys) return;
+  const ca = planGrid(A)[a.i], cb = planGrid(B)[b.i]; if (!ca && !cb) return;
+  if (ca && !ca.fresh) A.grid[a.i] = null;
+  if (cb && !cb.fresh) B.grid[b.i] = null;
+  const put = (c, f, i) => { if (!c) return; if (c.fresh) buildOrderAt(f.sys).slots[c.k] = { f: f.id, i }; else f.grid[i] = c.h; };
+  put(ca, B, b.i); put(cb, A, a.i);
 }
-// After ships change fleets: orders that name an emptied fleet go, and the selection moves to one that is still there
+// Gives a ship being built a place: in the selected fleet, or another one here with room, or a new one
+function placeNew(bo, hull) {
+  const here = fleetsHere(bo.sys), room = f => usualPlace(f, hull) >= 0;
+  const sel = here.find(f => f.id === ui.selFleet), f = sel && room(sel) ? sel : !sel && here.find(room) || newFleet(bo.sys);
+  bo.hulls.push(hull); bo.slots.push({ f: f.id, i: usualPlace(f, hull) });   // (the place is worked out before the ship is in it)
+  ui.selFleet = f.id;
+}
+function seatBuilds() {   // builds saved before ships had places
+  for (const bo of ui.orders.actions) if (bo.type === 'build' && !bo.slots) { const list = bo.hulls; bo.hulls = []; bo.slots = []; delete bo.into; for (const x of list) placeNew(bo, x); }
+}
+// After any change: drop fleets and orders that have become empty, and keep the selection on something that is there
 function tidyFleets(sid) {
-  const gone = new Set(game.fleets.filter(x => x.house === human() && !squads(x)).map(x => x.id));
-  const had = ui.orders.actions.length;
-  ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && gone.has(a.fleet)));
-  if (ui.orders.actions.length < had) toast('That fleet is now empty, so its move order was removed.');
-  for (const a of ui.orders.actions) if (a.type === 'build' && gone.has(a.into)) delete a.into;
-  if (!online) game.fleets = game.fleets.filter(x => !gone.has(x.id));
-  if (gone.has(ui.selFleet)) { const f = fleetsHere(sid)[0]; ui.selFleet = f ? f.id : null; }
-  ui.pick = null; ui.fsaved = true; visCache = null; Sfx.play('place'); save();
+  if (ui.openFleet && !(fleetById(ui.openFleet) && !planned(fleetById(ui.openFleet)))) ui.openFleet = null;
+  ui.orders.actions = ui.orders.actions.filter(a => a.type !== 'build' || a.hulls.length);
+  const still = ui.orders.actions.filter(a => a.type !== 'move' || (fleetById(a.fleet) && squads(fleetById(a.fleet)) > 0));
+  if (still.length < ui.orders.actions.length) toast('That fleet has no ships left that can move, so its move order was removed.');
+  ui.orders.actions = still;
+  // (a real fleet that has been emptied stays in the list, unseen: the orders have to say that it is empty now)
+  game.fleets = game.fleets.filter(f => f.house !== human() || f.id > 0 || planned(f) > 0 || f.id === ui.openFleet);
+  const here = sid == null ? [] : fleetsHere(sid);
+  if (here.length && !here.some(f => f.id === ui.selFleet)) ui.selFleet = here[0].id;
+  ui.pick = null; visCache = null; save();
+}
+// This round's orders as the rules want them: the choices, and how every fleet is arranged
+function planOrders() {
+  const o = JSON.parse(JSON.stringify(ui.orders)), used = new Set(o.actions.flatMap(a => a.slots || []).map(p => p.f));
+  o.fleets = game.fleets.filter(f => f.house === human() && (f.id > 0 || squads(f) > 0 || used.has(f.id))).map(f => ({ id: f.id, ...(f.id < 0 ? { sys: f.sys } : {}), grid: f.grid, doctrine: f.doctrine, retreat: f.retreat }));
+  o.standing = me().standing || null;
+  return o;
+}
+
+// ---------- Step 2: fleets, place by place ----------
+function dockHtml(f, here, canBuild) {
+  const mv = moveOrderFor(f.id), sel = f.id === ui.selFleet, many = here.length > 1, max = slotsFor(human()), n = planned(f), cells = planGrid(f), active = ui.mode === 'move' && sel;
+  const into = here.find(x => x.id === ui.selFleet), room = into ? max - planned(into) : 0;
+  const pick = ui.pick && ui.pick.f === f.id ? cells[ui.pick.i] : null;
+  const move = mv ? `<span>Moving to <b style="color:var(--gold)">${esc(sysAt(mv.to).name)}</b></span><button class="btn small" data-mvfleet="${f.id}">Change</button><button class="btn small" data-unmove="${f.id}">Stay</button>`
+    : squads(f) ? `<button class="btn small ${active ? '' : 'primary'}" data-mvfleet="${f.id}">${active ? 'Choosing…' : 'Move…'}</button>` : `<span class="muted">${n ? 'All its ships are new, so it can move from next round.' : 'Put ships here, from another fleet or newly built.'}</span>`;
+  return `<div class="dock${sel && many ? ' sel' : ''}">
+    <button class="dockhead" data-dock="${f.id}" aria-pressed="${sel}" title="${many ? 'Select this fleet: new ships join it' : ''}"><b>${esc(f.name)}</b><span class="muted">${sel && many && canBuild ? 'new ships join here · ' : ''}${n} of ${max}</span></button>
+    <div class="formation">${cells.map((c, i) => `<button class="cell${c ? ' filled' : ''}${c && c.fresh ? ' fresh' : ''}${ui.pick && ui.pick.f === f.id && ui.pick.i === i ? ' picked' : ''}" data-cell="${i}" data-cf="${f.id}"${c ? ' draggable="true"' : ''} aria-label="${esc(f.name)}, place ${i + 1}${c ? ': ' + HULLS[c.h].name + (c.fresh ? ', being built' : '') : ' (empty)'}">${c ? `<img alt="" draggable="false" src="${iconURL(human(), c.h)}"><span>${HULLS[c.h].name}${c.fresh ? ' <small>NEW</small>' : ''}</span>` : '·'}</button>`).join('')}</div>
+    ${pick ? `<div class="row between"><span class="muted">${HULLS[pick.h].name} picked up: click where it should go.</span>${pick.fresh ? `<button class="btn small" data-unship="${pick.k}">Don't build it</button>` : ''}</div>` : ''}
+    <div class="row">${move}</div>
+    ${active ? destsHtml(f) : ''}
+    <div class="row">${many && !sel && n && into && planned(into) ? `<button class="btn small" data-merge="${f.id}" ${room ? '' : 'disabled'}>${room && n > room ? `Move ${room} into` : 'Merge into'} ${esc(into ? into.name : '')}</button>` : ''}
+      <button class="btn small" data-howfight="${f.id}" aria-expanded="${ui.fight === f.id}">${DOCTRINES[f.doctrine].name} · ${f.retreat >= 1 ? 'never retreats' : 'retreats at ' + Math.round(f.retreat * 100) + '%'} ${ui.fight === f.id ? '▴' : '▾'}</button>${!n ? `<button class="btn small" data-act="newfleetoff">Cancel new fleet</button>` : ''}</div>
+    ${ui.fight === f.id ? fightHtml(f) : ''}</div>`;
+}
+function fightHtml(f) {
+  return `<h3>Doctrine: how it fights</h3>
+    <div class="doctrines" role="group" aria-label="Doctrine">${Object.entries(DOCTRINES).map(([k, d]) => `<button data-doc="${k}" data-df="${f.id}" aria-pressed="${f.doctrine === k}"><b>${d.name}</b><span>${d.desc}<br>${d.use}</span></button>`).join('')}</div>
+    <h3>Retreat: when it breaks off</h3>
+    ${f.house === 'synod' ? '<p class="muted">Synod fleets never retreat.</p>' : `<div class="row"><div class="seg" role="group" aria-label="Retreat after losing">${RETREATS.map(([v, l]) => `<button data-ret="${v}" data-df="${f.id}" aria-pressed="${f.retreat === v}">${l}</button>`).join('')}</div></div>
+    <p class="muted">${f.retreat >= 1 ? 'It fights to the last ship.' : `Once it has lost ${Math.round(f.retreat * 100)}% of its value it loses the battle, and the survivors fall back to a neighbouring system.`}</p>`}`;
+}
+function buildHtml(sid) {
+  const s = sysAt(sid), h = human(), bo = buildOrderAt(sid), cost = bo ? buildCost(h, bo.hulls) : 0, extra = x => buildCost(h, [...(bo ? bo.hulls : []), x]) - cost, left = Math.max(0, proj().c);
+  const why = x => extra(x) > proj().c ? `costs ${extra(x)} credits, and you have ${left} left` : !bo && ordersLeft() <= 0 ? 'no orders left' : '';
+  return `<div><h3>Build at ${esc(s.name)} ${bo ? `(${cost} credits)` : '(1 order, however many ships)'}</h3></div>
+    ${s.capital ? '<p class="muted">You hold no systems, so the Concord lets you commission ships here. Fleets at the capital are safe: no battles are allowed.</p>' : ''}
+    <div class="palette">${hullsFor(h).map(x => `<button class="hullbtn${HULLS[x].house ? ' unique' : ''}${why(x) ? ' off' : ''}" data-build="${x}" aria-disabled="${!!why(x)}" title="${esc(HULLS[x].role)}${why(x) ? ' (' + why(x) + ')' : ''}"><img alt="" src="${iconURL(h, x)}"><span>${HULLS[x].name}</span><span class="cost">${HULLS[x].cost} cr</span></button>`).join('')}</div>
+    <div class="row between"><span class="muted">Credits left: <b style="color:var(--fg)">${left}</b>.${h === 'meridian' ? ` Your shipyards take ${RULES.TWIST.shipyard} off every build order.` : h === 'varkas' ? ` Your armour adds ${RULES.TWIST.armourCost} to every build order.` : ''}</span>${bo ? '<button class="btn small" data-act="unbuild">Build nothing here</button>' : ''}</div>`;
+}
+function placeHtml(sid) {
+  const s = sysAt(sid), here = fleetsHere(sid), open = ui.sel === sid, bo = buildOrderAt(sid), yard = canBuildAt(game, human(), sid);
+  const line = here.map(f => { const mv = moveOrderFor(f.id); return `${esc(f.name)} (${planned(f)})${mv ? ` <b>→ ${esc(sysAt(mv.to).name)}</b>` : ''}`; }).join(' · ') || 'No fleet here';
+  return `<section class="place${open ? ' open' : ''}"><button class="placebtn" data-place="${sid}" aria-expanded="${open}"><span><b>${esc(s.name)}</b><br><small>${line}</small></span><small>${bo ? `<b>building ${bo.hulls.length}</b>` : ''} ${open ? '▴' : '▾'}</small></button>
+    ${open ? `<div class="placebody">${here.length ? '<div class="formation"><div class="colhead">Rear</div><div class="colhead">Line</div><div class="colhead">Vanguard ▸</div></div>' : ''}
+      ${here.map(f => dockHtml(f, here, yard)).join('')}
+      ${here.some(f => planned(f) > 1) && !here.some(f => f.id === ui.openFleet) ? '<div class="row"><button class="btn small" data-act="newfleet">＋ New fleet</button></div>' : ''}
+      ${yard ? buildHtml(sid) : ''}</div>` : ''}</section>`;
+}
+function fleetsHtml() {
+  const h = human(), home = me().home, all = game.systems.map(s => s.id).sort((a, b) => (b === home) - (a === home) || a - b);
+  const places = all.filter(id => fleetsHere(id).length || buildOrderAt(id) || (id === ui.sel && canBuildAt(game, h, id))), yards = all.filter(id => canBuildAt(game, h, id) && !places.includes(id));
+  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b>: building at a system (any number of ships) or moving a fleet uses one each${on('diplomacy') ? ', as do gifts and governing' : ''}. Arranging ships is <b>free</b>. Click or drag a ship to put it anywhere in a fleet, or in another fleet there. New ships are built before fleets move, so they go wherever their fleet goes.</div>
+    <div><h3>Your orders</h3>${ordersHtml()}</div>
+    <div class="places">${places.map(placeHtml).join('') || '<p class="muted">You have no fleets. Pick a system below to build one.</p>'}</div>
+    ${yards.length ? `<div class="row"><span class="muted">${places.length ? 'You can also build at' : 'Build at'}</span>${yards.map(id => `<button class="btn small" data-place="${id}">${esc(sysAt(id).name)}</button>`).join('')}</div>` : ''}`;
 }
 function renderSel() {
   if (ui.sel == null) { $('selCard').innerHTML = '<p class="muted">Click a system on the map. Your home system has a ring in your colours.</p>'; return; }
@@ -3757,38 +3817,9 @@ function renderSel() {
   if (canBuildAt(game, h, s.id)) html += `<div class="row"><button class="btn small" data-yard="${s.id}">Build ships here</button><span class="muted">(step 2, Fleets)</span></div>`;
   $('selCard').innerHTML = html;
 }
-// What will happen to the ships ordered at this system, in words, from the same code that resolves the round
-function buildPlan(sid) {
-  const pre = previewBuilds(game, human(), ui.orders), b = pre.builds.find(x => x.sys === sid);
-  const by = new Map(); if (b) for (const x of b.placed) by.set(x.fleet, (by.get(x.fleet) || 0) + 1);
-  return [...by].map(([f, n]) => ({ f, n, fresh: !game.fleets.some(x => x.id === f.id && squads(x) > 0), mv: moveOrderFor(f.id) }));
-}
-function buildPlanHtml(sid) {
-  const name = esc(sysAt(sid).name), ship = n => n === 1 ? '1 squadron' : n + ' squadrons';
-  return `<div class="buildplan">${buildPlan(sid).map(({ f, n, fresh, mv }) => `<span>${fresh ? `${ship(n)} will form a new fleet, the <b>${esc(f.name)}</b>, and wait at ${name}.` : `${ship(n)} will join the <b>${esc(f.name)}</b>, making ${squads(f)} of ${slotsFor(human())}${mv ? `, and <b>leave with it for ${esc(sysAt(mv.to).name)}</b> this round` : `, and wait at ${name}`}.`} ${icons(human(), f.grid)}</span>`).join('')}
-    <small class="muted">Ships are built first, then fleets move, then battles are fought. Each new ship takes its usual place in the formation (fast ships in front, carriers at the rear); you can rearrange them next round.</small></div>`;
-}
-function buildHtml(sid) {
-  const s = sysAt(sid), h = human();
-  let html = '';
-  {
-    const bo = buildOrderAt(s.id), cost = bo ? buildCost(h, bo.hulls) : 0, extra = x => buildCost(h, [...(bo ? bo.hulls : []), x]) - cost;
-    if (s.capital) html += '<p class="muted">You hold no systems, so the Concord lets you commission ships here. Fleets at the capital are safe: no battles are allowed.</p>';
-    const here = fleetsHere(s.id), noOrder = !bo && ordersLeft() <= 0;
-    const why = x => extra(x) > proj().c ? `costs ${extra(x)} credits, and you have ${Math.max(0, proj().c)} left` : noOrder ? 'no orders left' : '';
-    html += `<h3>Build at ${esc(s.name)} ${bo ? '' : '(1 order)'}</h3>
-      <div class="palette">${hullsFor(h).map(x => `<button class="hullbtn${HULLS[x].house ? ' unique' : ''}${why(x) ? ' off' : ''}" data-build="${x}" aria-disabled="${!!why(x)}" title="${esc(HULLS[x].role)}${why(x) ? ' (' + why(x) + ')' : ''}"><img alt="" src="${iconURL(h, x)}"><span>${HULLS[x].name}</span><span class="cost">${HULLS[x].cost} cr</span></button>`).join('')}</div>
-      ${bo && bo.hulls.length ? `<div class="row between"><span>${icons(h, bo.hulls)}<span class="muted"> ${cost} credits</span></span><button class="btn small" data-act="unbuild">Clear</button></div>
-      <label class="row"><b style="font-size:13px">These ships</b><select data-into="${s.id}"><option value="">stay here${here.some(f => !moveOrderFor(f.id) && squads(f) < slotsFor(h)) ? ', in a fleet with room' : ' as a new fleet'}</option>${here.map(f => `<option value="${f.id}"${bo.into === f.id ? ' selected' : ''}>join ${esc(f.name)} (${squads(f)} of ${slotsFor(h)}${moveOrderFor(f.id) ? ', leaving for ' + esc(sysAt(moveOrderFor(f.id).to).name) : ''})</option>`).join('')}<option value="new"${bo.into === 'new' ? ' selected' : ''}>form a new fleet here</option></select></label>
-      ${buildPlanHtml(s.id)}` : '<p class="muted">Pick ships, then choose whether they join a fleet here or form a new one.</p>'}
-      <p class="muted">Credits left this round: <b style="color:var(--fg)">${Math.max(0, proj().c)}</b>. Greyed-out ships cost more than that.</p>
-      ${h === 'meridian' ? `<p class="muted">Your shipyards take ${RULES.TWIST.shipyard} credits off every build order.</p>` : h === 'varkas' ? `<p class="muted">Your heavy armour adds ${RULES.TWIST.armourCost} credit to every build order.</p>` : ''}`;
-  }
-  return html;
-}
 function actionText(a) {
   if (a.type === 'move') { const f = game.fleets.find(x => x.id === a.fleet), mv = canMove(game, f, a.to); return `Move ${esc(f.name)} to ${esc(sysAt(a.to).name)}${mv.toll ? ` (toll ${mv.toll} fuel${mv.payee ? ' to ' + hname(mv.payee) : ''})` : ''}`; }
-  if (a.type === 'build') return `Build at ${esc(sysAt(a.sys).name)}: ${a.hulls.map(h => HULLS[h].name).join(', ')} (${buildCost(human(), a.hulls)} cr${human() === 'meridian' ? ' after your shipyard discount' : human() === 'varkas' ? ' with your armour surcharge' : ''})${a.hulls.length ? `<br><small class="muted">${buildPlan(a.sys).map(x => x.fresh ? `${x.n} in a new fleet` : `${x.n} to ${esc(x.f.name)}${x.mv ? ', leaving for ' + esc(sysAt(x.mv.to).name) : ''}`).join('; ')}</small>` : ''}`;
+  if (a.type === 'build') return `Build at ${esc(sysAt(a.sys).name)}: ${a.hulls.map(h => HULLS[h].name).join(', ')} (${buildCost(human(), a.hulls)} cr${human() === 'meridian' ? ' after your shipyard discount' : human() === 'varkas' ? ' with your armour surcharge' : ''})${a.hulls.length ? `<br><small class="muted">${[...new Set(a.slots.map(p => p.f))].map(id => { const f = fleetById(id), mv = moveOrderFor(id), n = a.slots.filter(p => p.f === id).length; return `${n} in ${f ? esc(f.name) : 'a new fleet'}${mv ? ', leaving for ' + esc(sysAt(mv.to).name) : ''}`; }).join('; ')}</small>` : ''}`;
   if (a.type === 'send') return `Send ${a.amt} ${a.res} to ${hname(a.to)}`;
   if (a.type === 'govern') return a.kind === 'festival' ? `Hold a festival (${RULES.MANDATE.festival} credits, +1 mandate)` : human() === 'synod' ? 'Preach sermons (+1 mandate)' : `Make a proclamation (${RULES.MANDATE.proclaim} influence, +1 mandate)`;
 }
@@ -3809,13 +3840,15 @@ function ideasText(x) {
   if (!x.done) return 'You could still ' + orList([x.fleets.length ? 'move ' + orList(x.fleets.slice(0, 3).map(f => esc(f.name))) : '', x.yards.length ? 'build at ' + orList(x.yards.slice(0, 3).map(y => esc(y.name))) : ''].filter(Boolean)) + '. Holding still is fine too.';
   return `<b>Nothing is left to do here:</b> every fleet and shipyard has its orders, or can't act this round. You don't need to use ${x.left === 1 ? 'the last order' : 'the other ' + x.left + ' orders'}.${x.extras.length ? ' If you want to, you could still ' + orList(x.extras) + '.' : ''}`;
 }
+// Orders in the order they resolve, each with its place in the list they are stored in
+const RESOLVES = ['send', 'govern', 'build', 'move'];
+const inOrder = list => list.map((a, i) => [a, i]).sort((x, y) => RESOLVES.indexOf(x[0].type) - RESOLVES.indexOf(y[0].type) || x[1] - y[1]);
 function ordersHtml() {
-  const items = ui.orders.actions.map((a, i) => `<li><span class="n">${i + 1}</span><span>${actionText(a)}</span><button class="btn small" data-rm="${i}" aria-label="Remove order">✕</button></li>`);
+  const items = inOrder(ui.orders.actions).map(([a, i], n) => `<li><span class="n">${n + 1}</span><span>${actionText(a)}</span><button class="btn small" data-rm="${i}" aria-label="Remove order">✕</button></li>`);
   const x = orderIdeas();
   for (let i = ui.orders.actions.length; i < ordersFor(game, human()); i++) items.push(`<li class="empty"><span class="n">${i + 1}</span><span>${x.done ? 'Not needed this round' : 'Free order slot'}</span><span></span></li>`);
   return `${mlevel(game, human()) === 'revolt' ? '<p class="muted" style="color:var(--bad)">Your house is in revolt: you have only 2 orders this round.</p>' : ''}<ol class="orders">${items.join('')}</ol>${x.left > 0 ? `<p class="${x.done ? 'goodnote' : 'muted'}" style="margin-top:8px">${ideasText(x)}</p>` : ''}`;
 }
-const FSUB = [['move', 'A · Move'], ['build', 'B · Build'], ['formation', 'C · Organise (free)']];
 // The toll this fleet would pay to reach `to`, and whether this round's fuel covers it
 function moveCheck(f, to) {
   const mv = canMove(game, f, to);
@@ -3842,38 +3875,6 @@ function destsHtml(f) {
       others.length ? `<span style="color:var(--bad)">${others.map(x => HOUSES[x.house].short).join(', ')} fleet here: battle</span>` : seen ? '' : 'out of sight'].filter(Boolean);
     return `<button class="dest" data-moveto="${n}" ${mc.ok ? '' : 'disabled'}><span><b>${esc(s.name)}</b><br><small>${bits.join(' · ')}</small></span><small>${!mc.ok ? '' : mc.afford ? 'Go' : '<span style="color:var(--bad)">Not enough fuel</span>'}</small></button>`;
   }).join('')}</div><p class="muted" style="margin-left:20px">Or click a system ringed in green on the map. <button class="btn small" data-act="move">Cancel</button></p>`;
-}
-function fleetsHtml() {
-  const h = human(), mine = game.fleets.filter(f => f.house === h && squads(f) > 0);
-  if (ui.fsub === 'formation' && mine.length && !mine.some(f => f.id === ui.selFleet)) ui.selFleet = mine[0].id;
-  const sel = game.fleets.find(f => f.id === ui.selFleet && f.house === h && squads(f) > 0);
-  const yards = game.systems.filter(s => canBuildAt(game, h, s.id));
-  const bs = ui.sel != null && canBuildAt(game, h, ui.sel) ? ui.sel : null;
-  const sub = ui.fsub || 'move';
-  const moves = ui.orders.actions.filter(a => a.type === 'move').length, builds = ui.orders.actions.filter(a => a.type === 'build' && a.hulls.length).length;
-  const tabs = `<div class="substeps" role="group" aria-label="Fleet orders">${FSUB.map(([k, l]) => `<button data-fsub="${k}" aria-pressed="${sub === k}">${l}${k === 'move' && moves ? ` <span class="ok">${moves}</span>` : k === 'build' && builds ? ' <span class="ok">✓</span>' : ''}</button>`).join('')}</div>`;
-  let body = '';
-  if (sub === 'move') {
-    body = `<p class="muted">Moving a fleet one step along a lane uses <b>1 order</b>. Crossing a gate takes two moves: into its station, then out. Entering the station costs a fuel toll, paid to whoever holds it. Fleets that end the round with a rival fight it.</p>
-      ${mine.length ? mine.map(f => {
-        const mv = moveOrderFor(f.id), active = ui.mode === 'move' && ui.selFleet === f.id;
-        return `<div class="mvrow${active ? ' active' : ''}"><img alt="" src="${iconURL(h, topHull(f))}"><span><b>${esc(f.name)}</b> <small class="muted">at ${esc(sysAt(f.sys).name)} · ${sq(f)}</small><br><small>${mv ? `<span style="color:var(--gold)">Moving to ${esc(sysAt(mv.to).name)}</span>` : '<span class="muted">Holding position</span>'}</small></span>
-          <span class="row">${mv ? `<button class="btn small" data-mvfleet="${f.id}">Change</button><button class="btn small" data-unmove="${f.id}">Cancel</button>` : `<button class="btn small ${active ? '' : 'primary'}" data-mvfleet="${f.id}" ${ordersLeft() <= 0 ? 'disabled title="No orders left"' : ''}>${active ? 'Choosing…' : 'Move…'}</button>`}</span></div>
-          ${active ? destsHtml(f) : ''}`;
-      }).join('') : '<p class="muted">You have no fleets. Build some in part B.</p>'}
-      ${mine.length ? '<p class="muted">Want to send only part of a fleet, or combine two? Do that first, for free, in part C.</p>' : ''}`;
-  } else if (sub === 'build') {
-    body = `<p class="muted">Building at one of your systems uses <b>1 order</b> however many ships you add there. They are built before fleets move, and a fleet formed this round can move from the next one.</p>
-      ${yards.length ? `<div class="row">${yards.map(s => `<button class="btn small${s.id === bs ? ' primary' : ''}" data-yard="${s.id}">${esc(s.name)}${buildOrderAt(s.id) ? ' ✓' : ''}</button>`).join('')}</div>` : '<p class="muted">You hold no system you can build at.</p>'}
-      ${bs != null ? buildHtml(bs) : yards.length ? '<p class="muted">Pick one of your systems to build there.</p>' : ''}`;
-  } else {
-    body = `<p class="muted">Everything here is <b>free</b>: arrange each fleet's formation, combine or split fleets in the same system, and choose how they fight. Changes are kept as soon as you make them, and happen before anything else this round. This part is optional; the starting setup is fine.</p>
-      ${mine.length ? `<div class="fleets">${mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${!!sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)} <small>at ${esc(sysAt(f.sys).name)}</small><br><small>${sq(f)} · ${DOCTRINES[f.doctrine].name}</small></span><small></small></button>`).join('')}</div>` : '<p class="muted">You have no fleets.</p>'}
-      ${sel ? fleetCard(sel) : mine.length ? '<p class="muted">Pick a fleet.</p>' : ''}`;
-  }
-  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b> this round: moving a fleet or building at a system uses one each${on('diplomacy') ? ' (gifts and governing use them too)' : ''}. Part C, organising your fleets, is <b>free</b>: it never uses an order, so it won't appear in this list.</div>
-    <div><h3>Your orders</h3>${ordersHtml()}</div>
-    ${tabs}${body}`;
 }
 function diploHtml() {
   const h = human();
@@ -3980,7 +3981,7 @@ function reviewHtml() {
   if (gate) council.push(`Send <b>${o.repair} fuel</b> to repair ${esc(gate.name)} (it needs ${game.need} from everyone)`);
   if (o.motion) council.push(`Table a motion: ${DECREE_LABEL[o.motion.type]}${o.motion.target != null ? ' (' + (AIMED.includes(o.motion.type) ? hname(o.motion.target) : CLUSTER_NAMES[o.motion.target]) + ')' : ''}, backed by ${o.motion.inf} influence`);
   if (o.writ != null && game.lanes[o.writ]) council.push(`Seal ${esc(game.lanes[o.writ].name)} next round (${RULES.GAMBIT.writ} influence)`);
-  const fleets = o.actions.filter(a => a.type === 'move' || (a.type === 'build' && a.hulls.length)).map(actionText);
+  const fleets = inOrder(o.actions).map(x => x[0]).filter(a => a.type === 'move' || (a.type === 'build' && a.hulls.length)).map(actionText);
   const dip = o.actions.filter(a => a.type === 'send').map(a => actionText(a) + ' (1 order)');
   for (const tr of game.treaties) if (tr.start === game.round && (tr.a === h || tr.b === h)) dip.push(`Sealed this round with ${hname(tr.a === h ? tr.b : tr.a)}: ${esc(termsText(tr.a, tr.b, tr.terms))}`);
   for (const dd of o.diplo) dip.push(`<b style="color:${dd.type === 'betray' ? 'var(--bad)' : 'var(--gold)'}">${dd.type === 'betray' ? 'Betray' : 'Denounce'} your treaty with ${hname(dd.with)}</b>`);
@@ -4028,10 +4029,8 @@ function renderSteps() {
     fleets: fleetsHtml, diplomacy: diploHtml, home: homeHtml, review: reviewHtml }[ui.step];
   $('stepBody').innerHTML = lesson + notice + body();
   const open = STEPS.filter(s => !stepLocked(s[0])), oi = open.findIndex(s => s[0] === ui.step), prev = open[oi - 1], next = open[oi + 1];
-  const fi = FSUB.findIndex(s => s[0] === (ui.fsub || 'move'));
-  const back = ui.step === 'fleets' && fi > 0 ? `<button class="btn" data-fsub="${FSUB[fi - 1][0]}">‹ ${FSUB[fi - 1][1]}</button>` : prev ? `<button class="btn" data-goto="${prev[0]}">‹ ${prev[1]}</button>` : '<span></span>';
-  const fwd = ui.step === 'fleets' && fi < FSUB.length - 1 ? `<button class="btn primary" data-fsub="${FSUB[fi + 1][0]}">Next: ${FSUB[fi + 1][1]} ›</button>`
-    : next ? `<button class="btn primary" data-goto="${next[0]}">Next: ${next[1]} ›</button>` : `<button class="btn primary" id="endTurn" ${bad ? 'disabled' : ''}>${!online ? `Confirm and end round ${game.round}` : online.submitted ? 'Confirmed ✓ (changes save automatically)' : `Confirm my orders for round ${game.round}`}</button>`;
+  const back = prev ? `<button class="btn" data-goto="${prev[0]}">‹ ${prev[1]}</button>` : '<span></span>';
+  const fwd = next ? `<button class="btn primary" data-goto="${next[0]}">Next: ${next[1]} ›</button>` : `<button class="btn primary" id="endTurn" ${bad ? 'disabled' : ''}>${!online ? `Confirm and end round ${game.round}` : online.submitted ? 'Confirmed ✓ (changes save automatically)' : `Confirm my orders for round ${game.round}`}</button>`;
   $('stepNav').innerHTML = back + fwd;
 }
 function renderHint() {
@@ -4075,7 +4074,9 @@ function goAway(n) {
   if (ui.anim || game.over) return;
   if ($('diplo').open) $('diplo').close();
   const before = snapshot(), lasts = [];
-  ui.orders = blankOrders(); ui.mode = null; ui.pick = null; ui.reply = null;
+  ui.orders = blankOrders(); ui.mode = null; ui.pick = null; ui.openFleet = null; ui.reply = null;
+  game.fleets = game.fleets.filter(f => f.house !== human() || squads(f) > 0);
+  for (const f of game.fleets) if (f.id < 0) f.id = game.nextFleet++;   // fleets split off while planning stay
   for (let i = 0; i < n && !game.over; i++) lasts.push(resolveRound(game, null));
   visCache = null;
   if (!game.fleets.some(f => f.id === ui.selFleet)) ui.selFleet = null;
@@ -4343,14 +4344,15 @@ document.addEventListener('click', e => {
   if (d.act === 'undiplo') { ui.orders.diplo = ui.orders.diplo.filter(x => x.with !== ui.talk); save(); renderAll(); return; }
   if (d.act === 'closeDiplo') { $('diplo').close(); return; }
   if (d.msgto) { $('diplo').close(); openMsgs(d.msgto); return; }
-  if (d.fleet) { ui.selFleet = +d.fleet; const f = game.fleets.find(x => x.id === ui.selFleet); if (f) { ui.sel = f.sys; centreOn(f.sys); } ui.pick = null; ui.newAt = null; ui.fsaved = false; ui.mode = null; ui.step = 'fleets'; if (!t.closest('#stepBody')) ui.fsub = 'move'; Sfx.play('select'); renderAll(); return; }
-  if (d.yard) { ui.sel = +d.yard; centreOn(ui.sel); ui.mode = null; ui.step = 'fleets'; ui.fsub = 'build'; Sfx.play('select'); renderAll(); return; }
+  if (d.fleet) { const f = fleetById(+d.fleet); if (f) openPlace(f.sys, f.id); return; }
+  if (d.place || d.yard) { openPlace(+(d.place || d.yard)); return; }
+  if (d.dock) { ui.selFleet = +d.dock; ui.mode = null; ui.pick = null; Sfx.play('select'); renderAll(); return; }
+  if (d.howfight) { ui.fight = ui.fight === +d.howfight ? null : +d.howfight; Sfx.play('click'); renderAll(); return; }
   if (d.mvfleet) { const f = game.fleets.find(x => x.id === +d.mvfleet); if (!f) return; if (!moveOrderFor(f.id) && ordersLeft() <= 0) { toast('No orders left. Remove an order (✕ in the list) to free one.'); return; } const again = ui.mode === 'move' && ui.selFleet === f.id; ui.selFleet = f.id; ui.sel = f.sys; centreOn(f.sys); ui.mode = again ? null : 'move'; Sfx.play('select'); renderAll(); return; }
   if (d.moveto) { const f = game.fleets.find(x => x.id === ui.selFleet); if (f && setMove(f, +d.moveto)) renderAll(); return; }
   if (d.unmove) { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && a.fleet === +d.unmove)); ui.mode = null; save(); renderAll(); return; }
   if (d.learnok) { const k = newThisRound().find(x => ui.learnSeen !== game.round + ':' + x); if (k) { ui.learnSeen = game.round + ':' + k; ui.step = LESSONS[k].step; } Sfx.play('step'); renderAll(); return; }
-  if (d.fsub) { ui.fsub = d.fsub; ui.mode = null; Sfx.play('step'); renderAll(); return; }
-  if (d.goto) { if (d.goto !== ui.step) Sfx.play('step'); if (d.goto === 'fleets' && ui.step !== 'fleets') ui.fsub = ui.step === 'diplomacy' && t.closest('#stepNav') ? 'formation' : 'move'; ui.step = d.goto; ui.mode = null; renderAll(); const top = $('h-turn'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' }); return; }
+  if (d.goto) { if (d.goto !== ui.step) Sfx.play('step'); if (d.goto === 'fleets' && !fleetsHere(ui.sel).length && !canBuildAt(game, human(), ui.sel)) { const f = game.fleets.find(x => x.house === human() && squads(x) > 0); ui.sel = canBuildAt(game, human(), me().home) ? me().home : f ? f.sys : ui.sel; } ui.step = d.goto; ui.mode = null; renderAll(); const top = $('h-turn'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' }); return; }
   if (d.zoom) {
     const c = ui.sel != null ? sysAt(ui.sel) : { x: view.x + W / view.z / 2, y: view.y + H / view.z / 2 };
     if (d.zoom === 'fit') zoomAt(1, W / 2, H / 2);
@@ -4359,36 +4361,38 @@ document.addEventListener('click', e => {
   }
   if (t.id === 'newFromSide') { openSetup(); return; }
   if (d.cell) {
-    if (!game.fleets.some(x => x.id === ui.selFleet)) return;
-    const p = { f: d.cf === 'new' ? 'new' : +d.cf, i: +d.cell };
-    if (!ui.pick) { ui.pick = p; ui.fsaved = false; Sfx.play('click'); } else if (ui.pick.f === p.f && ui.pick.i === p.i) ui.pick = null; else { swapShips(ui.pick, p); ui.pick = null; }
+    const p = { f: +d.cf, i: +d.cell }, f = fleetById(p.f); if (!f) return;
+    if (!ui.pick) { if (!planGrid(f)[p.i]) return; ui.pick = p; Sfx.play('click'); }
+    else if (ui.pick.f === p.f && ui.pick.i === p.i) ui.pick = null;
+    else { swapShips(ui.pick, p); Sfx.play('place'); tidyFleets(f.sys); }
     renderAll(); return;
   }
-  if (d.act === 'newfleet') { const f = game.fleets.find(x => x.id === ui.selFleet); if (f) ui.newAt = f.sys; ui.pick = null; Sfx.play('select'); renderAll(); return; }
-  if (d.act === 'newfleetoff') { ui.newAt = null; ui.pick = null; renderAll(); return; }
+  if (d.unship) { const bo = buildOrderAt(ui.sel); if (bo) { bo.hulls.splice(+d.unship, 1); bo.slots.splice(+d.unship, 1); Sfx.play('click'); tidyFleets(bo.sys); } renderAll(); return; }
+  if (d.act === 'newfleet') { newFleet(ui.sel); ui.mode = null; ui.pick = null; Sfx.play('select'); renderAll(); return; }
+  if (d.act === 'newfleetoff') { ui.openFleet = null; tidyFleets(ui.sel); renderAll(); return; }
   if (d.merge) {
-    const into = game.fleets.find(x => x.id === ui.selFleet), from = game.fleets.find(x => x.id === +d.merge); if (!into || !from || into.sys !== from.sys) return;
-    from.grid.forEach((x, i) => { if (x && squads(into) < slotsFor(human()) && placeHull(into.grid, x)) from.grid[i] = null; });
-    tidyFleets(into.sys); renderAll(); return;
+    const into = fleetById(ui.selFleet), from = fleetById(+d.merge); if (!into || !from || into === from || into.sys !== from.sys) return;
+    planGrid(from).forEach((c, i) => { const to = c ? usualPlace(into, c.h) : -1; if (to >= 0) swapShips({ f: from.id, i }, { f: into.id, i: to }); });
+    Sfx.play('place'); tidyFleets(into.sys); renderAll(); return;
   }
   if (d.doc || d.ret) {
-    const f = game.fleets.find(x => x.id === ui.selFleet); if (!f) return;
+    const f = fleetById(+d.df); if (!f) return;
     if (d.doc) f.doctrine = d.doc; else f.retreat = +d.ret;
-    ui.fsaved = true; Sfx.play('select'); save(); renderAll(); return;
+    Sfx.play('select'); save(); renderAll(); return;
   }
   if (d.build) {
     let bo = buildOrderAt(ui.sel);
     const extra = buildCost(human(), [...(bo ? bo.hulls : []), d.build]) - buildCost(human(), bo ? bo.hulls : []);
     if (!bo && ordersLeft() <= 0) { toast('No orders left. Remove an order (✕ in the list) to free one.'); return; }
     if (!affordable({ c: extra }, 'build a ' + HULLS[d.build].name)) return;
-    if (!bo) { bo = { type: 'build', sys: ui.sel, hulls: [] }; ui.orders.actions.push(bo); }
-    bo.hulls.push(d.build); Sfx.play('place');
-    save(); renderAll(); return;
+    if (!bo) { bo = { type: 'build', sys: ui.sel, hulls: [], slots: [] }; ui.orders.actions.push(bo); }
+    placeNew(bo, d.build); Sfx.play('place');
+    tidyFleets(ui.sel); renderAll(); return;
   }
-  if (d.rm) { ui.orders.actions.splice(+d.rm, 1); save(); renderAll(); return; }
+  if (d.rm) { ui.orders.actions.splice(+d.rm, 1); tidyFleets(ui.sel); renderAll(); return; }
   if (d.act === 'move') { ui.mode = ui.mode === 'move' ? null : 'move'; renderAll(); return; }
   if (d.act === 'unmove') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && a.fleet === ui.selFleet)); save(); renderAll(); return; }
-  if (d.act === 'unbuild') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'build' && a.sys === ui.sel)); save(); renderAll(); return; }
+  if (d.act === 'unbuild') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'build' && a.sys === ui.sel)); tidyFleets(ui.sel); renderAll(); return; }
   if (d.act === 'giftok') { if (ordersLeft() <= 0) { toast('No orders left for a gift. Remove an order to free one.'); return; } if (ui.gift.amt > 0) Sfx.play('place'); if (ordersLeft() > 0 && ui.gift.amt > 0) ui.orders.actions.push({ type: 'send', to: ui.gift.to, res: ui.gift.res, amt: ui.gift.amt }); ui.gift = { to: ui.gift.to, res: ui.gift.res, amt: 0 }; save(); renderAll(); return; }
   if (t.id === 'endTurn') { const p = proj(); if (p.c < 0 || p.f < 0 || p.i < 0) { toast('Your plans cost more than you have. Change something first.'); return; } Sfx.play('confirm'); endTurn(); return; }
 });
@@ -4411,12 +4415,22 @@ document.addEventListener('change', e => {
     save(); renderAll(); return;
   }
   if (t.dataset.msel === 'target' && ui.orders.motion) { ui.orders.motion.target = ui.orders.motion.type === 'ceasefire' ? +t.value : t.value; save(); renderAll(); return; }
-  if (t.dataset.into) {
-    const bo = buildOrderAt(+t.dataset.into); if (!bo) return;
-    if (t.value === '') delete bo.into; else bo.into = t.value === 'new' ? 'new' : +t.value;
-    save(); renderAll();
-  }
 });
+
+// Opens a place in step 2 (and shows it on the map), with one of its fleets selected
+function openPlace(sid, fid) {
+  const here = fleetsHere(sid), f = here.find(x => x.id === fid) || here.find(x => x.id === ui.selFleet) || here[0];
+  ui.sel = sid; ui.selFleet = f ? f.id : null; ui.pick = null; ui.mode = null; ui.step = 'fleets'; if (ui.openFleet) { ui.openFleet = null; tidyFleets(sid); }
+  centreOn(sid); Sfx.play('select'); renderAll();
+}
+// Ships can be dragged as well as clicked
+let dragFrom = null;
+const cellOf = e => { const c = e.target.closest && e.target.closest('.dock .cell'); return c ? { el: c, f: +c.dataset.cf, i: +c.dataset.cell } : null; };
+const unhover = () => document.querySelectorAll('.cell.over').forEach(x => x.classList.remove('over'));
+document.addEventListener('dragstart', e => { const c = cellOf(e); if (!c || !c.el.draggable) return; dragFrom = { f: c.f, i: c.i }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'ship'); });
+document.addEventListener('dragover', e => { const c = dragFrom && cellOf(e); unhover(); if (c) { e.preventDefault(); c.el.classList.add('over'); } });
+document.addEventListener('drop', e => { const c = dragFrom && cellOf(e); if (!c) return; e.preventDefault(); if (c.f !== dragFrom.f || c.i !== dragFrom.i) { swapShips(dragFrom, c); Sfx.play('place'); tidyFleets(fleetById(c.f).sys); } dragFrom = null; ui.pick = null; renderAll(); });
+document.addEventListener('dragend', () => { dragFrom = null; unhover(); });
 
 // ---------- Ending a round ----------
 function endTurn() {
@@ -4425,18 +4439,17 @@ function endTurn() {
   const preVis = visibleSet(game, human());
   const snap = {};
   for (const f of game.fleets) snap[f.id] = { house: f.house, n: squads(f), hull: fleetIconHull(f) };
-  const ord = JSON.parse(JSON.stringify(ui.orders));
-  ord.actions = ord.actions.filter(a => a.type !== 'build' || a.hulls.length);
+  const ord = planOrders();
   const last = resolveRound(game, ord);
   Sfx.play('endRound');
-  ui.orders = blankOrders(); ui.mode = null; ui.pick = null; ui.gift = null; ui.reply = null; ui.confirmBetray = false; ui.step = 'council'; ui.seen = new Set(); ui.fsub = 'move';
+  ui.orders = blankOrders(); ui.mode = null; ui.pick = null; ui.gift = null; ui.reply = null; ui.confirmBetray = false; ui.step = 'council'; ui.seen = new Set(); ui.openFleet = null; ui.fight = null;
   if ($('diplo').open) $('diplo').close();
   visCache = null;
   const postVis = visibleSet(game, human());
   const seen = id => preVis.has(id) || postVis.has(id);
   ui.anim = {
     t: 0, dur: reduceMotion ? 0.01 : 1.3,
-    moves: last.moves.filter(m => seen(m.from) || seen(m.to) || m.house === human()).map(m => ({ ...m, ...snap[m.fleet] })),
+    moves: last.moves.filter(m => seen(m.from) || seen(m.to) || m.house === human()).map(m => ({ ...m, ...(snap[m.fleet] || { house: m.house, n: 1, hull: 'corvette' }) })),
     battles: [...new Set(last.reports.filter(r => seen(r.sys)).map(r => r.sys))],
     dark: last.saved ? -1 : last.gate,
     done: () => showReport(last, seen),
@@ -4594,9 +4607,10 @@ $('setup').addEventListener('click', e => {
 });
 $('setup').addEventListener('cancel', e => { if (!game) e.preventDefault(); });
 function begin(g, orders, fresh) {
-  game = g; ui.orders = Object.assign(blankOrders(), orders || {}); ui.sel = game.houses[game.human].home; ui.mode = null; ui.pick = null; ui.gift = null; ui.newAt = null; ui.anim = null; ui.step = 'council'; ui.seen = new Set(); clusterLabels = null;
+  game = g; ui.orders = Object.assign(blankOrders(), orders || {}); ui.sel = game.houses[game.human].home; ui.mode = null; ui.pick = null; ui.gift = null; ui.openFleet = null; ui.fight = null; ui.anim = null; ui.step = 'council'; ui.seen = new Set(); clusterLabels = null;
   const own = game.fleets.find(f => f.house === game.human && f.sys === ui.sel);
   ui.selFleet = own ? own.id : null;
+  seatBuilds();
   mapBg = paintBackground(game.seed % 1000, 120, true);
   view.z = 1; view.x = 0; view.y = 0;
   $('setup').close();
@@ -4628,7 +4642,7 @@ function briefing() {
     <p>Your home is <b>${esc(sysAt(me().home).name)}</b> in the ${CLUSTER_NAMES[sysAt(me().home).cluster]}, with one fleet. ${PROFILE[h].style}</p>
     <div class="objective"><h3>Your secret objective (+${RULES.P.objective} prestige at the end)</h3><span>${o.text}</span></div>
     <p><b>Winning:</b> have the most prestige after round ${game.maxRounds}, or be <b>ascendant</b> first: from round ${ascendFrom(game)}, a house with ${Math.round((RULES.ASCEND.ratio - 1) * 100)}% more prestige than every rival wins at once. If ${RULES.DARK_LIMIT} gates go dark, everyone loses.</p>
-    <p><b>Each round</b>, the panel on the right walks you through five steps: <b>1 Council</b> (vote, motions, gate repair), <b>2 Fleets</b> (your 3 orders: move and build), <b>3 Diplomacy</b> (treaties, envoys, gifts), <b>4 At home</b> (taxes, festivals) and <b>5 Review</b>, where you check everything and confirm. Then everyone's orders resolve together and the round report plays back any battles.</p>
+    <p><b>Each round</b>, the panel on the right walks you through five steps: <b>1 Council</b> (vote, motions, gate repair), <b>2 Fleets</b> (your 3 orders: build and move), <b>3 Diplomacy</b> (treaties, envoys, gifts), <b>4 At home</b> (taxes, festivals) and <b>5 Review</b>, where you check everything and confirm. Then everyone's orders resolve together and the round report plays back any battles.</p>
     <p class="muted">The top bar separates what you spend (credits, fuel, influence) from how you are scored (prestige, plus honour and mandate, which add or subtract prestige at the end). The leaderboard under the map shows who is closest to winning.</p>
     <div class="row"><button class="btn primary" id="reportClose">Start planning</button><button class="btn" id="briefHow">How to play</button></div>`;
   $('report').showModal();
@@ -4757,15 +4771,6 @@ async function onlinePoll() {
   } catch (e) { online.offline = !!e.offline; renderOnline(); }
   finally { online.polling = false; }
 }
-// The orders as the server wants them: this round's choices, plus formations and While you're away settings.
-function onlineOrders() {
-  const o = JSON.parse(JSON.stringify(ui.orders));
-  o.actions = o.actions.filter(a => a.type !== 'build' || a.hulls.length);
-  // Every fleet's ships, in case some were moved between fleets. Fleets split off this round have a negative id.
-  o.fleets = game.fleets.filter(f => f.house === human() && (f.id > 0 || squads(f) > 0)).map(f => ({ id: f.id, ...(f.id < 0 ? { sys: f.sys } : {}), grid: f.grid, doctrine: f.doctrine, retreat: f.retreat }));
-  o.standing = me().standing || null;
-  return o;
-}
 function queuePush() {
   if (!online.info || game.over) return;
   online.save = 'saving'; renderOnline();
@@ -4776,7 +4781,7 @@ async function pushOrders(submit) {
   clearTimeout(online.pushTimer);
   const round = game.round;
   try {
-    const res = await api('PUT', '/api/orders', { round, orders: onlineOrders(), submit });
+    const res = await api('PUT', '/api/orders', { round, orders: planOrders(), submit });
     if (round !== game.round) return;
     online.errors = res.errors || []; online.submitted = res.submitted; online.save = res.ok ? 'saved' : 'problem'; online.offline = false;
     if (submit && !res.ok) toast('Not confirmed: ' + res.errors.join(' '));
