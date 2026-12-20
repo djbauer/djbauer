@@ -211,6 +211,7 @@ td .who { display: inline-flex; align-items: center; gap: 6px; }
 details summary { cursor: pointer; font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 details[open] summary { margin-bottom: 6px; }
 ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
+ol.plain-ol { margin: 4px 0; padding-left: 22px; display: grid; gap: 2px; font-size: 14px; }
 
 /* Dialogs */
 #setup, #how { max-width: min(1180px, calc(100vw - 32px)); }
@@ -4657,11 +4658,19 @@ function begin(g, orders, fresh) {
   renderAll();
   if (fresh) briefing();
 }
+// How the houses were given out at the start of an online game, in choosing order
+function picksHtml() {
+  const P = (game.picks || []).filter(x => !x.given);
+  if (!P.length) return '';
+  return `<details><summary>How the houses were given out</summary><ol class="plain-ol">${P.map(x => `<li>${esc(x.name)} <span class="muted">(${x.prev ? ordinalOf(x.prev) + ' last game' : 'new'})</span>: ${HOUSES[x.house].short}<span class="muted">${x.ranked ? (x.got ? `, ${ordinalOf(x.got)} choice` : ', all three choices gone') : ', did not rank (at random)'}</span></li>`).join('')}</ol>
+    ${(game.picks || []).some(x => x.given) ? `<p class="muted">Given by the host: ${game.picks.filter(x => x.given).map(x => `${esc(x.name)} (${HOUSES[x.house].short})`).join(', ')}.</p>` : ''}</details>`;
+}
 function briefing() {
   const h = human(), o = objectiveStatus(game, h);
   if (game.learn) {
     $('reportBody').innerHTML = `<h2 id="h-report">Round 1: ${HOUSES[h].name}</h2>
     <p>Your home is <b>${esc(sysAt(me().home).name)}</b> in the ${CLUSTER_NAMES[sysAt(me().home).cluster]}, with one fleet. ${PROFILE[h].style}</p>
+    ${picksHtml()}
     <div class="learn"><h3>A learning game</h3><ul>
       <li>New parts of the game switch on over the first rounds, each with a short note like this one: the Dimming in round ${LEARN.gates}, diplomacy in round ${LEARN.diplomacy}, the home front in round ${LEARN.home}, and the council in round ${LEARN.council}.</li>
       <li>For now there are just your fleets and the map. Until each part switches on, nobody else uses it either.</li></ul></div>
@@ -4679,6 +4688,7 @@ function briefing() {
   }
   $('reportBody').innerHTML = `<h2 id="h-report">Round 1: ${HOUSES[h].name}</h2>
     <p>Your home is <b>${esc(sysAt(me().home).name)}</b> in the ${CLUSTER_NAMES[sysAt(me().home).cluster]}, with one fleet. ${PROFILE[h].style}</p>
+    ${picksHtml()}
     <div class="objective"><h3>Your secret objective (+${RULES.P.objective} prestige at the end)</h3><span>${o.text}</span></div>
     <p><b>Winning:</b> have the most prestige after round ${game.maxRounds}, or be <b>ascendant</b> first: from round ${ascendFrom(game)}, a house with ${Math.round((RULES.ASCEND.ratio - 1) * 100)}% more prestige than every rival wins at once. If ${RULES.DARK_LIMIT} gates go dark, everyone loses.</p>
     <p><b>Each round</b>, the panel on the right walks you through five steps: <b>1 Council</b> (vote, motions, gate repair), <b>2 Fleets</b> (your 3 orders: build and move), <b>3 Diplomacy</b> (treaties, envoys, gifts), <b>4 At home</b> (taxes, festivals) and <b>5 Review</b>, where you check everything and confirm. Then everyone's orders resolve together and the round report plays back any battles.</p>
@@ -4853,6 +4863,7 @@ const isHouse = h => HOUSE_KEYS.includes(h);
 function openLobby(d) {
   online.info = d.game; online.players = d.players; online.house = d.house; online.name = d.name;
   online.lobby = online.lobby || { sel: null };
+  online.lobby.choices = d.choices || []; online.order = d.order || [];
   $('msgBtn').hidden = true; $('histBtn').hidden = true;
   $('eyebrowTxt') && ($('eyebrowTxt').textContent = 'Gatekeepers · ' + d.game.name);
   renderLobby();
@@ -4863,38 +4874,47 @@ function lobbyRules() {
   const pace = Array.isArray(S.times) && S.times.length ? `rounds end at ${S.times.map(hourName).join(' and ')} (${zone} time) every day` : S.everyHours ? `a round every ${S.everyHours} hours` : `a round a day, due at ${S.deadlineHour ?? 20}:00 (${zone} time)`;
   return `${S.houses || 7} houses, ${S.rounds || 30} rounds, ${pace}${S.learn ? '. A learning game: you start with fleets and the map, and the other parts switch on as it goes' : ''}.`;
 }
+const ordinalOf = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 function renderLobby() {
-  const L = online.lobby, mine = online.house, takenBy = {};
-  for (const p of online.players) if (isHouse(p.house)) takenBy[p.house] = p;
-  if (!L.sel) L.sel = isHouse(mine) ? mine : HOUSE_KEYS.find(k => !takenBy[k]) || HOUSE_KEYS[0];
-  const sel = L.sel, holder = takenBy[sel];
-  const startAt = online.info.deadline.startsWith('9999') ? '' : `, or at ${new Date(online.info.deadline).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' })} (anyone who hasn't picked by then gets a free house at random)`;
-  const stillChoosing = online.players.filter(p => !isHouse(p.house));
-  const who = k => !takenBy[k] ? 'Free' : k === mine ? 'Your house' : `Taken by ${esc(takenBy[k].name)}`;
-  const cls = k => 'housepick' + (k === mine ? ' mine' : takenBy[k] ? ' taken' : '');
-  $('setupBody').innerHTML = `<h2 id="h-setup">${esc(online.info.name)}: pick your house</h2>
-    <p class="muted">Welcome, ${esc(online.name)}. Rival houses fight for power in a fallen star empire while the jump gates that hold it together go dark one by one. Each player picks a different house, first come, first served; the computer plays the houses nobody picks. You can change your pick until the game starts.</p>
+  const L = online.lobby, mine = online.house, given = {}, ch = L.choices || [], fixed = fixedTimes();
+  for (const p of online.players) if (isHouse(p.house)) given[p.house] = p;
+  if (!L.sel) L.sel = isHouse(mine) ? mine : ch[0] || HOUSE_KEYS.find(k => !given[k]) || HOUSE_KEYS[0];
+  const sel = L.sel, ord = ['1st', '2nd', '3rd'];
+  const dl = online.info.deadline, at = dl.startsWith('9999') ? null : new Date(dl).toLocaleString(undefined, { weekday: 'long', hour: 'numeric', minute: '2-digit' });
+  const when = at ? `on ${at}${fixed ? '' : ', or as soon as everyone has ranked'}` : fixed ? 'at a set time, chosen within 15 minutes (you will see it here)' : 'as soon as everyone has ranked';
+  const who = k => given[k] ? (k === mine ? 'Your house' : `Given to ${esc(given[k].name)}`) : ch.includes(k) ? `Your ${ord[ch.indexOf(k)]} choice` : '';
+  const cls = k => 'housepick' + (k === mine || ch.includes(k) ? ' mine' : given[k] ? ' taken' : '');
+  const order = online.order || [], meIn = order.findIndex(o => o.seat === mine);
+  const action = isHouse(mine) ? `<b style="color:var(--gold)">The host has given you ${HOUSES[mine].name}.</b>`
+    : given[sel] ? `<span class="muted">The host has given this house to ${esc(given[sel].name)}.</span>`
+    : ch.includes(sel) ? `<span class="row"><b style="color:var(--gold)">Your ${ord[ch.indexOf(sel)]} choice.</b>${ch.indexOf(sel) > 0 ? '<button class="btn small" data-rank="up">Move up</button>' : ''}<button class="btn small" data-rank="drop">Remove</button></span>`
+    : ch.length < 3 ? `<button class="btn primary" data-rank="add">Make ${HOUSES[sel].short} my ${ord[ch.length]} choice</button>` : '<span class="muted">You have ranked 3 houses. Remove one to choose this one instead.</span>';
+  $('setupBody').innerHTML = `<h2 id="h-setup">${esc(online.info.name)}: rank your houses</h2>
+    <p class="muted">Welcome, ${esc(online.name)}. Rival houses fight for power in a fallen star empire while the jump gates that hold it together go dark one by one. ${isHouse(mine) ? '' : 'Rank up to three houses you would like to play. Your choices stay secret, and you can change them until the houses are given out.'}</p>
     <p class="muted">${lobbyRules()}</p>
-    <div class="houses">${HOUSE_KEYS.map(k => `<button class="${cls(k)}" data-lobby-house="${k}" aria-pressed="${sel === k}" aria-label="${HOUSES[k].name}: ${who(k)}"><span class="top">${swatch(k)}<b>${HOUSES[k].name}</b></span><span>${HOUSES[k].tag}</span>
-      <span class="rates"><span>Fleets</span>${pips(PROFILE[k].rate.fleets)}<span>Diplomacy</span>${pips(PROFILE[k].rate.diplomacy)}<span>Home front</span>${pips(PROFILE[k].rate.home)}</span><span class="tag">${who(k)}</span></button>`).join('')}</div>
+    ${isHouse(mine) ? '' : `<p><b>Your choices:</b> ${ch.length ? ch.map((k, i) => `${i + 1}. ${HOUSES[k].short}`).join(' · ') : '<span class="muted">none yet: click a house, then add it</span>'}</p>`}
+    <div class="houses">${HOUSE_KEYS.map(k => `<button class="${cls(k)}" data-lobby-house="${k}" aria-pressed="${sel === k}" aria-label="${HOUSES[k].name}${who(k) ? ': ' + who(k) : ''}"><span class="top">${swatch(k)}<b>${HOUSES[k].name}</b></span><span>${HOUSES[k].tag}</span>
+      <span class="rates"><span>Fleets</span>${pips(PROFILE[k].rate.fleets)}<span>Diplomacy</span>${pips(PROFILE[k].rate.diplomacy)}<span>Home front</span>${pips(PROFILE[k].rate.home)}</span>${who(k) ? `<span class="tag">${who(k)}</span>` : ''}</button>`).join('')}</div>
     <div class="box"><div class="row">${swatch(sel)}<b>${HOUSES[sel].name}</b><span class="muted">${PROFILE[sel].style}</span></div>${profileHtml(sel)}</div>
-    <div class="row">${sel === mine ? `<b style="color:var(--gold)">You play ${HOUSES[sel].name}.</b>` : holder ? `<span class="muted">${esc(holder.name)} has this house. Pick a free one.</span>`
-      : `<button class="btn primary" id="claimHouse">${isHouse(mine) ? 'Switch to' : 'Play'} ${HOUSES[sel].name}</button>`}<button class="btn" id="setupHow">How to play</button></div>
-    <p><b>Players:</b> ${online.players.map(p => `${esc(p.name)} (${isHouse(p.house) ? HOUSES[p.house].short : 'still choosing'})`).join(', ')}</p>
-    <p class="muted">${stillChoosing.length ? `The game starts when everyone has picked${startAt}. You'll get an email when it does. This page also checks every minute.`
-      : 'Everyone has picked: the game starts within 15 minutes. Keep this page open, or come back later.'}</p>`;
+    <div class="row">${action}<button class="btn" id="setupHow">How to play</button></div>
+    ${order.length ? `<h3>Choosing order</h3><ol class="plain-ol">${order.map(o => `<li>${esc(o.name)}${o.seat === mine ? ' (you)' : ''} <span class="muted">${o.prev ? `finished ${ordinalOf(o.prev)} last game` : 'new to the group'} · ${online.players.find(p => p.house === o.seat && p.ranked) ? 'has ranked' : 'not ranked yet'}</span></li>`).join('')}</ol>
+      <p class="muted">Houses are given out ${when}. In this order, each player gets their highest choice still free: whoever finished lowest last game chooses first, and new players come in the middle. ${meIn >= 0 ? `You choose ${ordinalOf(meIn + 1)} of ${order.length}. ` : ''}Those choosing late may get their third choice or a leftover, so rank three. Anyone who hasn't ranked gets a free house at random, and the computer plays any house nobody gets. You'll get an email when the game begins.</p>` : ''}`;
   if (!$('setup').open) $('setup').showModal();
 }
 async function lobbyClick(t) {
   if (!online.lobby) return;
   if (t.id === 'setupHow') { $('how').showModal(); return; }
   if (t.dataset.lobbyHouse) { online.lobby.sel = t.dataset.lobbyHouse; renderLobby(); return; }
-  if (t.id === 'claimHouse') {
+  if (t.dataset.rank) {
+    const L = online.lobby, ch = (L.choices || []).slice(), i = ch.indexOf(L.sel);
+    if (t.dataset.rank === 'add' && i < 0 && ch.length < 3) ch.push(L.sel);
+    if (t.dataset.rank === 'drop' && i >= 0) ch.splice(i, 1);
+    if (t.dataset.rank === 'up' && i > 0) [ch[i - 1], ch[i]] = [ch[i], ch[i - 1]];
     t.disabled = true;
     try {
-      const res = await api('POST', '/api/pick', { house: online.lobby.sel });
-      online.house = res.house; online.players = res.players;
-      Sfx.play('endRound'); toast(`You play ${HOUSES[res.house].name}.` + (res.allPicked ? ' Everyone has picked: the game starts within 15 minutes.' : ''));
+      const res = await api('POST', '/api/rank', { houses: ch });
+      L.choices = res.choices; online.players = res.players;
+      if (t.dataset.rank === 'add') { Sfx.play('step'); toast(`${HOUSES[L.sel].short} is your ${['first', 'second', 'third'][ch.length - 1]} choice.`); }
     } catch (e) { toast(e.message); try { openLobby(await api('GET', '/api/game')); } catch (e2) { /* shown on the next check */ } }
     renderLobby();
   }
