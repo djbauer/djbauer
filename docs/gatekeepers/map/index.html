@@ -4799,7 +4799,7 @@ function onlineMessage(title, text) {
 async function onlineStart() {
   for (const id of ['newBtn']) $(id).hidden = true;
   $('msgBtn').hidden = false; $('histBtn').hidden = false;
-  $('footer').textContent = 'Gatekeepers multiplayer. Your link is your key to your house: keep it private. If it leaks, ask David for a new one.';
+  $('footer').textContent = 'Gatekeepers multiplayer. Your link is your key to your house: keep it private. If it leaks, ask Dave for a new one.';
   onlineMessage('Gatekeepers', 'Connecting to the game…');
   try { const d = await api('GET', '/api/game'); if (d.lobby) openLobby(d); else onlineLoad(d, true); }
   catch (e) { onlineMessage("Can't open the game", esc(e.message)); }
