@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Gatekeepers: patch notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600&display=swap">
+<style>
+:root { --bg: #090c1c; --panel: #10162f; --line: #29336a; --fg: #e6e9ff; --muted: #9aa3d6; --accent: #ffcf5a; --accent-2: #6fe3ff; --good: #7fe0a0; }
+html, body { background: var(--bg); color: var(--fg); margin: 0; }
+body { font-family: 'Chakra Petch', system-ui, sans-serif; font-size: 16px; line-height: 1.55; }
+main { max-width: 820px; margin: 0 auto; padding: 40px 16px 56px; }
+h1 { font-family: 'Silkscreen', monospace; font-weight: 700; color: var(--accent); font-size: clamp(26px, 5.5vw, 40px); margin: 0 0 6px; letter-spacing: 1px; }
+h2 { font-family: 'Silkscreen', monospace; font-weight: 400; color: var(--accent-2); font-size: 20px; margin: 34px 0 10px; }
+h3 { font-size: 17px; margin: 20px 0 6px; color: var(--accent); font-weight: 600; }
+.tag { color: var(--muted); margin: 0 0 24px; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 22px; }
+li { margin: 0 0 7px; }
+a { color: var(--accent-2); }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 20px 0; }
+.box h2 { margin-top: 0; }
+.was { color: var(--muted); }
+.new { display: inline-block; font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--bg); background: var(--good); padding: 0 5px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; }
+.fix { display: inline-block; font-family: 'Silkscreen', monospace; font-size: 11px; color: var(--bg); background: var(--accent); padding: 0 5px; border-radius: 3px; margin-right: 4px; vertical-align: 1px; }
+.note { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; color: var(--muted); }
+footer { color: var(--muted); font-size: 13px; margin-top: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Patch notes</h1>
+  <p class="tag">After the first war &middot; 21 December 2026 &middot; <a href="../">Gatekeepers</a></p>
+
+  <p>The first multiplayer war showed what worked and what didn't. Thank you to everyone who played and sent feedback, especially Charlie and John, whose replies shaped much of this list. Everything below is already live, in the multiplayer game and in the single-player <a href="../map/">Star Map</a>, so you can try it now.</p>
+
+  <div class="box">
+    <h2>The short version</h2>
+    <ul>
+      <li><b>Gates no longer decide the game.</b> A saved gate now pays a fixed prize, shared by what each house gave. Overpaying earns nothing extra.</li>
+      <li><b>Rounds end at 2 am and 2 pm Central</b>, every day, whoever has confirmed by then.</li>
+      <li><b>You rank your top three houses</b> before the next game. Whoever finished lowest last time chooses first.</li>
+      <li><b>Fleets are much easier to manage</b>: combine, split and rearrange for free, and put new ships exactly where you want them.</li>
+      <li><b>You can practise a battle before you fight it</b>, with your real fleet, on the Fleet Battle page.</li>
+    </ul>
+  </div>
+
+  <h2>The next game</h2>
+  <h3>When rounds end</h3>
+  <ul>
+    <li>Every round ends at <b>2:00 am or 2:00 pm Central time</b>, so you can play in the morning (or at lunch) for the 2 pm round and in the evening for the 2 am round. The game takes a few minutes to resolve, so expect results by about 2:15.</li>
+    <li>Rounds no longer end early, even when everyone has confirmed. Nobody gets rushed, and the rhythm stays the same every day.</li>
+    <li>If you haven't confirmed, a reminder arrives about three hours before: around 11 am and 11 pm. The results email for the 2 am round arrives in the middle of the night, so you may want to silence email notifications overnight.</li>
+  </ul>
+  <h3>Choosing your house</h3>
+  <ul>
+    <li>Instead of first come, first served, you <b>rank up to three houses</b> on the game page. Your choices are secret, even from the host, and you can change them until the houses are given out.</li>
+    <li>Houses are given out at a set time, in a <b>choosing order</b>: whoever finished lowest in their last game chooses first, and new players come in the middle. Each player gets their highest choice still free. The page shows the order in advance.</li>
+    <li>Rank three: anyone choosing late may get their third choice. Anyone who doesn't rank gets a free house at random.</li>
+    <li>At the start, everyone can see how the houses were given out, and which choice each player got.</li>
+  </ul>
+
+  <h2>Rule changes</h2>
+  <h3>Gate repairs</h3>
+  <p class="was">Before: every fuel you sent to a saved gate earned 2 prestige, however much the gate needed. In the first war gates needed 51 fuel in total and received 183. Repairs made up 39% of all prestige, and 137 of the winner's 299. The richest house simply snowballed.</p>
+  <ul>
+    <li><span class="new">new</span>A saved gate pays a <b>fixed prize</b>: 2 prestige for each fuel it needed, shared by how much each house gave. The biggest giver still earns 3 more. Fuel beyond the need only buys a bigger share of the same prize.</li>
+    <li>Gates need more fuel: 1 per house instead of 0.7 (plus 1 more every 6 rounds, as before). So if everyone holds back, a gate can really go dark: watch the Gates step.</li>
+    <li>The Gates step shows the prize before you give, and your round report shows the prestige your repairs earned.</li>
+    <li>Rescored this way, with the same gifts, the first war's winner would have had about 224 prestige instead of 299, with the next two on about 156 and 138.</li>
+  </ul>
+  <h3>Ceasefires</h3>
+  <ul>
+    <li><span class="fix">fix</span>A council ceasefire now stops <b>raids and captures</b> in its region as well as battles, as its description always said. (In the first war, John's 18 ships sat at Eridan and took nothing, because of a ceasefire nobody could see.)</li>
+    <li>Ceasefires are now shown on the map, in the Fleets step, on the system card and on move destinations.</li>
+  </ul>
+  <h3>Fleets</h3>
+  <ul>
+    <li><span class="new">new</span>Combining, splitting and rearranging fleets in the same system is <b>free</b>: it uses no orders.</li>
+    <li>New ships appear in the fleet's grid marked NEW, and you place them like any other ship. Ships are built before fleets move, so new ships travel with the fleet you put them in. A fleet made only of new ships waits a round before it can move.</li>
+  </ul>
+  <h3>Stewards (when you miss a round)</h3>
+  <ul>
+    <li>Stewards now play <b>in character</b> for your house, follow your "While you're away" settings (seven of them), and pursue your secret objective. Your first missed round is played gently. In tests, a house left with a steward now finishes a place or so higher than before.</li>
+  </ul>
+  <h3>Smaller fixes</h3>
+  <ul>
+    <li><span class="fix">fix</span>Nyx's whisper campaign cost influence but did nothing before the home front began (round 8 of a learning game). It now waits until then, for players and computer houses alike.</li>
+    <li><span class="fix">fix</span>The unread message marker no longer sticks after you have read everything, and it follows you between devices.</li>
+  </ul>
+
+  <h2>The game page</h2>
+  <ul>
+    <li><b>Fleets step:</b> one view, place by place, instead of separate Move, Build and Organise tabs. Click or drag ships anywhere in a fleet, and each fleet has its own Move button. Ships you can't afford are greyed out, and the panel tells you when there's nothing useful left to do with your orders.</li>
+    <li><span class="new">new</span><b>Practise:</b> every fleet has a Practise button that opens the Fleet Battle page with that fleet, as planned, against the rival fleets in sight. Unless you play Nyx, the rival fleets there are a guess of the right house and size, because the game only tells you their size. It never reveals anything you couldn't already see.</li>
+    <li><span class="new">new</span><b>Fleet tips</b> at the bottom of the Fleets step say which ships beat which. Doctrines are explained where you choose them.</li>
+    <li><b>Income:</b> the round report now accounts for every credit, fuel and influence (the ledger), each system shows what it pays, and you're warned when a tax setting has stopped helping.</li>
+    <li>In a learning game, each house ability says which round it starts. As Nyx, the fleet details your spies see are labelled as such.</li>
+    <li>Ambient music, and battle replays play with sound. If your browser blocks sound, a "Watch the report" card appears.</li>
+    <li>Treaty labels in the Diplomacy step no longer spill out of the panel.</li>
+  </ul>
+
+  <h2>The Fleet Battle page</h2>
+  <p>The <a href="../battle/">Fleet Battle</a> page is now a practice ground for the real game.</p>
+  <ul>
+    <li><span class="new">new</span>Bring your real fleet from the game with the Practise button (see above).</li>
+    <li><span class="new">new</span>Choose the enemy's house and size, from half to double your fleet. Or <b>design the enemy fleet yourself</b>: its ships, formation, doctrine and retreat. "Copy my fleet" gives you a mirror match.</li>
+    <li><span class="new">new</span>Choose your own fleet's size: 16, 24, 32 or 40 points, or no limit beyond the nine places.</li>
+    <li><span class="new">new</span>The battle report explains <b>why it went that way</b>: which ship types did each side's damage, with suggestions, such as corvettes against torpedoes.</li>
+    <li>One thing the practice battles make very clear: <b>size usually decides a fight</b>. In test battles, a fleet half its enemy's size won 1 time in 100, and one three-quarters the size about 1 in 8, whatever they were made of.</li>
+  </ul>
+
+  <h2>Behind the scenes</h2>
+  <ul>
+    <li>Every finished game will get a war report, like the <a href="../first-war/">first one</a>.</li>
+    <li>House balance was rechecked over 280 simulated games after these changes, and the houses stay close: average finishing places from 3.7 to 4.4, where 4.0 is fair.</li>
+  </ul>
+
+  <p class="note">Questions, bugs or ideas? Reply to any Gatekeepers email. The next game is coming soon, and your invitation will arrive by email.</p>
+  <footer>Gatekeepers is a hobby project. These notes cover changes made from 20 to 21 December 2026.</footer>
+</main>
+</body>
+</html>
