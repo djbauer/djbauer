@@ -498,7 +498,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
       <li>If 5 gates go dark, the empire collapses and <b>everyone loses</b>.</li>
       <li>Prestige comes from holding systems, winning battles, taking systems, repairing gates and your secret objective.</li></ul></section>
     <section><h3>1 · Council</h3><ul>
-      <li>Vote yes or no on one decree. Spend influence for extra votes.</li>
+      <li>Vote yes or no on one decree, or abstain. Spend influence for extra votes. If you don't choose, you abstain.</li>
       <li>Table a motion: the one with the most influence behind it is next round's decree.</li>
       <li>Secretly send fuel to the failing gate (amber). Too little and it goes dark for good.</li></ul></section>
     <section><h3>2 · Diplomacy</h3><ul>
@@ -2453,7 +2453,7 @@ function fightAt(g, sid, say, reports) {
 }
 
 // ---------- Round resolution ----------
-// humanOrders: { actions, repair, vote: { yes, inf, cr }, diplo: [{ type: 'denounce'|'betray', with }], motion: { type, target, inf },
+// humanOrders: { actions, repair, vote: { yes: true, false or null (abstain), inf, cr }, diplo: [{ type: 'denounce'|'betray', with }], motion: { type, target, inf },
 //   taxes: 'light'|'normal'|'heavy', whisper: house (Nyx), writ: gate lane id (Solenne) }.
 // Actions: move {fleet, to}, build {sys, hulls}, send {to, res, amt}, govern {kind: 'festival'|'proclaim'}.
 // Free changes a player sends with their orders in multiplayer (the prototype page makes them directly).
@@ -2633,10 +2633,11 @@ function resolveRound(g, humanOrders) {
   const pending = {};
   const votes = {};
   const d = g.decree;
-  let yes = 0, no = 0, passed = false;
+  let yes = 0, no = 0, abstained = 0, passed = false;
   if (d) { // no decree in the early rounds of a learning game
   for (const h of hs) {
-    const v = orders[h].vote || { yes: true };
+    const v = orders[h].vote || { yes: null };
+    if (v.yes == null) { votes[h] = { yes: null, w: voteWeight(g, h, {}), bound: null }; continue; } // abstaining counts for neither side and spends nothing
     const w = voteWeight(g, h, v);
     g.houses[h].influence -= Math.min(v.inf || 0, g.houses[h].influence);
     if (h === 'meridian') g.houses[h].credits -= Math.min(v.cr || 0, g.houses[h].credits) - (Math.min(v.cr || 0, g.houses[h].credits) % 2);
@@ -2645,16 +2646,16 @@ function resolveRound(g, humanOrders) {
   tick('extra council votes');
   // Absent houses vote with the majority of the houses present, but always against decrees aimed at themselves or their treaty partners
   let py = 0, pn = 0;
-  for (const h of hs) if (!orders[h].majority) { if (votes[h].yes) py += votes[h].w; else pn += votes[h].w; }
+  for (const h of hs) if (!orders[h].majority) { if (votes[h].yes) py += votes[h].w; else if (votes[h].yes === false) pn += votes[h].w; }
   for (const h of hs) if (orders[h].majority && !boundTo(g, h)) {
     const shield = AIMED.includes(d.type) && (d.target === h || !hostile(g, h, d.target));
-    votes[h].yes = !shield && py > pn; votes[h].absent = true;
+    votes[h].yes = shield ? false : py === pn ? null : py > pn; votes[h].absent = true;   // no majority to follow: they abstain
   }
   for (const h of hs) { const lead = boundTo(g, h); if (lead && votes[lead]) { votes[h].yes = votes[lead].yes; votes[h].bound = lead; } }
-  for (const h of hs) { if (votes[h].yes) yes += votes[h].w; else no += votes[h].w; }
-  passed = yes > no;
+  for (const h of hs) { if (votes[h].yes) yes += votes[h].w; else if (votes[h].yes === false) no += votes[h].w; else abstained++; }
+  passed = yes > no;   // so a decree nobody votes on fails
   if (passed && d.type === 'censure' && d.target === 'synod') { passed = false; say('The Ember Synod invokes its sanctity: the censure fails.', 'all', 'council'); }
-  say('Decree "' + decreeTitle(g) + '" ' + (passed ? 'passes' : 'fails') + ', ' + yes + ' votes to ' + no + '.', 'all', 'council');
+  say('Decree "' + decreeTitle(g) + '" ' + (passed ? 'passes' : 'fails') + ', ' + yes + ' votes to ' + no + (abstained ? ' (' + abstained + (abstained === 1 ? ' house' : ' houses') + ' abstained)' : '') + '.', 'all', 'council');
   if (passed) {
     if (d.type === 'embargo') pending.embargo = d.target;
     if (d.type === 'ceasefire') pending.ceasefire = d.target;
@@ -2832,7 +2833,7 @@ function resolveRound(g, humanOrders) {
   // Grudges and goodwill fade a little each round
   for (const h of hs) for (const o in g.houses[h].rel) { const R = g.houses[h].rel[o]; R.att = Math.round(R.att * 9) / 10; }
   // 10. End of round
-  g.last = { round, events: ev, reports, moves, votes, yes, no, passed, decree: d ? { ...d, title: decreeTitle(g) } : null, gate: gate ? gate.id : -1, saved, total, need: g.need, income, ledger };
+  g.last = { round, events: ev, reports, moves, votes, yes, no, abstained, passed, decree: d ? { ...d, title: decreeTitle(g) } : null, gate: gate ? gate.id : -1, saved, total, need: g.need, income, ledger };
   g.log.push(...ev);
   if (g.log.length > 400) g.log.splice(0, g.log.length - 400);
   if (g.darkCount >= RULES.DARK_LIMIT) {
@@ -3298,7 +3299,7 @@ const LESSONS = {
     'You can change your taxes every round without using an order. A festival or proclamation adds 1 but uses an order, so it is in the <b>Orders</b> step.',
     'You’ll find it in a new step, <b>At home</b>.'] },
   council: { title: 'New this round: the council and your secret objective', step: 'council', items: () => [
-    'Each round the Concord council votes on one decree, such as an embargo on the leader or a gate levy. Everyone votes; influence buys extra votes.',
+    'Each round the Concord council votes on one decree, such as an embargo on the leader or a gate levy. You can vote yes, vote no or abstain; influence buys extra votes.',
     'You can also spend influence to table a motion: the best-backed one is next round’s decree.',
     `You now see your <b>secret objective</b>, worth ${RULES.P.objective} prestige at the end. Check it under Your house.`,
     'That’s the whole game. The first step is now the <b>Council</b>, with the vote added to gate repairs.'] },
@@ -3315,7 +3316,7 @@ const DECREE_LABEL = { embargo: 'Embargo a house', censure: 'Censure a house', s
 const CLAUSE_SHORT = { nap: 'Peace', trade: 'Trade', sight: 'Sight', compact: 'Compact', backing: 'Backing', tribute: 'Tribute', loan: 'Loan' };
 // taxes: null keeps the current policy; whisper (Nyx) and writ (Solenne) are free gambits that cost influence
 const NBSP = '\u00a0';
-const blankOrders = () => ({ actions: [], repair: 0, vote: { yes: true, inf: 0, cr: 0 }, diplo: [], motion: null, taxes: null, whisper: null, writ: null, proposals: [], ultimatum: null });
+const blankOrders = () => ({ actions: [], repair: 0, vote: { yes: null, inf: 0, cr: 0 }, diplo: [], motion: null, taxes: null, whisper: null, writ: null, proposals: [], ultimatum: null });
 // What each council motion does, why you might want it, and what happens if it passes
 const DECREE_HELP = {
   embargo: { what: 'The target may not use jump gates next round. Fleets can still travel lanes without gates.', why: 'Stop a house that is about to attack you or grab a system across a gate, or cut a leader off from its fleets for a round.', pass: 'Its fleets are stuck behind gates for a round, its mandate drops 1, and every other house gains a claim on it (a just war) for 3 rounds.' },
@@ -3775,14 +3776,14 @@ function decHtml(title, now, state, body, help, helpTitle = 'How this works') {
   return `<section class="dec"><header><h3>${title}</h3><span class="now ${state}">${now}</span></header>${body}${help ? `<details><summary>${helpTitle}</summary>${help}</details>` : ''}</section>`;
 }
 // ---------- What is still to decide ----------
-// The vote (yes) and the gate (no fuel) have a default, so the orders alone can't tell a choice from a default. This
+// The vote (abstain) and the gate (no fuel) have a default, so the orders alone can't tell a choice from a default. This
 // browser remembers which ones the player has made this round; it never goes to the server.
 const decidedKey = () => 'gk-decided:' + (online && online.info ? online.info.id + ':' + online.house : 'solo');
 const decidedTag = () => (online ? '' : game.seed + ':') + game.round;
 function madeChoices() { const d = LS.get(decidedKey(), null); return d && d.round === decidedTag() ? d.list : []; }
 function decide(what) { const l = madeChoices(); if (!l.includes(what)) LS.set(decidedKey(), { round: decidedTag(), list: [...l, what] }); }
 const gateChosen = () => ui.orders.repair > 0 || madeChoices().includes('gate') || partnersOf(game, human(), 'compact').length > 0 || me().fuel <= 0 || !!(online && online.submitted);
-const voteChosen = () => { const v = ui.orders.vote; return !v.yes || v.inf > 0 || v.cr > 0 || madeChoices().includes('vote') || !!boundTo(game, human()) || !!(online && online.submitted); };
+const voteChosen = () => { const v = ui.orders.vote; return v.yes !== null || madeChoices().includes('vote') || !!boundTo(game, human()) || !!(online && online.submitted); };
 const councilLeft = () => [game.lanes[game.dim] && !gateChosen() ? 'the failing gate' : '', game.decree && !voteChosen() ? 'your vote' : ''].filter(Boolean);
 // A step's mark: { left } decisions still to make, { done } nothing left to decide, { note } progress, or nothing at all
 // when the step asks for nothing and you have done nothing there
@@ -3828,13 +3829,13 @@ function councilHtml() {
       <div class="row"><span>Send, in secret:</span>${stepper('repair', o.repair)}<span class="muted">fuel${h === 'solenne' ? ' (counts 1.5×)' : ''}</span>${gateChosen() ? '' : '<button class="btn small" data-act="nofuel">Send none</button>'}</div>
       ${pact ? `<span class="muted">Your repair compact sends at least ${pact} fuel automatically.</span>` : ''}`,
       `<span class="muted">If the gate holds, it pays a prize of ${RULES.P.repair * game.need} prestige, shared by what each house gave, plus ${RULES.P.topRepair} to the biggest giver. Fuel beyond the ${game.need} needed only buys a bigger share. Fuel also pays gate tolls when your fleets move.</span>`));
-  if (d) cards.push(decHtml('Vote on the decree', bound ? `With ${HOUSES[bound].short}` : !voteChosen() ? 'Not decided' : `Voting ${v.yes ? 'yes' : 'no'} · ${voteWeight(game, h, v)} vote${voteWeight(game, h, v) === 1 ? '' : 's'}`, voteChosen() ? '' : 'todo', `<b>${esc(decreeTitle(game))}</b>
+  if (d) cards.push(decHtml('Vote on the decree', bound ? `With ${HOUSES[bound].short}` : !voteChosen() ? 'Not decided' : v.yes === null ? 'Abstaining' : `Voting ${v.yes ? 'yes' : 'no'} · ${voteWeight(game, h, v)} vote${voteWeight(game, h, v) === 1 ? '' : 's'}`, voteChosen() ? '' : 'todo', `<b>${esc(decreeTitle(game))}</b>
       <span class="muted">${esc(decreeText(game))}</span>
       ${bound ? `<span class="muted">Your votes go with <b style="color:var(--fg)">${hname(bound)}</b> this round, under your council backing.</span>` : `
-      <div class="row"><div class="seg" role="group" aria-label="Your vote"><button data-vote="1" aria-pressed="${voteChosen() && v.yes}">Yes</button><button data-vote="0" aria-pressed="${!v.yes}">No</button></div>
-        <span class="muted">Add influence:</span>${stepper('inf', v.inf)}</div>
-      ${voteChosen() ? '' : '<span class="muted">If you don’t choose, you vote yes.</span>'}
-      ${h === 'meridian' ? `<div class="row"><span class="muted">Buy votes with credits (2 each):</span>${stepper('cr', v.cr)}</div>` : ''}
+      <div class="row"><div class="seg" role="group" aria-label="Your vote"><button data-vote="1" aria-pressed="${v.yes === true}">Yes</button><button data-vote="0" aria-pressed="${v.yes === false}">No</button><button data-vote="abstain" aria-pressed="${v.yes === null && voteChosen()}">Abstain</button></div>
+        ${v.yes === null ? '' : `<span class="muted">Add influence:</span>${stepper('inf', v.inf)}`}</div>
+      ${v.yes === null ? `<span class="muted">${voteChosen() ? 'Your votes count for neither side.' : 'If you don’t choose, you abstain: your votes count for neither side.'}</span>` : ''}
+      ${h === 'meridian' && v.yes !== null ? `<div class="row"><span class="muted">Buy votes with credits (2 each):</span>${stepper('cr', v.cr)}</div>` : ''}
       ${h === 'varkas' && DECREES[d.type].war ? '<span class="muted">Your votes count double on this war decree.</span>' : ''}`}
       ${spies}`, motionHelpHtml(d.type), 'Why vote yes or no?'));
   if (d) cards.push(decHtml('Propose next round’s decree', m ? `${DECREE_LABEL[m.type]} · ${m.inf}` : 'Optional', m ? '' : 'idle', `
@@ -4210,7 +4211,7 @@ function homeHtml() {
 function reviewHtml() {
   const h = human(), o = ui.orders, p = proj(), bound = boundTo(game, h), gate = game.lanes[game.dim];
   const sec = (step, title, items) => `<section><div class="row between"><h3>${title}</h3><button class="btn small" data-goto="${step}">Change</button></div><ul>${items.length ? items.map(x => `<li>${x}</li>`).join('') : '<li class="muted">Nothing this round</li>'}</ul></section>`;
-  const council = !game.decree ? [] : [bound ? `Your votes go with ${hname(bound)} (council backing)` : `Vote <b>${o.vote.yes ? 'yes' : 'no'}</b> on ${esc(decreeTitle(game))}: ${voteWeight(game, h, o.vote)} votes${o.vote.inf ? `, ${o.vote.inf} influence spent` : ''}${o.vote.cr ? `, ${o.vote.cr} credits spent` : ''}`];
+  const council = !game.decree ? [] : [bound ? `Your votes go with ${hname(bound)} (council backing)` : o.vote.yes === null ? `Abstain on ${esc(decreeTitle(game))}` : `Vote <b>${o.vote.yes ? 'yes' : 'no'}</b> on ${esc(decreeTitle(game))}: ${voteWeight(game, h, o.vote)} votes${o.vote.inf ? `, ${o.vote.inf} influence spent` : ''}${o.vote.cr ? `, ${o.vote.cr} credits spent` : ''}`];
   if (gate) council.push(`Send <b>${o.repair} fuel</b> to repair ${esc(gate.name)} (it needs ${game.need} from everyone)`);
   if (o.motion) council.push(`Table a motion: ${DECREE_LABEL[o.motion.type]}${o.motion.target != null ? ' (' + (AIMED.includes(o.motion.type) ? hname(o.motion.target) : CLUSTER_NAMES[o.motion.target]) + ')' : ''}, backed by ${o.motion.inf} influence`);
   if (o.writ != null && game.lanes[o.writ]) council.push(`Seal ${esc(game.lanes[o.writ].name)} next round (${RULES.GAMBIT.writ} influence)`);
@@ -4229,7 +4230,7 @@ function reviewHtml() {
   if (ideas.left > 0 && !ideas.done) warns.push(`You have used ${o.actions.length} of your ${ordersFor(game, h)} orders. ${ideasText(ideas)}`);
   const tw = taxWarning(); if (tw) warns.push(tw);
   if (pendingInbox().length) warns.push(`Envoys from ${[...new Set(pendingInbox().map(e => HOUSES[e.from].short))].join(', ')} are waiting. Unanswered, they leave and take it as a snub.`);
-  if (game.decree && !voteChosen()) warns.push('You haven’t chosen how to vote, so you will vote yes.');
+  if (game.decree && !voteChosen()) warns.push('You haven’t voted on the decree, so you will abstain.');
   if (gate && !gateChosen()) warns.push(`You are sending no fuel to ${esc(gate.name)}. If too little arrives, it goes dark for good.`);
   if (pendingInbox().some(e => e.ultimatum != null)) warns.push('An ultimatum is waiting. Ignoring it counts as refusing.');
   return `<div class="stepintro">${online ? `Check your choices, then confirm. You can still change them until the round resolves: ${deadlineText()}${soonerText()}. Your choices are saved as you go, so even an unconfirmed turn counts.` : 'Check your choices. When you confirm, everyone’s turns resolve together and you get the round report.'}</div>
@@ -4533,7 +4534,7 @@ document.addEventListener('click', e => {
   }
   if (d.envoyYes || d.envoyNo) decide('envoys');
   if (d.act === 'nofuel') { ui.orders.repair = 0; decide('gate'); Sfx.play('click'); save(); renderAll(); return; }
-  if (d.vote) { ui.orders.vote.yes = d.vote === '1'; decide('vote'); save(); renderAll(); return; }
+  if (d.vote) { const v = ui.orders.vote; v.yes = d.vote === 'abstain' ? null : d.vote === '1'; if (v.yes === null) v.inf = v.cr = 0; decide('vote'); save(); renderAll(); return; }
   if (d.talk) { openDiplo(d.talk); return; }
   if (d.stand) { me().standing = { ...standingOf(game, human()), [d.stand]: d.v }; save(); renderAll(); return; }
   if (d.act === 'standreset') { me().standing = { ...STEWARDS[human()] }; Sfx.play('place'); save(); renderAll(); return; }
@@ -4783,8 +4784,8 @@ function showReport(last, seen, past) {
   let html = `<h2 id="h-report">Round ${last.round} report</h2>
     <div class="big2">
       ${gate ? `<div class="decree" style="border-color:${last.saved ? 'var(--good)' : '#ff4a6a'}"><h3>The Dimming</h3><b>${gate ? esc(gate.name) + (last.saved ? ' holds' : ' goes dark') : '—'}</b><span class="muted">${Math.round(last.total * 10) / 10} of ${last.need} fuel arrived. Your share stays secret. ${game.darkCount} of ${RULES.DARK_LIMIT} gates are dark.</span></div>` : ''}
-      ${last.decree ? `<div class="decree"><h3>Council</h3><b>${esc(last.decree.title)}: ${last.passed ? 'passed' : 'failed'}</b><span class="muted">${last.yes} votes for, ${last.no} against.</span>
-        ${h === 'nyx' ? `<span class="muted">Your spies saw: ${Object.entries(last.votes).map(([k, v]) => `${HOUSES[k].short} ${v.absent ? 'with the majority' : v.yes ? 'yes' : 'no'} (${v.w})`).join(', ')}</span>` : ''}</div>` : ''}
+      ${last.decree ? `<div class="decree"><h3>Council</h3><b>${esc(last.decree.title)}: ${last.passed ? 'passed' : 'failed'}</b><span class="muted">${last.yes} votes for, ${last.no} against${last.abstained ? `, ${last.abstained} house${last.abstained === 1 ? '' : 's'} abstained` : ''}.</span>
+        ${h === 'nyx' ? `<span class="muted">Your spies saw: ${Object.entries(last.votes).map(([k, v]) => `${HOUSES[k].short} ${v.yes === null ? 'abstained' : (v.absent ? 'with the majority' : v.yes ? 'yes' : 'no') + ' (' + v.w + ')'}`).join(', ')}</span>` : ''}</div>` : ''}
     </div>`;
   const homeEv = evs.filter(e => e.kind === 'home' && Array.isArray(e.vis));
   if (reps.length) html += battlesHtml(reps);
@@ -4860,7 +4861,10 @@ $('setup').addEventListener('click', e => {
 });
 $('setup').addEventListener('cancel', e => { if (!game) e.preventDefault(); });
 function begin(g, orders, fresh) {
-  game = g; ui.orders = Object.assign(blankOrders(), orders || {}); ui.sel = game.houses[game.human].home; ui.mode = null; ui.pick = null; ui.gift = null; ui.openFleet = null; ui.fight = null; ui.anim = null; ui.step = 'council'; ui.kind = 'fleets'; clusterLabels = null;
+  game = g; ui.orders = Object.assign(blankOrders(), orders || {});
+  // Games saved before 22 Dec 2026 hold a yes nobody chose (it was the default): start those as not decided
+  if (!online && ui.orders.vote.yes && !ui.orders.vote.inf && !ui.orders.vote.cr && !madeChoices().includes('vote')) ui.orders.vote.yes = null;
+  ui.sel = game.houses[game.human].home; ui.mode = null; ui.pick = null; ui.gift = null; ui.openFleet = null; ui.fight = null; ui.anim = null; ui.step = 'council'; ui.kind = 'fleets'; clusterLabels = null;
   const own = game.fleets.find(f => f.house === game.human && f.sys === ui.sel);
   ui.selFleet = own ? own.id : null;
   seatBuilds();
