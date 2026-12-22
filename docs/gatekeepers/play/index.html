@@ -71,8 +71,9 @@ b.v { font-variant-numeric: tabular-nums; }
 .layout > .under { grid-column: 1 / -1; }
 @media (min-width: 1041px) {
   .mapcol { align-self: stretch; align-content: start; }
+  .side { min-height: calc(100vh - 16px); align-content: start; }   /* so a short step doesn't move the map */
   .mapstick { position: sticky; top: 8px; }
-  .mapstick .screen { max-width: calc((100vh - 116px) * 16 / 9); margin: 0 auto; }
+  .mapstick .screen { max-width: calc((100vh - 200px) * 16 / 9); margin: 0 auto; }
   .turnhead { position: sticky; top: 0; z-index: 4; background: var(--panel); margin: -12px -12px 0; padding: 10px 12px 8px; border-bottom: 1px solid var(--line); }
   #stepNav { position: sticky; bottom: 0; z-index: 4; background: var(--panel); margin: 0 -12px -12px; padding: 8px 12px; border-top: 1px solid var(--line); }
 }
@@ -81,8 +82,16 @@ b.v { font-variant-numeric: tabular-nums; }
 .turnhead { display: grid; gap: 8px; }
 .purse { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13px; color: var(--muted); }
 .purse b { color: var(--fg); } .purse .bad b { color: var(--bad); }
-.mapinfo { background: var(--panel); border: 1px solid var(--line); padding: 6px 10px; font-size: 14px; line-height: 1.4; color: var(--muted); }
-.mapinfo b { color: var(--fg); } .mapinfo:empty { display: none; }
+/* The selected system: full details right under the map, side by side so they fit without scrolling */
+.selcard { background: var(--panel); border: 2px solid var(--line); padding: 8px 12px; display: grid; gap: 8px; font-size: 14px; }
+.selcard > header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.selcard > header b { font-size: 17px; } .selcard > header .btn { margin-left: auto; }
+.selcols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 18px; align-items: start; }
+@media (max-width: 640px) { .selcols { grid-template-columns: minmax(0, 1fr); } }
+.selcols .fleets { gap: 4px; }
+/* A short summary beside the system under the pointer */
+.maptip { position: absolute; z-index: 3; max-width: 300px; pointer-events: none; background: rgba(9, 12, 28, .95); border: 1px solid #8fb4ff; padding: 5px 9px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.maptip b { color: var(--fg); } .maptip[hidden] { display: none; }
 /* One card for each decision in a step: what it is, what you have chosen so far, the controls, and the rules folded away */
 .dec { display: grid; gap: 8px; background: #0d1229; border: 2px solid var(--line); padding: 0 10px 10px; }
 .dec > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 -10px; padding: 6px 10px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
@@ -108,6 +117,7 @@ b.v { font-variant-numeric: tabular-nums; }
 .steps button b { font-size: 15px; color: var(--fg); font-weight: 400; }
 .steps button[aria-current="step"] { border-color: var(--gold); color: var(--gold); background: #1d2756; }
 .steps button.done b::after { content: " ✓"; color: var(--good); font-size: 11px; }
+.steps button b small { font-size: 10px; color: var(--gold); }
 .steps button:disabled { opacity: .45; cursor: not-allowed; }
 .steps button .lock { font-size: 9px; color: var(--muted); text-transform: none; letter-spacing: 0; }
 .learn { display: grid; gap: 6px; padding: 10px 12px; background: color-mix(in srgb, var(--good) 10%, var(--panel)); border: 2px solid var(--good); font-size: 14px; }
@@ -435,9 +445,10 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
   <div class="layout">
     <section class="mapcol" aria-label="Star map"><div class="mapstick">
       <div class="screen mapscreen"><canvas id="map" width="960" height="540" aria-label="Pixel-art star map. Click a system to select it. Scroll or use the buttons to zoom, drag to move around."></canvas>
-        <div class="zoomctl" role="group" aria-label="Map zoom"><button data-zoom="in" aria-label="Zoom in">+</button><output id="zoomLbl">1×</output><button data-zoom="out" aria-label="Zoom out">−</button><button class="fit" data-zoom="fit" aria-label="Show the whole map">Fit</button></div></div>
-      <div class="mapinfo" id="mapInfo" aria-live="polite"></div>
+        <div class="zoomctl" role="group" aria-label="Map zoom"><button data-zoom="in" aria-label="Zoom in">+</button><output id="zoomLbl">1×</output><button data-zoom="out" aria-label="Zoom out">−</button><button class="fit" data-zoom="fit" aria-label="Show the whole map">Fit</button></div>
+        <div class="maptip" id="mapTip" aria-hidden="true" hidden></div></div>
       <p class="hint" id="hint"></p>
+      <section class="selcard" id="selCard" aria-label="Selected system" aria-live="polite"></section>
     </div></section>
 
     <aside class="side">
@@ -461,9 +472,8 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
         <button class="btn small" id="overlayBtn" aria-pressed="true">Treaty links: on</button>
       </div>
         <section class="card" aria-labelledby="h-board"><h2 id="h-board">Leaderboard</h2><div id="boardCard"></div></section>
-        <section class="card" aria-labelledby="h-sel"><h2 id="h-sel">Selected system</h2><div id="selCard"></div></section>
+        <section class="card" aria-labelledby="h-away"><h2 id="h-away">While you're away</h2><div id="awayCard"></div></section>
         <section class="card wide" aria-labelledby="h-you"><h2 id="h-you">Your house</h2><div id="youCard"></div></section>
-        <section class="card wide" aria-labelledby="h-away"><h2 id="h-away">While you're away</h2><div id="awayCard"></div></section>
     </div>
 
   </div>
@@ -3256,7 +3266,7 @@ function haloSprite(h) {
 
 // ---------- State ----------
 let game = null;
-const ui = { sel: null, selFleet: null, mode: null, hover: null, pick: null, gift: null, anim: null, pre: null, orders: null, talk: null, draft: null, reply: null, confirmBetray: false, showTreaties: true, step: 'council', seen: new Set() };
+const ui = { sel: null, selFleet: null, mode: null, hover: null, pick: null, gift: null, anim: null, pre: null, orders: null, talk: null, draft: null, reply: null, confirmBetray: false, showTreaties: true, step: 'council' };
 // The turn is walked through in five steps; any step can be revisited before confirming in Review.
 // The steps that use no orders come first; everything that uses one of the round's orders is in the Orders step (key 'fleets')
 const STEPS = [['council', 'Council'], ['diplomacy', 'Diplomacy'], ['home', 'At home'], ['fleets', 'Orders'], ['review', 'Review']];
@@ -3764,6 +3774,32 @@ function renderStatus() {
 function decHtml(title, now, state, body, help, helpTitle = 'How this works') {
   return `<section class="dec"><header><h3>${title}</h3><span class="now ${state}">${now}</span></header>${body}${help ? `<details><summary>${helpTitle}</summary>${help}</details>` : ''}</section>`;
 }
+// ---------- What is still to decide ----------
+// The vote (yes) and the gate (no fuel) have a default, so the orders alone can't tell a choice from a default. This
+// browser remembers which ones the player has made this round; it never goes to the server.
+const decidedKey = () => 'gk-decided:' + (online && online.info ? online.info.id + ':' + online.house : 'solo');
+const decidedTag = () => (online ? '' : game.seed + ':') + game.round;
+function madeChoices() { const d = LS.get(decidedKey(), null); return d && d.round === decidedTag() ? d.list : []; }
+function decide(what) { const l = madeChoices(); if (!l.includes(what)) LS.set(decidedKey(), { round: decidedTag(), list: [...l, what] }); }
+const gateChosen = () => ui.orders.repair > 0 || madeChoices().includes('gate') || partnersOf(game, human(), 'compact').length > 0 || me().fuel <= 0 || !!(online && online.submitted);
+const voteChosen = () => { const v = ui.orders.vote; return !v.yes || v.inf > 0 || v.cr > 0 || madeChoices().includes('vote') || !!boundTo(game, human()) || !!(online && online.submitted); };
+const councilLeft = () => [game.lanes[game.dim] && !gateChosen() ? 'the failing gate' : '', game.decree && !voteChosen() ? 'your vote' : ''].filter(Boolean);
+// A step's mark: { left } decisions still to make, { done } nothing left to decide, { note } progress, or nothing at all
+// when the step asks for nothing and you have done nothing there
+function stepMark(k) {
+  const o = ui.orders;
+  if (k === 'council') { const l = councilLeft(); return l.length ? { left: l.length, title: 'Still to decide: ' + l.join(' and ') } : { done: true, title: 'Everything here is decided' }; }
+  if (k === 'diplomacy') {
+    const n = pendingInbox().length; if (n) return { left: n, title: `${n} envoy${n === 1 ? '' : 's'} to answer` };
+    return (o.answers || []).length || (o.proposals || []).length || o.diplo.length || o.ultimatum || o.whisper || madeChoices().includes('envoys') ? { done: true, title: 'Nothing left to answer' } : { title: 'Nothing you must do here' };
+  }
+  if (k === 'home') return o.taxes ? { done: true, title: 'You have set your taxes' } : { title: 'Nothing you must do here' };
+  if (k === 'fleets') {
+    const used = o.actions.length, max = ordersFor(game, human());
+    return used >= max || orderIdeas().done ? { done: true, title: used >= max ? 'All your orders are used' : 'Nothing left to build or move' } : { note: used ? `${used}/${max}` : '', title: `${used} of up to ${max} orders used` };
+  }
+  return online && online.submitted ? { done: true, title: 'You have confirmed your turn' } : { title: 'Check your turn and confirm it' };
+}
 function councilHtml() {
   const gate = game.lanes[game.dim], v = ui.orders.vote, h = human(), d = game.decree, bound = boundTo(game, h);
   const eff = [];
@@ -3787,16 +3823,17 @@ function councilHtml() {
     : m.type === 'ceasefire' ? `<select data-msel="target" aria-label="Motion region">${CLUSTER_NAMES.map((n, i) => `<option value="${i}"${m.target === i ? ' selected' : ''}>${n}</option>`).join('')}</select>` : '';
   const o = ui.orders, pact = partnersOf(game, h, 'compact').reduce((mx, p) => Math.max(mx, treatyBetween(game, h, p).terms.compact), 0), fuel = Math.max(o.repair, pact);
   const cards = [];
-  if (gate) cards.push(decHtml('Gate repair', `Sending ${fuel} fuel`, fuel ? '' : 'todo', `<b>${esc(gate.name)} is failing</b>
+  if (gate) cards.push(decHtml('Gate repair', fuel ? `Sending ${fuel} fuel` : gateChosen() ? 'Sending none' : 'Not decided', gateChosen() ? '' : 'todo', `<b>${esc(gate.name)} is failing</b>
       <span class="muted">It needs ${game.need} fuel from all houses together, or it goes dark for good.${h === 'solenne' && game.dimNext !== game.dim && game.dimNext >= 0 ? ' Your gatewardens say ' + esc(game.lanes[game.dimNext].name) + ' fails next.' : ''}</span>
-      <div class="row"><span>Send, in secret:</span>${stepper('repair', o.repair)}<span class="muted">fuel${h === 'solenne' ? ' (counts 1.5×)' : ''}</span></div>
+      <div class="row"><span>Send, in secret:</span>${stepper('repair', o.repair)}<span class="muted">fuel${h === 'solenne' ? ' (counts 1.5×)' : ''}</span>${gateChosen() ? '' : '<button class="btn small" data-act="nofuel">Send none</button>'}</div>
       ${pact ? `<span class="muted">Your repair compact sends at least ${pact} fuel automatically.</span>` : ''}`,
       `<span class="muted">If the gate holds, it pays a prize of ${RULES.P.repair * game.need} prestige, shared by what each house gave, plus ${RULES.P.topRepair} to the biggest giver. Fuel beyond the ${game.need} needed only buys a bigger share. Fuel also pays gate tolls when your fleets move.</span>`));
-  if (d) cards.push(decHtml('Vote on the decree', bound ? `With ${HOUSES[bound].short}` : `Voting ${v.yes ? 'yes' : 'no'} · ${voteWeight(game, h, v)} vote${voteWeight(game, h, v) === 1 ? '' : 's'}`, '', `<b>${esc(decreeTitle(game))}</b>
+  if (d) cards.push(decHtml('Vote on the decree', bound ? `With ${HOUSES[bound].short}` : !voteChosen() ? 'Not decided' : `Voting ${v.yes ? 'yes' : 'no'} · ${voteWeight(game, h, v)} vote${voteWeight(game, h, v) === 1 ? '' : 's'}`, voteChosen() ? '' : 'todo', `<b>${esc(decreeTitle(game))}</b>
       <span class="muted">${esc(decreeText(game))}</span>
       ${bound ? `<span class="muted">Your votes go with <b style="color:var(--fg)">${hname(bound)}</b> this round, under your council backing.</span>` : `
-      <div class="row"><div class="seg" role="group" aria-label="Your vote"><button data-vote="1" aria-pressed="${v.yes}">Yes</button><button data-vote="0" aria-pressed="${!v.yes}">No</button></div>
+      <div class="row"><div class="seg" role="group" aria-label="Your vote"><button data-vote="1" aria-pressed="${voteChosen() && v.yes}">Yes</button><button data-vote="0" aria-pressed="${!v.yes}">No</button></div>
         <span class="muted">Add influence:</span>${stepper('inf', v.inf)}</div>
+      ${voteChosen() ? '' : '<span class="muted">If you don’t choose, you vote yes.</span>'}
       ${h === 'meridian' ? `<div class="row"><span class="muted">Buy votes with credits (2 each):</span>${stepper('cr', v.cr)}</div>` : ''}
       ${h === 'varkas' && DECREES[d.type].war ? '<span class="muted">Your votes count double on this war decree.</span>' : ''}`}
       ${spies}`, motionHelpHtml(d.type), 'Why vote yes or no?'));
@@ -3808,8 +3845,8 @@ function councilHtml() {
   if (d && h === 'solenne') cards.push(decHtml("Gatewarden's Writ", o.writ != null && game.lanes[o.writ] ? `Sealing ${esc(game.lanes[o.writ].name)}` : 'Optional', o.writ != null ? '' : 'idle', `
       <div class="row"><select data-writ="1" aria-label="Gate to seal next round"><option value="">Seal no gate</option>${game.lanes.filter(l => l.gate && l.lit).map(l => `<option value="${l.id}"${o.writ === l.id ? ' selected' : ''}>${esc(l.name)}</option>`).join('')}</select><span class="muted">${RULES.GAMBIT.writ} influence</span></div>`,
       `<span class="muted">Next round the sealed gate is closed to every fleet except yours and your treaty partners'. Houses that want passage have a reason to deal with you.</span>`));
-  const names = [gate ? 'a failing gate' : '', d ? 'a vote' : ''].filter(Boolean), extra = cards.length - names.length;
-  return `<p class="todo-line"><b>${names.length} decision${names.length === 1 ? '' : 's'} here:</b> ${names.join(' and ')}${extra ? `, plus ${extra} optional` : ''}.</p>
+  const left = councilLeft();
+  return `<p class="todo-line">${left.length ? `<b>${left.length} decision${left.length === 1 ? '' : 's'} left here:</b> ${left.join(' and ')}.` : '<b>Everything here is decided.</b> You can still change it.'}</p>
     ${eff.length ? `<p class="warnline"><b>In force this round:</b> ${eff.join(' ')}</p>` : ''}
     ${cards.join('')}`;
 }
@@ -3919,7 +3956,7 @@ function buildHtml(sid) {
     <div class="row between"><span class="muted">Credits left: <b style="color:var(--fg)">${left}</b>.${h === 'meridian' ? ` Your shipyards take ${RULES.TWIST.shipyard} off every build order.` : h === 'varkas' ? ` Your armour adds ${RULES.TWIST.armourCost} to every build order.` : ''}</span>${bo ? '<button class="btn small" data-act="unbuild">Build nothing here</button>' : ''}</div>`;
 }
 function placeHtml(sid) {
-  const s = sysAt(sid), here = fleetsHere(sid), open = ui.sel === sid, bo = buildOrderAt(sid), yard = canBuildAt(game, human(), sid);
+  const s = sysAt(sid), here = fleetsHere(sid), open = ui.place === sid, bo = buildOrderAt(sid), yard = canBuildAt(game, human(), sid);
   const line = here.map(f => { const mv = moveOrderFor(f.id); return `${esc(f.name)} (${planned(f)})${mv ? ` <b>→ ${esc(sysAt(mv.to).name)}</b>` : ''}`; }).join(' · ') || 'No fleet here';
   return `<section class="place${open ? ' open' : ''}"><button class="placebtn" data-place="${sid}" aria-expanded="${open}"><span><b>${esc(s.name)}</b><br><small>${line}</small></span><small>${bo ? `<b>building ${bo.hulls.length}</b>` : ''} ${open ? '▴' : '▾'}</small></button>
     ${open ? `<div class="placebody">${here.length ? '<div class="formation"><div class="colhead">Rear</div><div class="colhead">Line</div><div class="colhead">Vanguard ▸</div></div>' : ''}
@@ -3930,9 +3967,16 @@ function placeHtml(sid) {
 const FLEET_TIPS = `<details class="tips"><summary>Fleet tips: what beats what</summary><ul>
   ${TIPS.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}
   <li><b>Scouting:</b> you see the size of rival fleets in sight; only Nyx sees what they are made of. A shared-sight treaty shows you more of the map. Each fleet's <b>Practise</b> button tries it out on the battle page.</li></ul></details>`;
+// The place open in the Orders step (ui.place). It follows the selected system when that is one of yours, and stays put
+// while you look around the rest of the map.
+const isMyPlace = sid => sid != null && (fleetsHere(sid).length > 0 || !!buildOrderAt(sid) || canBuildAt(game, human(), sid));
+function syncPlace() {
+  if (isMyPlace(ui.sel)) ui.place = ui.sel;
+  else if (!isMyPlace(ui.place)) { const f = game.fleets.find(x => x.house === human() && squads(x) > 0), home = me().home; ui.place = isMyPlace(home) ? home : f ? f.sys : null; }
+}
 function fleetsHtml() {
   const h = human(), home = me().home, all = game.systems.map(s => s.id).sort((a, b) => (b === home) - (a === home) || a - b);
-  const places = all.filter(id => fleetsHere(id).length || buildOrderAt(id) || (id === ui.sel && canBuildAt(game, h, id))), yards = all.filter(id => canBuildAt(game, h, id) && !places.includes(id));
+  const places = all.filter(id => fleetsHere(id).length || buildOrderAt(id) || (id === ui.place && canBuildAt(game, h, id))), yards = all.filter(id => canBuildAt(game, h, id) && !places.includes(id));
   const kinds = [['fleets', 'Build and move'], ...(on('diplomacy') ? [['gift', 'Gift']] : []), ...(on('home') ? [['govern', 'Govern']] : [])];
   const kind = kinds.some(k => k[0] === ui.kind) ? ui.kind : 'fleets', count = { fleets: 0, gift: 0, govern: 0 };
   for (const a of ui.orders.actions) count[a.type === 'send' ? 'gift' : a.type === 'govern' ? 'govern' : 'fleets']++;
@@ -3963,32 +4007,46 @@ function governHtml() {
     ${gov ? `<div class="row between"><span>${actionText(gov)}</span><button class="btn small" data-act="ungovern">Cancel</button></div>`
       : `<div class="row"><button class="btn small" data-govern="festival" ${ordersLeft() <= 0 || proj().c < RULES.MANDATE.festival ? 'disabled' : ''}>Festival (${RULES.MANDATE.festival} credits)</button><button class="btn small" data-govern="proclaim" ${ordersLeft() <= 0 || proj().i < procCost ? 'disabled' : ''}>${h === 'synod' ? 'Sermons (no influence)' : `Proclamation (${RULES.MANDATE.proclaim} influence)`}</button></div>`}</div>`;
 }
-// The selected system in short, right under the map, so there is no need to scroll down to its card
-function mapInfoHtml() {
-  if (ui.sel == null) return '';
-  const s = sysAt(ui.sel), h = human(), seen = vis().has(s.id), y = s.yields;
+// The system under the pointer, in short (a tip on the map); clicking it shows the rest in the card under the map
+function tipHtml(sid) {
+  const s = sysAt(sid), h = human(), seen = vis().has(s.id), y = s.yields;
   const pays = [y.c && y.c + ' credits', y.f && y.f + ' fuel', y.i && y.i + ' influence'].filter(Boolean).join(', ');
   const here = seen ? game.fleets.filter(f => f.sys === s.id && squads(f) > 0) : [];
-  return `<b>${esc(s.name)}</b> · ${s.capital ? 'Concord capital, no battles' : s.owner ? HOUSES[s.owner].short + (s.owner === h ? ' (you)' : '') : 'unclaimed'}${pays ? ` · pays ${pays}` : ''}${s.owner && s.owner !== h && !s.capital ? ` · militia ${militiaNeed(game, s.owner)}+` : ''}${ceasefireAt(s.id) ? ' · ceasefire' : ''}
-    <br>${!seen ? 'Out of sight: fleets here are hidden' : here.length ? here.map(f => `${f.house === h ? esc(f.name) : HOUSES[f.house].short + ' fleet'}: ${sq(f)}`).join(' · ') : 'No fleets here'}`;
+  const f = ui.mode === 'move' && game.fleets.find(x => x.id === ui.selFleet), mc = f && neighbours(game, f.sys).includes(sid) ? moveCheck(f, sid) : null;
+  return `<b>${esc(s.name)}</b> · ${s.capital ? 'Concord capital, no battles' : s.owner ? HOUSES[s.owner].short + (s.owner === h ? ' (you)' : '') : 'unclaimed'}${pays ? `<br>Pays ${pays}` : ''}${s.owner && s.owner !== h && !s.capital ? `<br>Militia: ${militiaNeed(game, s.owner)}+ squadrons to take it` : ''}${ceasefireAt(s.id) ? '<br>Ceasefire this round' : ''}
+    <br>${!seen ? 'Out of sight: fleets hidden' : here.length ? here.map(x => `${x.house === h ? esc(x.name) : HOUSES[x.house].short + ' fleet'}: ${sq(x)}`).join('<br>') : 'No fleets here'}${mc ? `<br><b style="color:var(--gold)">${!mc.ok ? 'Can’t move here: ' + mc.why : mc.toll ? `Click to move here: toll ${mc.toll} fuel${mc.afford ? '' : ', more than you have'}` : 'Click to move here'}</b>` : ''}`;
+}
+let tipFor = null;
+function showTip() {
+  const tip = $('mapTip'), sid = !game || ui.anim || drag.ptrs.size || !matchMedia('(hover: hover)').matches || (ui.hover === ui.sel && ui.mode !== 'move') ? null : ui.hover;
+  if (sid == null) { tipFor = null; tip.hidden = true; return; }
+  const key = sid + '|' + ui.mode + '|' + ui.selFleet; if (key !== tipFor) { tip.innerHTML = tipHtml(sid); tipFor = key; }
+  tip.hidden = false;
+  const s = sysAt(sid), bw = mapCv.clientWidth, bh = mapCv.clientHeight, x = (s.x - view.x) * view.z / W * bw, y = (s.y - view.y) * view.z / H * bh, tw = tip.offsetWidth, th = tip.offsetHeight;
+  // beside the system, on whichever side has room, so the system itself and its name stay visible
+  tip.style.left = (x + 26 + tw < bw ? x + 26 : Math.max(4, x - 26 - tw)) + 'px';
+  tip.style.top = Math.max(4, Math.min(bh - th - 4, y - th / 2)) + 'px';
 }
 function renderSel() {
-  $('mapInfo').innerHTML = mapInfoHtml();
-  if (ui.sel == null) { $('selCard').innerHTML = '<p class="muted">Click a system on the map. Your home system has a ring in your colours.</p>'; return; }
+  tipFor = null;   // the plan may have changed what the tip says
+  if (ui.sel == null) { $('selCard').innerHTML = '<span class="muted">No system selected. Click one on the map to see its details here.</span>'; return; }
   const s = sysAt(ui.sel), seen = vis().has(s.id), h = human();
   const y = s.yields, yl = [y.c && y.c + ' credits', y.f && y.f + ' fuel', y.i && y.i + ' influence'].filter(Boolean).join(', ') || 'nothing';
   const mine = game.fleets.filter(f => f.sys === s.id && f.house === h && squads(f) > 0);
   const rivals = seen ? game.fleets.filter(f => f.sys === s.id && f.house !== h && squads(f) > 0) : [];
   const sel = game.fleets.find(f => f.id === ui.selFleet && f.house === h);
-  let html = `<div class="row between"><b style="font-size:16px">${esc(s.name)}</b>${s.owner ? `<span class="row">${swatch(s.owner)}<span class="muted">${HOUSES[s.owner].short}${s.owner === h ? ' (you)' : ''}</span></span>` : '<span class="muted">Unclaimed</span>'}</div>
-    <dl class="kv"><dt>Region</dt><dd>${s.capital ? 'The Concord capital (neutral, no battles)' : s.station != null ? `Gate station between ${esc(sysAt(game.lanes[s.station].a).name)} and ${esc(sysAt(game.lanes[s.station].b).name)}${game.lanes[s.station].lit ? '' : ' (the gate is dark: fleets can leave, not enter)'}` : CLUSTER_NAMES[s.cluster]}</dd>${s.station != null ? '<dt>Toll</dt><dd>Fleets entering pay its holder a fuel toll</dd>' : ''}<dt>Yields</dt><dd>${yl} a round</dd>${!seen ? '<dt>Scouting</dt><dd>Out of sight: fleets here are hidden</dd>' : ''}
-      ${s.owner && !s.capital ? `<dt>Militia</dt><dd>${militiaNeed(game, s.owner)}+ squadrons needed to take it${s.owner !== h ? (hasClaim(game, h, s.owner) || s.prev === h ? ' (you have a claim)' : ' (no claim: costs you 1 mandate)') : ''}</dd>` : ''}
-      ${ceasefireAt(s.id) ? `<dt>Ceasefire</dt><dd>By council decree: no battles, raids or captures in ${CLUSTER_NAMES[s.cluster]} this round</dd>` : ''}
-      ${isRestless(game, s) ? `<dt>Restless</dt><dd>Recently conquered: yields nothing until round ${s.restless + 1}</dd>` : ''}</dl>`;
-  if (mine.length) html += `<h3>Your fleets here</h3><div class="fleets">${mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)}<br><small>${sq(f)} · ${DOCTRINES[f.doctrine].name}</small></span><small>${moveOrderFor(f.id) ? '→ ' + esc(sysAt(moveOrderFor(f.id).to).name) : ''}</small></button>`).join('')}</div>`;
-  if (rivals.length) html += `<h3>Other fleets</h3>${rivals.map(f => `<div class="enemy">${swatch(f.house)}<span>${HOUSES[f.house].short}</span>${!hostile(game, h, f.house) ? '<span class="tag peace">At peace</span>' : ''}${h === 'nyx' ? `<span class="muted">${sq(f)}, your spies see:</span>` + icons(f.house, f.grid) + `<span class="muted">${DOCTRINES[f.doctrine].name}</span>` : `<span class="muted">${sq(f)} (make-up unknown: only Nyx's spies see it)</span>`}</div>`).join('')}`;
-  if (canBuildAt(game, h, s.id)) html += `<div class="row"><button class="btn small" data-yard="${s.id}">Build ships here</button><span class="muted">(uses an order)</span></div>`;
-  $('selCard').innerHTML = html;
+  const facts = `<dl class="kv"><dt>Pays</dt><dd>${yl} a round</dd>
+      ${s.owner && !s.capital ? `<dt>Militia</dt><dd>${militiaNeed(game, s.owner)}+ squadrons to take it${s.owner !== h ? (hasClaim(game, h, s.owner) || s.prev === h ? ' (you have a claim)' : ' (no claim: costs you 1 mandate)') : ''}</dd>` : ''}
+      ${s.station != null ? '<dt>Toll</dt><dd>Fleets entering pay its holder a fuel toll</dd>' : ''}
+      ${ceasefireAt(s.id) ? '<dt>Ceasefire</dt><dd>No battles, raids or captures here this round</dd>' : ''}
+      ${isRestless(game, s) ? `<dt>Restless</dt><dd>Recently conquered: pays nothing until round ${s.restless + 1}</dd>` : ''}
+      <dt>Next to</dt><dd>${neighbours(game, s.id).map(n => esc(sysAt(n).name)).join(', ')}</dd></dl>`;
+  const ours = mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${!!sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)}<br><small>${sq(f)} · ${DOCTRINES[f.doctrine].name}</small></span><small>${moveOrderFor(f.id) ? '→ ' + esc(sysAt(moveOrderFor(f.id).to).name) : ''}</small></button>`).join('');
+  const theirs = rivals.map(f => `<div class="enemy">${swatch(f.house)}<span>${HOUSES[f.house].short} fleet</span>${!hostile(game, h, f.house) ? '<span class="tag peace">At peace</span>' : ''}${h === 'nyx' ? `<span class="muted">${sq(f)}, your spies see:</span>` + icons(f.house, f.grid) + `<span class="muted">${DOCTRINES[f.doctrine].name}</span>` : `<span class="muted">${sq(f)}</span>`}</div>`).join('');
+  $('selCard').innerHTML = `<header><b>${esc(s.name)}</b><span class="row">${s.owner ? swatch(s.owner) : ''}<span>${s.capital ? 'The Concord capital: neutral, no battles' : s.owner ? HOUSES[s.owner].short + (s.owner === h ? ' (you)' : '') : 'Unclaimed'}</span></span>
+      <span class="muted">${s.capital ? '' : s.station != null ? `Gate station, ${esc(sysAt(game.lanes[s.station].a).name)} to ${esc(sysAt(game.lanes[s.station].b).name)}${game.lanes[s.station].lit ? '' : ' (the gate is dark: fleets can leave, not enter)'}` : CLUSTER_NAMES[s.cluster]}</span>
+      ${canBuildAt(game, h, s.id) ? `<button class="btn small" data-yard="${s.id}">Build ships here</button>` : ''}</header>
+    <div class="selcols">${facts}<div class="fleets">${!seen ? '<span class="muted">Out of sight: any fleets here are hidden from you.</span>' : ours + theirs || '<span class="muted">No fleets here.</span>'}</div></div>`;
 }
 function actionText(a) {
   if (a.type === 'move') { const f = game.fleets.find(x => x.id === a.fleet), mv = canMove(game, f, a.to); return `Move ${esc(f.name)} to ${esc(sysAt(a.to).name)}${mv.toll ? ` (toll ${mv.toll} fuel${mv.payee ? ' to ' + hname(mv.payee) : ''})` : ''}`; }
@@ -4128,7 +4186,7 @@ function homeHtml() {
   const against = houseKeys(game).filter(o => o !== h && hasClaim(game, o, h));
   const queued = (game.mandateQ || []).filter(q => q.h === h);
   const taxHelp = { light: `−${owned.length} credits and +1 mandate a round.`, normal: 'No effect on credits or mandate.', heavy: `+${owned.length} credits and −1 mandate a round.` };
-  return `<p class="todo-line"><b>1 decision here:</b> your taxes. They stay as they are until you change them.</p>
+  return `<p class="todo-line"><b>Nothing you must do here.</b> Your taxes stay as they are until you change them.</p>
     ${decHtml('Taxes', cap(taxes), taxes === 'normal' ? 'idle' : '', `<div class="row"><div class="seg" role="group" aria-label="Taxes">${TAXES.map(x => `<button data-tax="${x}" aria-pressed="${taxes === x}">${cap(x)}</button>`).join('')}</div><span class="muted">${taxHelp[taxes]}</span></div>
       ${taxWarning() ? `<div class="notice">${taxWarning()}</div>` : ''}`)}
     ${decHtml('Your mandate', `${m.mandate} of 10 · ${lv[2]}`, 'idle', `<div class="meter"><i style="width:${m.mandate * 10}%;background:${mcolor(m.mandate)}"></i></div>
@@ -4171,7 +4229,8 @@ function reviewHtml() {
   if (ideas.left > 0 && !ideas.done) warns.push(`You have used ${o.actions.length} of your ${ordersFor(game, h)} orders. ${ideasText(ideas)}`);
   const tw = taxWarning(); if (tw) warns.push(tw);
   if (pendingInbox().length) warns.push(`Envoys from ${[...new Set(pendingInbox().map(e => HOUSES[e.from].short))].join(', ')} are waiting. Unanswered, they leave and take it as a snub.`);
-  if (gate && !o.repair && !partnersOf(game, h, 'compact').length) warns.push(`You are sending no fuel to ${esc(gate.name)}. If too little arrives, it goes dark for good.`);
+  if (game.decree && !voteChosen()) warns.push('You haven’t chosen how to vote, so you will vote yes.');
+  if (gate && !gateChosen()) warns.push(`You are sending no fuel to ${esc(gate.name)}. If too little arrives, it goes dark for good.`);
   if (pendingInbox().some(e => e.ultimatum != null)) warns.push('An ultimatum is waiting. Ignoring it counts as refusing.');
   return `<div class="stepintro">${online ? `Check your choices, then confirm. You can still change them until the round resolves: ${deadlineText()}${soonerText()}. Your choices are saved as you go, so even an unconfirmed turn counts.` : 'Check your choices. When you confirm, everyone’s turns resolve together and you get the round report.'}</div>
     ${online && online.submitted ? `<div class="confirmed"><b style="color:var(--good)">Your turn for round ${game.round} is confirmed.</b><span class="muted">${waitingText()}</span></div>` : ''}
@@ -4188,12 +4247,11 @@ function reviewHtml() {
 }
 function renderSteps() {
   if (!STEPS.some(s => s[0] === ui.step) || stepLocked(ui.step)) ui.step = stepLocked('council') ? 'fleets' : 'council';
-  ui.seen.add(ui.step);
   const p = proj(), bad = p.c < 0 || p.f < 0 || p.i < 0;
   const left = (n, name) => `<span${n < 0 ? ' class="bad"' : ''}><b>${n}</b> ${name}</span>`;
   $('purse').innerHTML = game.over ? '' : 'Left to spend: ' + left(p.c, 'credits') + left(p.f, 'fuel') + (on('diplomacy') ? left(p.i, 'influence') : '');
   $('turnLbl').textContent = game.over ? 'Game over' : `Round ${game.round} of ${game.maxRounds} · ${ui.orders.actions.length} of ${ordersFor(game, human())} orders used`;
-  $('steps').innerHTML = openSteps().map(([k, l], j) => `<button data-goto="${k}"${k === ui.step ? ' aria-current="step"' : ''} class="${ui.seen.has(k) && k !== ui.step ? 'done' : ''}"><b>${j + 1}</b>${stepLabel(k, l)}${k === 'diplomacy' && pendingInbox().length ? `<span class="badge" title="Envoys waiting">${pendingInbox().length}</span>` : ''}</button>`).join('');
+  $('steps').innerHTML = openSteps().map(([k, l], j) => { const m = stepMark(k); return `<button data-goto="${k}"${k === ui.step ? ' aria-current="step"' : ''} class="${m.done ? 'done' : ''}" title="${m.title}"><b>${j + 1}${m.note ? ` <small>${m.note}</small>` : ''}</b>${stepLabel(k, l)}${m.left ? `<span class="badge">${m.left}</span>` : ''}</button>`; }).join('');
   if (game.over) {
     $('stepBody').innerHTML = `<div class="stepintro">The game is over. ${game.result.type === 'dark' ? 'The empire fell dark.' : hname(game.result.ranking[0].h) + ' won.'} ${online ? 'Thanks for playing.' : 'Press New game to play again.'}</div>`;
     $('stepNav').innerHTML = online ? '' : '<button class="btn primary" id="newFromSide">New game</button>';
@@ -4216,14 +4274,16 @@ function renderSteps() {
 function renderHint() {
   let t = '';
   if (game.over) t = online ? 'The game is over.' : 'The game is over. Press New game to play again.';
-  else if (ui.mode === 'move') t = '<b>Move:</b> click a system ringed in green (red = you can\'t go or can\'t afford the toll), or pick from the list in the Orders step. Press Esc to cancel.';
-  else t = '<b>Map:</b> click a system for details. Scroll or use + and − to zoom; drag to look around when zoomed in.';
+  else if (ui.mode === 'move') t = '<b>Move:</b> click a system ringed in green, or pick one from the list. Red means you can’t go there. Esc cancels.';
+  else t = matchMedia('(hover: hover)').matches ? '<b>Map:</b> point at a system for a summary, or click it for details. Scroll or use + and − to zoom; drag to look around when zoomed in.'
+    : '<b>Map:</b> tap a system for details. Use + and − or pinch to zoom; drag to look around when zoomed in.';
   $('hint').innerHTML = t;
 }
 function renderAll() {
   visCache = null;
   if (!game) return;
-  renderStatus(); renderSteps(); renderSel(); renderBoard(); renderYou(); renderHint();
+  syncPlace();
+  renderStatus(); renderSteps(); renderSel(); showTip(); renderBoard(); renderYou(); renderHint();
   $('awayCard').innerHTML = awayHtml();
   if ($('diplo').open) renderDiplo();
   if (online) renderOnline();
@@ -4428,15 +4488,15 @@ mapCv.addEventListener('pointercancel', endPtr);
 mapCv.addEventListener('wheel', e => {
   if (!game) return;
   e.preventDefault();
-  const p = toMap(e); zoomAt(view.z * (e.deltaY < 0 ? 1.25 : 0.8), p.x, p.y);
+  const p = toMap(e); zoomAt(view.z * (e.deltaY < 0 ? 1.25 : 0.8), p.x, p.y); showTip();
 }, { passive: false });
 function nearestSys(p, maxD) {
   let best = null, bd = maxD;
   for (const s of game.systems) { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = s; } }
   return best;
 }
-mapCv.addEventListener('mousemove', e => { if (!game) return; const s = nearestSys(toMap(e), pickR(11)); ui.hover = s ? s.id : null; });
-mapCv.addEventListener('mouseleave', () => { ui.hover = null; });
+mapCv.addEventListener('mousemove', e => { if (!game) return; const s = nearestSys(toMap(e), pickR(11)); ui.hover = s ? s.id : null; showTip(); });
+mapCv.addEventListener('mouseleave', () => { ui.hover = null; showTip(); });
 mapCv.addEventListener('click', e => {
   if (drag.moved) { drag.moved = false; return; }   // that was a drag, not a click
   if (!game || ui.anim) return;
@@ -4448,7 +4508,8 @@ mapCv.addEventListener('click', e => {
   }
   ui.sel = s ? s.id : null; ui.pick = null;
   const own = s ? game.fleets.filter(f => f.sys === s.id && f.house === human() && squads(f) > 0) : [];
-  ui.selFleet = own.length ? own[0].id : null;
+  if (own.length) ui.selFleet = own[0].id;
+  ui.hover = null;   // the card under the map now says it all: no tip until the pointer moves on
   renderAll();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.mode) { ui.mode = null; renderAll(); } });
@@ -4459,9 +4520,9 @@ document.addEventListener('click', e => {
   const d = t.dataset;
   if (d.step) {
     const delta = +d.d, p = proj();
-    if (d.step === 'repair') { if (delta > 0 && !affordable({ f: 1 }, 'send more fuel to the gate')) return; ui.orders.repair = Math.max(0, ui.orders.repair + delta); }
-    if (d.step === 'inf') { if (delta > 0 && !affordable({ i: 1 }, 'buy another vote')) return; ui.orders.vote.inf = Math.max(0, ui.orders.vote.inf + delta); }
-    if (d.step === 'cr') { if (delta > 0 && !affordable({ c: 2 }, 'buy another vote')) return; ui.orders.vote.cr = Math.max(0, ui.orders.vote.cr + delta * 2); }
+    if (d.step === 'repair') { if (delta > 0 && !affordable({ f: 1 }, 'send more fuel to the gate')) return; ui.orders.repair = Math.max(0, ui.orders.repair + delta); decide('gate'); }
+    if (d.step === 'inf') { if (delta > 0 && !affordable({ i: 1 }, 'buy another vote')) return; ui.orders.vote.inf = Math.max(0, ui.orders.vote.inf + delta); decide('vote'); }
+    if (d.step === 'cr') { if (delta > 0 && !affordable({ c: 2 }, 'buy another vote')) return; ui.orders.vote.cr = Math.max(0, ui.orders.vote.cr + delta * 2); decide('vote'); }
     if (d.step === 'gift') { const have = { credits: p.c, fuel: p.f, influence: p.i }[ui.gift.res]; if (delta > 0 && ui.gift.amt + 1 > have) { toast(`You only have ${Math.max(0, have)} ${ui.gift.res} to give after this round's other plans.`); return; } ui.gift.amt = Math.max(0, Math.min(have, ui.gift.amt + delta)); }
     if (d.step === 'motion' && ui.orders.motion) { if (delta > 0 && !affordable({ i: 1 }, 'back the motion with more influence')) return; ui.orders.motion.inf = Math.max(1, ui.orders.motion.inf + delta); }
     Sfx.play('click');
@@ -4470,7 +4531,9 @@ document.addEventListener('click', e => {
     if (d.step === 'giftAmt') { ui.draft.giftAmt = Math.max(1, Math.min(RULES.MAX.gift, ui.draft.giftAmt + delta)); ui.reply = null; }
     save(); renderAll(); return;
   }
-  if (d.vote) { ui.orders.vote.yes = d.vote === '1'; save(); renderAll(); return; }
+  if (d.envoyYes || d.envoyNo) decide('envoys');
+  if (d.act === 'nofuel') { ui.orders.repair = 0; decide('gate'); Sfx.play('click'); save(); renderAll(); return; }
+  if (d.vote) { ui.orders.vote.yes = d.vote === '1'; decide('vote'); save(); renderAll(); return; }
   if (d.talk) { openDiplo(d.talk); return; }
   if (d.stand) { me().standing = { ...standingOf(game, human()), [d.stand]: d.v }; save(); renderAll(); return; }
   if (d.act === 'standreset') { me().standing = { ...STEWARDS[human()] }; Sfx.play('place'); save(); renderAll(); return; }
@@ -4531,7 +4594,7 @@ document.addEventListener('click', e => {
   if (d.moveto) { const f = game.fleets.find(x => x.id === ui.selFleet); if (f && setMove(f, +d.moveto)) renderAll(); return; }
   if (d.unmove) { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && a.fleet === +d.unmove)); ui.mode = null; save(); renderAll(); return; }
   if (d.learnok) { const k = newThisRound().find(x => ui.learnSeen !== game.round + ':' + x); if (k) { ui.learnSeen = game.round + ':' + k; ui.step = LESSONS[k].step; } Sfx.play('step'); renderAll(); return; }
-  if (d.goto) { if (d.goto !== ui.step) Sfx.play('step'); if (d.goto === 'fleets' && !fleetsHere(ui.sel).length && !canBuildAt(game, human(), ui.sel)) { const f = game.fleets.find(x => x.house === human() && squads(x) > 0); ui.sel = canBuildAt(game, human(), me().home) ? me().home : f ? f.sys : ui.sel; } ui.step = d.goto; ui.mode = null; renderAll(); const top = document.querySelector('.side'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' }); return; }
+  if (d.goto) { if (d.goto !== ui.step) Sfx.play('step'); ui.step = d.goto; ui.mode = null; renderAll(); const top = document.querySelector('.side'); if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ block: 'start' }); return; }
   if (d.kind) { ui.kind = d.kind; ui.mode = null; Sfx.play('step'); renderAll(); return; }
   if (d.act === 'gotogovern') { ui.step = 'fleets'; ui.kind = 'govern'; Sfx.play('step'); renderAll(); return; }
   if (d.zoom) {
@@ -4548,9 +4611,9 @@ document.addEventListener('click', e => {
     else { swapShips(ui.pick, p); Sfx.play('place'); tidyFleets(f.sys); }
     renderAll(); return;
   }
-  if (d.unship) { const bo = buildOrderAt(ui.sel); if (bo) { bo.hulls.splice(+d.unship, 1); bo.slots.splice(+d.unship, 1); Sfx.play('click'); tidyFleets(bo.sys); } renderAll(); return; }
-  if (d.act === 'newfleet') { newFleet(ui.sel); ui.mode = null; ui.pick = null; Sfx.play('select'); renderAll(); return; }
-  if (d.act === 'newfleetoff') { ui.openFleet = null; tidyFleets(ui.sel); renderAll(); return; }
+  if (d.unship) { const bo = buildOrderAt(ui.place); if (bo) { bo.hulls.splice(+d.unship, 1); bo.slots.splice(+d.unship, 1); Sfx.play('click'); tidyFleets(bo.sys); } renderAll(); return; }
+  if (d.act === 'newfleet') { newFleet(ui.place); ui.mode = null; ui.pick = null; Sfx.play('select'); renderAll(); return; }
+  if (d.act === 'newfleetoff') { ui.openFleet = null; tidyFleets(ui.place); renderAll(); return; }
   if (d.merge) {
     const into = fleetById(ui.selFleet), from = fleetById(+d.merge); if (!into || !from || into === from || into.sys !== from.sys) return;
     planGrid(from).forEach((c, i) => { const to = c ? usualPlace(into, c.h) : -1; if (to >= 0) swapShips({ f: from.id, i }, { f: into.id, i: to }); });
@@ -4562,18 +4625,18 @@ document.addEventListener('click', e => {
     Sfx.play('select'); save(); renderAll(); return;
   }
   if (d.build) {
-    let bo = buildOrderAt(ui.sel);
+    let bo = buildOrderAt(ui.place);
     const extra = buildCost(human(), [...(bo ? bo.hulls : []), d.build]) - buildCost(human(), bo ? bo.hulls : []);
     if (!bo && ordersLeft() <= 0) { toast('No orders left. Remove an order (✕ in the list) to free one.'); return; }
     if (!affordable({ c: extra }, 'build a ' + HULLS[d.build].name)) return;
-    if (!bo) { bo = { type: 'build', sys: ui.sel, hulls: [], slots: [] }; ui.orders.actions.push(bo); }
+    if (!bo) { bo = { type: 'build', sys: ui.place, hulls: [], slots: [] }; ui.orders.actions.push(bo); }
     placeNew(bo, d.build); Sfx.play('place');
-    tidyFleets(ui.sel); renderAll(); return;
+    tidyFleets(ui.place); renderAll(); return;
   }
-  if (d.rm) { ui.orders.actions.splice(+d.rm, 1); tidyFleets(ui.sel); renderAll(); return; }
+  if (d.rm) { ui.orders.actions.splice(+d.rm, 1); tidyFleets(ui.place); renderAll(); return; }
   if (d.act === 'move') { ui.mode = ui.mode === 'move' ? null : 'move'; renderAll(); return; }
   if (d.act === 'unmove') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && a.fleet === ui.selFleet)); save(); renderAll(); return; }
-  if (d.act === 'unbuild') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'build' && a.sys === ui.sel)); tidyFleets(ui.sel); renderAll(); return; }
+  if (d.act === 'unbuild') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'build' && a.sys === ui.place)); tidyFleets(ui.place); renderAll(); return; }
   if (d.act === 'gotogift') { ui.gift = { to: ui.talk, res: 'fuel', amt: 0 }; ui.step = 'fleets'; ui.kind = 'gift'; $('diplo').close(); Sfx.play('step'); renderAll(); const b = $('giftTo'); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } return; }
   if (d.act === 'giftok') { if (ordersLeft() <= 0) { toast('No orders left for a gift. Remove an order to free one.'); return; } if (ui.gift.amt > 0) Sfx.play('place'); if (ordersLeft() > 0 && ui.gift.amt > 0) ui.orders.actions.push({ type: 'send', to: ui.gift.to, res: ui.gift.res, amt: ui.gift.amt }); ui.gift = { to: ui.gift.to, res: ui.gift.res, amt: 0 }; save(); renderAll(); return; }
   if (t.id === 'endTurn') { const p = proj(); if (p.c < 0 || p.f < 0 || p.i < 0) { toast('Your plans cost more than you have. Change something first.'); return; } Sfx.play('confirm'); endTurn(); return; }
@@ -4625,7 +4688,7 @@ function endTurn() {
   const ord = planOrders();
   const last = resolveRound(game, ord);
   Sfx.play('endRound');
-  ui.orders = blankOrders(); ui.mode = null; ui.pick = null; ui.gift = null; ui.reply = null; ui.confirmBetray = false; ui.step = 'council'; ui.kind = 'fleets'; ui.seen = new Set(); ui.openFleet = null; ui.fight = null;
+  ui.orders = blankOrders(); ui.mode = null; ui.pick = null; ui.gift = null; ui.reply = null; ui.confirmBetray = false; ui.step = 'council'; ui.kind = 'fleets'; ui.openFleet = null; ui.fight = null;
   if ($('diplo').open) $('diplo').close();
   visCache = null;
   const postVis = visibleSet(game, human());
@@ -4797,7 +4860,7 @@ $('setup').addEventListener('click', e => {
 });
 $('setup').addEventListener('cancel', e => { if (!game) e.preventDefault(); });
 function begin(g, orders, fresh) {
-  game = g; ui.orders = Object.assign(blankOrders(), orders || {}); ui.sel = game.houses[game.human].home; ui.mode = null; ui.pick = null; ui.gift = null; ui.openFleet = null; ui.fight = null; ui.anim = null; ui.step = 'council'; ui.kind = 'fleets'; ui.seen = new Set(); clusterLabels = null;
+  game = g; ui.orders = Object.assign(blankOrders(), orders || {}); ui.sel = game.houses[game.human].home; ui.mode = null; ui.pick = null; ui.gift = null; ui.openFleet = null; ui.fight = null; ui.anim = null; ui.step = 'council'; ui.kind = 'fleets'; clusterLabels = null;
   const own = game.fleets.find(f => f.house === game.human && f.sys === ui.sel);
   ui.selFleet = own ? own.id : null;
   seatBuilds();
