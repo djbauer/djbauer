@@ -72,7 +72,7 @@ b.v { font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .under { grid-template-columns: 1fr; } }
 /* The turn: five steps, one at a time */
 /* The whole page scrolls as one: the turn panel is not pinned (a pinned, taller-than-screen column scrolled oddly) */
-.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .steps button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-display); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); position: relative; }
 .steps button b { font-size: 15px; color: var(--fg); font-weight: 400; }
 .steps button[aria-current="step"] { border-color: var(--gold); color: var(--gold); background: #1d2756; }
@@ -192,6 +192,8 @@ select { font: inherit; font-size: 13px; color: var(--fg); background: var(--pan
 .hullbtn img { image-rendering: pixelated; height: 22px; }
 .hullbtn.off { cursor: not-allowed; opacity: .38; filter: grayscale(1); }
 .hullbtn.off:hover { border-color: transparent; }
+.hullbtn .score { font-size: 10px; line-height: 1.25; color: var(--muted); }
+.hullbtn .score b { color: var(--fg); }
 .hullbtn .cost { font-family: var(--font-display); font-size: 9px; color: var(--gold); }
 .hullbtn.unique { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, var(--panel-2)), var(--panel-2)); }
 
@@ -427,7 +429,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
     </aside>
   </div>
 
-  <footer id="footer">Prototype for the Gatekeepers design draft. The other houses are simple computer players. In the real game they would be your friends, and everyone's orders would resolve together once a day. Battles use exactly the same rules as the battle prototype, and the round report plays them back.</footer>
+  <footer id="footer">Prototype for the Gatekeepers design draft. The other houses are simple computer players. In the real game they would be your friends, and everyone's turns would resolve together. Battles use exactly the same rules as the battle prototype, and the round report plays them back.</footer>
 </div>
 
 <div id="toast" role="alert" hidden></div>
@@ -438,7 +440,7 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
 <dialog id="hist" aria-labelledby="h-hist"><div class="dlg" id="histBody"></div></dialog>
 <dialog id="how" aria-labelledby="h-how"><div class="dlg">
   <h2 id="h-how">How to play</h2>
-  <p class="lead">Lead your house to the most prestige while the jump gates fail around you. Each round you work through five steps, then everyone's orders resolve together.</p>
+  <p class="lead">Lead your house to the most prestige while the jump gates fail around you. Each round you make some free choices, then give up to three orders. Everyone's turns resolve together.</p>
   <p class="muted">New to the game? Pick <b>Learning game</b> on the start screen: you begin with just fleets and the map, and the other parts switch on one at a time (the Dimming in round 4, diplomacy in round 6, the home front in round 8, the council in round 10), each with a short note.</p>
   <div class="howgrid">
     <section><h3>Winning</h3><ul>
@@ -450,27 +452,27 @@ ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
       <li>Vote yes or no on one decree. Spend influence for extra votes.</li>
       <li>Table a motion: the one with the most influence behind it is next round's decree.</li>
       <li>Secretly send fuel to the failing gate (amber). Too little and it goes dark for good.</li></ul></section>
-    <section><h3>2 · Fleets</h3><ul>
-      <li>You get <b>3 orders</b>: build ships at a system you own, or move a fleet one step.</li>
-      <li>Open a place to see its fleets. Click a ship type to build it, then put it, or any other ship there, wherever you like: in any place of any fleet. Arranging is free.</li>
-      <li>You don't have to use every order. Early on there may not be enough to do; the panel says when nothing is left.</li>
-      <li>Rival fleets in the same system fight automatically, using the formation and doctrine you set. <b>Fleet tips</b>, at the bottom of the step, say which ships beat which.</li>
-      <li>Be the only fleet in a system at round's end to take it. Owned systems need 2+ squadrons (militia).</li></ul></section>
-    <section><h3>3 · Diplomacy</h3><ul>
+    <section><h3>2 · Diplomacy</h3><ul>
       <li>Press <b>Talk</b> to make treaties from clauses: peace, trade, shared sight, repairs, votes, tribute.</li>
       <li>Your envoy leaves when you end the round. The answer (yes, no or a counter-offer) is in the round report.</li>
       <li>Treaties are public and enforced. Keeping them earns <b>honour</b>; betraying one costs dearly.</li>
       <li>Answer envoys before the round ends, or their houses take it as a snub.</li></ul></section>
-    <section><h3>4 · At home</h3><ul>
+    <section><h3>3 · At home</h3><ul>
       <li><b>Mandate</b> (0 to 10) is how firmly your people back you.</li>
       <li>Victories, light taxes and festivals raise it; defeats, heavy taxes and unjust wars lower it.</li>
       <li>Popular houses gain influence; a house in revolt loses an order and its fresh conquests.</li></ul></section>
+    <section><h3>4 · Orders</h3><ul>
+      <li>Give <b>up to 3 orders</b>. Each of these uses one: building at a system you own (any number of ships), moving a fleet one step, sending a gift, or a festival or proclamation. Everything in the other steps is free.</li>
+      <li>Open a place to see its fleets. Click a ship type to build it (each shows its toughness and firepower out of 10), then put it, or any other ship there, wherever you like: in any place of any fleet. Arranging is free.</li>
+      <li>You don't have to use them all. In the first rounds one or two is normal; the panel says when nothing is left to build or move.</li>
+      <li>Rival fleets in the same system fight automatically, using the formation and doctrine you set. <b>Fleet tips</b>, at the bottom of the step, say which ships beat which.</li>
+      <li>Be the only fleet in a system at round's end to take it. Owned systems need 2+ squadrons (militia).</li></ul></section>
     <section><h3>5 · Review</h3><ul>
       <li>Check every choice, go back to change any of them, then confirm.</li>
       <li>The round report shows what happened, plays back your battles, and accounts for every credit.</li></ul></section>
     <section><h3>What happens when</h3><ol style="margin:0;padding-left:20px;display:grid;gap:3px;font-size:14px">
       <li>Envoys get your answers; fleets are reorganised.</li><li>Gifts and festivals.</li><li><b>Ships are built.</b></li><li><b>Fleets move</b>, all at once.</li><li><b>Battles</b>, then raids and captures.</li><li>The council votes.</li><li>The failing gate is saved, or goes dark.</li><li>Income arrives.</li><li>Treaties end, and new envoys set out.</li></ol></section>
-    <section style="grid-column:1/-1"><h3>Doctrines: how a fleet fights</h3><p class="muted">Set one for each fleet in step 2, with the button under its ships. Rivals can't see which you chose (except Nyx). No doctrine is best overall; it depends on the ships.</p><ul id="howDocs"></ul>
+    <section style="grid-column:1/-1"><h3>Doctrines: how a fleet fights</h3><p class="muted">Set one for each fleet in the Orders step, with the button under its ships. Rivals can't see which you chose (except Nyx). No doctrine is best overall; it depends on the ships.</p><ul id="howDocs"></ul>
       <p class="muted"><b>Retreat</b> is the share of its value a fleet may lose before it breaks off. It loses the battle, but the survivors fall back to a neighbouring system. With nowhere to go, they are destroyed.</p></section>
   </div>
   <details><summary>More rules</summary><ul class="plain">
@@ -539,6 +541,27 @@ const DOCTRINES = {
   decap:    { name: 'Decapitate', desc: 'Favour their biggest ships. +15% damage.', use: "For when a rival's strength is in a few cruisers, carriers or house ships.", range: 0.6, dmg: 1.15, focus: 20 },
 };
 const RETREATS = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1, 'Never']];
+// Scores out of 10 shown on ship buttons, for one place in a fleet (a squadron counts together). Display only: nothing
+// in a battle reads them. Firepower is the damage a squadron does in an average test battle, measured by
+// prototypes/fleet-battle/balance/rate_ships.js: run it again after changing ship numbers.
+const FIREPOWER = { corvette: 4, frigate: 6, destroyer: 9, cruiser: 7, carrier: 9, bastion: 5, warden: 5, qship: 5, lancer: 5, shade: 10, arkship: 0, penitent: 2 };
+// Toughness is worked out from hull, shields, armour and dodging against the five common weapons, with the house's own
+// bonuses: [damage, accuracy, tracks small ships] of pulse lasers, railguns, torpedoes, lances and fighters.
+const COMMON_FIRE = { pulse: [3, .95, 1], rail: [11, .86], torp: [40, 1], lance: [26, .93], fighter: [4.5, .9, 1] };
+function soak(hull, house) {
+  const d = HULLS[hull], H_ = HOUSES[house] || {}, hp = d.hp * (H_.hpMul || 1), sh = d.sh * (H_.shMul || 1), ar = d.ar + (H_.arm || 0), ev = d.ev + (H_.ev || 0);
+  let sum = 0;
+  for (const k in COMMON_FIRE) {
+    const [dmg, acc, track] = COMMON_FIRE[k], torp = k === 'torp', shot = dmg * (torp && d.big ? 1.6 : 1);
+    const dodge = ev * (track ? 0.5 : 1) * ((k === 'lance' || k === 'rail') && d.small ? 1.6 : 1);
+    const hit = torp ? 1 - ev : Math.max(0.1, Math.min(0.98, acc - dodge));
+    const through = Math.max(shot * 0.3, shot - (k === 'rail' ? 0 : ar)) / shot;       // the share that armour lets past
+    const needed = torp ? hp / through / 0.95 : sh / (k === 'rail' ? 0.7 : 1.5) + hp / through; // torpedoes mostly ignore shields
+    sum += hit / needed;
+  }
+  return d.n * 5 / sum;
+}
+const toughness = (hull, house) => Math.max(1, Math.min(10, Math.round(soak(hull, house) / 56)));
 // Advice on fleet make-up, shown by both pages (the battle page's "What beats what", the game's Fleet tips)
 const TIPS = [
   ['Size', 'Usually decides a battle. In test battles a fleet half its enemy\'s size won 1 time in 100, and one three-quarters the size about 1 in 8, whatever they were made of.'],
@@ -1659,7 +1682,7 @@ function deliverProposal(g, from, p, log) {
     g.inbox = g.inbox.filter(e => !(e.from === to && e.to === from));
     g.inbox.push({ id: g.nextEnvoy++, from: to, to: from, terms: ans.counter, counter: true, round: g.round,
       text: hname(to) + ' answers your proposal with a counter-offer. ' + ans.text });
-    log('Your envoy to ' + hname(to) + ' came back with a counter-offer. Answer it in step 3, Diplomacy.', [from], 'reply');
+    log('Your envoy to ' + hname(to) + ' came back with a counter-offer. Answer it in the Diplomacy step.', [from], 'reply');
     return;
   }
   remember(g, to, from, -0.3, null);
@@ -3196,7 +3219,11 @@ function haloSprite(h) {
 let game = null;
 const ui = { sel: null, selFleet: null, mode: null, hover: null, pick: null, gift: null, anim: null, pre: null, orders: null, talk: null, draft: null, reply: null, confirmBetray: false, showTreaties: true, step: 'council', seen: new Set() };
 // The turn is walked through in five steps; any step can be revisited before confirming in Review.
-const STEPS = [['council', 'Council'], ['fleets', 'Fleets'], ['diplomacy', 'Diplomacy'], ['home', 'At home'], ['review', 'Review']];
+// The free choices come first; everything that uses one of the round's orders is in the Orders step (key 'fleets')
+const STEPS = [['council', 'Council'], ['diplomacy', 'Diplomacy'], ['home', 'At home'], ['fleets', 'Orders'], ['review', 'Review']];
+// In a learning game, steps that are not on yet are left out, so the numbers follow what is on screen
+const openSteps = () => STEPS.filter(s => !stepLocked(s[0]));
+const stepTitle = k => { const i = openSteps().findIndex(s => s[0] === k); return (i + 1) + ' · ' + stepLabel(k, STEPS.find(s => s[0] === k)[1]); };
 // Learning game: which part of the game each step needs, and the note that introduces each part
 const STEP_NEEDS = { council: 'gates', diplomacy: 'diplomacy', home: 'home' };
 function stepLocked(k) { return !!STEP_NEEDS[k] && !learnOn(game, STEP_NEEDS[k]); }
@@ -3208,24 +3235,24 @@ const LESSONS = {
     `All houses together must send enough fuel, in secret, or it goes dark for good: its lane closes and the houses beside it lose heart. If ${RULES.DARK_LIMIT} gates go dark, <b>everyone loses</b>.`,
     `A saved gate pays a prize of ${RULES.P.repair} prestige for each fuel it needed, shared by what each house gave, and the biggest giver gets ${RULES.P.topRepair} more. Fuel beyond what the gate needs only buys a bigger share, and fuel also pays your gate tolls.`,
     'That is the tension of the game: keeping the gates open helps everyone, but only one house wins, so each house hopes the others will pay.',
-    'You’ll find it in step 1, now called <b>Gates</b>.'] },
+    'You’ll find it in a new first step, <b>Gates</b>.'] },
   diplomacy: { title: 'New this round: diplomacy and influence', step: 'diplomacy', items: () => [
     'You can now make treaties: <b>peace</b> (your fleets won’t fight), <b>trade</b> (credits every round), shared sight, gate repair pacts and more.',
     'Sealing a treaty costs <b>influence</b> (from purple planets). The computer houses will start sending you envoys too.',
     '<b>Honour</b> (0 to 10) is your reputation. Keep treaties and it rises; break one and it falls hard, and everyone sees it.',
     'Why fight at all? Taking systems is the quickest road to prestige, so peace is a choice you make with each house, not a given.',
-    'You’ll find it in step 3, <b>Diplomacy</b>.'] },
+    'You’ll find it in a new step, <b>Diplomacy</b>. Sending a gift uses an order, so it is in the <b>Orders</b> step.'] },
   home: { title: 'New this round: the home front', step: 'home', items: () => [
     '<b>Mandate</b> (0 to 10) is how firmly your people back you. Until now it stayed put; from this round it moves.',
     'Winning battles raises it. Losing systems, a dark gate beside you, and wars without a good reason (a <b>claim</b>) lower it.',
     'High mandate brings more influence and tougher defences. At 1 or 0 your house is in revolt and loses an order.',
-    'Taxes are free to set each round; a festival or proclamation uses an order and adds 1.',
-    'You’ll find it in step 4, <b>At home</b>.'] },
+    'Taxes are free to set each round. A festival or proclamation adds 1 but uses an order, so it is in the <b>Orders</b> step.',
+    'You’ll find it in a new step, <b>At home</b>.'] },
   council: { title: 'New this round: the council and your secret objective', step: 'council', items: () => [
     'Each round the Concord council votes on one decree, such as an embargo on the leader or a gate levy. Everyone votes; influence buys extra votes.',
     'You can also spend influence to table a motion: the best-backed one is next round’s decree.',
     `You now see your <b>secret objective</b>, worth ${RULES.P.objective} prestige at the end. Check it under Your house.`,
-    'That’s the whole game. Step 1 is the <b>Council</b> again, with the vote added to gate repairs.'] },
+    'That’s the whole game. The first step is now the <b>Council</b>, with the vote added to gate repairs.'] },
 };
 function newThisRound() { return game.learn ? Object.keys(LEARN).filter(k => LEARN[k] === game.round) : []; }
 function nextUnlock() { const k = Object.keys(LEARN).find(k => LEARN[k] > game.round); return k ? { k, round: LEARN[k] } : null; }
@@ -3808,7 +3835,7 @@ function planOrders() {
   return o;
 }
 
-// ---------- Step 2: fleets, place by place ----------
+// ---------- The Orders step: fleets, place by place ----------
 function dockHtml(f, here, canBuild) {
   const mv = moveOrderFor(f.id), sel = f.id === ui.selFleet, many = here.length > 1, max = slotsFor(human()), n = planned(f), cells = planGrid(f), active = ui.mode === 'move' && sel;
   const into = here.find(x => x.id === ui.selFleet), room = into ? max - planned(into) : 0;
@@ -3844,12 +3871,14 @@ function fightHtml(f) {
     ${f.house === 'synod' ? '<p class="muted">Synod fleets never retreat.</p>' : `<div class="row"><div class="seg" role="group" aria-label="Retreat after losing">${RETREATS.map(([v, l]) => `<button data-ret="${v}" data-df="${f.id}" aria-pressed="${f.retreat === v}">${l}</button>`).join('')}</div></div>
     <p class="muted">${f.retreat >= 1 ? 'It fights to the last ship.' : `Once it has lost ${Math.round(f.retreat * 100)}% of its value it loses the battle, and the survivors fall back to a neighbouring system.`}</p>`}`;
 }
+const scoreHtml = (x, h) => `<span class="score">Tough <b>${toughness(x, h)}</b></span><span class="score">Fire <b>${FIREPOWER[x]}</b></span>`;
 function buildHtml(sid) {
   const s = sysAt(sid), h = human(), bo = buildOrderAt(sid), cost = bo ? buildCost(h, bo.hulls) : 0, extra = x => buildCost(h, [...(bo ? bo.hulls : []), x]) - cost, left = Math.max(0, proj().c);
   const why = x => extra(x) > proj().c ? `costs ${extra(x)} credits, and you have ${left} left` : !bo && ordersLeft() <= 0 ? 'no orders left' : '';
   return `<div><h3>Build at ${esc(s.name)} ${bo ? `(${cost} credits)` : '(1 order, however many ships)'}</h3></div>
     ${s.capital ? '<p class="muted">You hold no systems, so the Concord lets you commission ships here. Fleets at the capital are safe: no battles are allowed.</p>' : ''}
-    <div class="palette">${hullsFor(h).map(x => `<button class="hullbtn${HULLS[x].house ? ' unique' : ''}${why(x) ? ' off' : ''}" data-build="${x}" aria-disabled="${!!why(x)}" title="${esc(HULLS[x].role)}${why(x) ? ' (' + why(x) + ')' : ''}"><img alt="" src="${iconURL(h, x)}"><span>${HULLS[x].name}</span><span class="cost">${HULLS[x].cost} cr</span></button>`).join('')}</div>
+    <div class="palette">${hullsFor(h).map(x => `<button class="hullbtn${HULLS[x].house ? ' unique' : ''}${why(x) ? ' off' : ''}" data-build="${x}" aria-disabled="${!!why(x)}" title="${esc(HULLS[x].role)}${why(x) ? ' (' + why(x) + ')' : ''}"><img alt="" src="${iconURL(h, x)}"><span>${HULLS[x].name}</span>${scoreHtml(x, h)}<span class="cost">${HULLS[x].cost} cr</span></button>`).join('')}</div>
+    <span class="muted">Toughness and firepower are out of 10, with your house's bonuses to toughness included.</span>
     <div class="row between"><span class="muted">Credits left: <b style="color:var(--fg)">${left}</b>.${h === 'meridian' ? ` Your shipyards take ${RULES.TWIST.shipyard} off every build order.` : h === 'varkas' ? ` Your armour adds ${RULES.TWIST.armourCost} to every build order.` : ''}</span>${bo ? '<button class="btn small" data-act="unbuild">Build nothing here</button>' : ''}</div>`;
 }
 function placeHtml(sid) {
@@ -3868,12 +3897,31 @@ const FLEET_TIPS = `<details class="tips"><summary>Fleet tips: what beats what</
 function fleetsHtml() {
   const h = human(), home = me().home, all = game.systems.map(s => s.id).sort((a, b) => (b === home) - (a === home) || a - b);
   const places = all.filter(id => fleetsHere(id).length || buildOrderAt(id) || (id === ui.sel && canBuildAt(game, h, id))), yards = all.filter(id => canBuildAt(game, h, id) && !places.includes(id));
-  return `<div class="stepintro">You have <b>${ordersFor(game, h)} orders</b>: building at a system (any number of ships) or moving a fleet uses one each${on('diplomacy') ? ', as do gifts and governing' : ''}. Arranging ships is <b>free</b>. Click or drag a ship to put it anywhere in a fleet, or in another fleet there. New ships are built before fleets move, so they go wherever their fleet goes.</div>
+  const p = proj(), uses = ['building at a system (any number of ships)', 'moving a fleet', ...(on('diplomacy') ? ['sending a gift'] : []), ...(on('home') ? ['governing at home (a festival or proclamation)'] : [])];
+  return `<div class="stepintro">You can give <b>up to ${ordersFor(game, h)} orders</b> a round. Each of these uses one: ${orList(uses)}. You don't have to use them all: early on, one or two is normal. Everything else in your turn is free.</div>
+    <p class="muted">Left to spend: <b style="color:var(--fg)">${p.c} credits, ${p.f} fuel${on('diplomacy') ? `, ${p.i} influence` : ''}</b>${on('gates') && ui.orders.repair ? ` (after sending ${ui.orders.repair} fuel to the failing gate)` : ''}.</p>
     ${game.effects.ceasefire != null ? `<p class="warnline">A council ceasefire holds in <b>${CLUSTER_NAMES[game.effects.ceasefire]}</b> this round: no battles, raids or captures there.</p>` : ''}
     <div><h3>Your orders</h3>${ordersHtml()}</div>
+    <div><h3>Build and move</h3><p class="muted">Arranging ships is <b>free</b>: click or drag a ship to put it anywhere in a fleet, or in another fleet there. New ships are built before fleets move, so they go wherever their fleet goes.</p></div>
     <div class="places">${places.map(placeHtml).join('') || '<p class="muted">You have no fleets. Pick a system below to build one.</p>'}</div>
     ${FLEET_TIPS}
-    ${yards.length ? `<div class="row"><span class="muted">${places.length ? 'You can also build at' : 'Build at'}</span>${yards.map(id => `<button class="btn small" data-place="${id}">${esc(sysAt(id).name)}</button>`).join('')}</div>` : ''}`;
+    ${yards.length ? `<div class="row"><span class="muted">${places.length ? 'You can also build at' : 'Build at'}</span>${yards.map(id => `<button class="btn small" data-place="${id}">${esc(sysAt(id).name)}</button>`).join('')}</div>` : ''}
+    ${on('diplomacy') ? giftHtml() : ''}
+    ${on('home') ? governHtml() : ''}`;
+}
+// The other two things an order can buy: a gift to another house, and a festival or proclamation at home
+function giftHtml() {
+  const h = human(), hs = houseKeys(game).filter(k => k !== h);
+  if (!ui.gift || !hs.includes(ui.gift.to)) ui.gift = { to: hs[0], res: 'fuel', amt: 0 };
+  const g = ui.gift;
+  return `<div class="box"><h3>Send a gift (1 order)</h3><div class="row"><select id="giftTo" aria-label="House to send a gift to">${hs.map(k => `<option value="${k}"${g.to === k ? ' selected' : ''}>${HOUSES[k].short}</option>`).join('')}</select><select id="giftRes" aria-label="Gift resource">${['credits', 'fuel', 'influence'].map(r => `<option${g.res === r ? ' selected' : ''}>${r}</option>`).join('')}</select>${stepper('gift', g.amt)}
+    <button class="btn small" data-act="giftok" ${g.amt <= 0 || ordersLeft() <= 0 ? 'disabled' : ''}>Add order</button></div><span class="muted">Arrives when the round resolves. Gifts warm relations, and computer houses are less likely to attack a house that has been generous lately.${h === 'ashgrove' ? " As Ashgrove, your gift also raises the receiver's mandate by 1 and earns you 1 influence." : ''}</span></div>`;
+}
+function governHtml() {
+  const h = human(), gov = ui.orders.actions.find(a => a.type === 'govern'), procCost = h === 'synod' ? 0 : RULES.MANDATE.proclaim;
+  return `<div class="box"><h3>Govern (1 order, +1 mandate)</h3><span class="muted">Your mandate is ${me().mandate} of 10. One of these a round.</span>
+    ${gov ? `<div class="row between"><span>${actionText(gov)}</span><button class="btn small" data-act="ungovern">Cancel</button></div>`
+      : `<div class="row"><button class="btn small" data-govern="festival" ${ordersLeft() <= 0 || proj().c < RULES.MANDATE.festival ? 'disabled' : ''}>Festival (${RULES.MANDATE.festival} credits)</button><button class="btn small" data-govern="proclaim" ${ordersLeft() <= 0 || proj().i < procCost ? 'disabled' : ''}>${h === 'synod' ? 'Sermons (free)' : `Proclamation (${RULES.MANDATE.proclaim} influence)`}</button></div>`}</div>`;
 }
 function renderSel() {
   if (ui.sel == null) { $('selCard').innerHTML = '<p class="muted">Click a system on the map. Your home system has a ring in your colours.</p>'; return; }
@@ -3889,7 +3937,7 @@ function renderSel() {
       ${isRestless(game, s) ? `<dt>Restless</dt><dd>Recently conquered: yields nothing until round ${s.restless + 1}</dd>` : ''}</dl>`;
   if (mine.length) html += `<h3>Your fleets here</h3><div class="fleets">${mine.map(f => `<button class="fleetbtn" data-fleet="${f.id}" aria-pressed="${sel && sel.id === f.id}"><img alt="" src="${iconURL(h, topHull(f))}"><span>${esc(f.name)}<br><small>${sq(f)} · ${DOCTRINES[f.doctrine].name}</small></span><small>${moveOrderFor(f.id) ? '→ ' + esc(sysAt(moveOrderFor(f.id).to).name) : ''}</small></button>`).join('')}</div>`;
   if (rivals.length) html += `<h3>Other fleets</h3>${rivals.map(f => `<div class="enemy">${swatch(f.house)}<span>${HOUSES[f.house].short}</span>${!hostile(game, h, f.house) ? '<span class="tag peace">At peace</span>' : ''}${h === 'nyx' ? `<span class="muted">${sq(f)}, your spies see:</span>` + icons(f.house, f.grid) + `<span class="muted">${DOCTRINES[f.doctrine].name}</span>` : `<span class="muted">${sq(f)} (make-up unknown: only Nyx's spies see it)</span>`}</div>`).join('')}`;
-  if (canBuildAt(game, h, s.id)) html += `<div class="row"><button class="btn small" data-yard="${s.id}">Build ships here</button><span class="muted">(step 2, Fleets)</span></div>`;
+  if (canBuildAt(game, h, s.id)) html += `<div class="row"><button class="btn small" data-yard="${s.id}">Build ships here</button><span class="muted">(uses an order)</span></div>`;
   $('selCard').innerHTML = html;
 }
 function actionText(a) {
@@ -3913,7 +3961,7 @@ function orderIdeas() {
 const orList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' or ' + a[a.length - 1];
 function ideasText(x) {
   if (!x.done) return 'You could still ' + orList([x.fleets.length ? 'move ' + orList(x.fleets.slice(0, 3).map(f => esc(f.name))) : '', x.yards.length ? 'build at ' + orList(x.yards.slice(0, 3).map(y => esc(y.name))) : ''].filter(Boolean)) + '. Holding still is fine too.';
-  return `<b>Nothing is left to do here:</b> every fleet and shipyard has its orders, or can't act this round. You don't need to use ${x.left === 1 ? 'the last order' : 'the other ' + x.left + ' orders'}.${x.extras.length ? ' If you want to, you could still ' + orList(x.extras) + '.' : ''}`;
+  return `<b>Nothing is left to build or move:</b> every fleet and shipyard has its orders, or can't act this round. You don't need to use ${x.left === 1 ? 'the last order' : 'the other ' + x.left + ' orders'}.${x.extras.length ? ' If you want to, you could still ' + orList(x.extras) + '.' : ''}`;
 }
 // Orders in the order they resolve, each with its place in the list they are stored in
 const RESOLVES = ['send', 'govern', 'build', 'move'];
@@ -3921,7 +3969,7 @@ const inOrder = list => list.map((a, i) => [a, i]).sort((x, y) => RESOLVES.index
 function ordersHtml() {
   const items = inOrder(ui.orders.actions).map(([a, i], n) => `<li><span class="n">${n + 1}</span><span>${actionText(a)}</span><button class="btn small" data-rm="${i}" aria-label="Remove order">✕</button></li>`);
   const x = orderIdeas();
-  for (let i = ui.orders.actions.length; i < ordersFor(game, human()); i++) items.push(`<li class="empty"><span class="n">${i + 1}</span><span>${x.done ? 'Not needed this round' : 'Free order slot'}</span><span></span></li>`);
+  for (let i = ui.orders.actions.length; i < ordersFor(game, human()); i++) items.push(`<li class="empty"><span class="n">${i + 1}</span><span>${x.done ? 'Not needed this round' : 'Not used yet'}</span><span></span></li>`);
   return `${mlevel(game, human()) === 'revolt' ? '<p class="muted" style="color:var(--bad)">Your house is in revolt: you have only 2 orders this round.</p>' : ''}<ol class="orders">${items.join('')}</ol>${x.left > 0 ? `<p class="${x.done ? 'goodnote' : 'muted'}" style="margin-top:8px">${ideasText(x)}</p>` : ''}`;
 }
 // The toll this fleet would pay to reach `to`, and whether this round's fuel covers it
@@ -3960,7 +4008,7 @@ function diploHtml() {
   const hs = houseKeys(game).filter(k => k !== h).sort((a, b) => game.houses[b].prestige - game.houses[a].prestige);
   const badge = k => { const tr = treatyBetween(game, h, k); return tr ? `<span class="tag pact" title="${esc(termsText(tr.a, tr.b, tr.terms))}">${ongoingClauses(tr.terms).map(c => CLAUSE_SHORT[c]).join(' · ')}</span>` : '<span class="muted">No treaty</span>'; };
   const sent = ui.orders.proposals || [];
-  return `<div class="stepintro">Press <b>Talk</b> to draft a treaty, answer an envoy or send a gift${{ varkas: ', or deliver an ultimatum', meridian: ', or offer a loan', nyx: ', or start a whisper campaign' }[h] || ''}. Your envoys leave when you end the round, and their answers (yes, no or a counter-offer) arrive in the round report, just as they would from your friends. Envoys that have reached you can be answered now.</div>
+  return `<div class="stepintro">Press <b>Talk</b> to draft a treaty or answer an envoy${{ varkas: ', or deliver an ultimatum', meridian: ', or offer a loan', nyx: ', or start a whisper campaign' }[h] || ''}. Your envoys leave when you end the round, and their answers (yes, no or a counter-offer) arrive in the round report, just as they would from your friends. Envoys that have reached you can be answered now.</div>
     ${sent.length || ui.orders.ultimatum ? `<div class="pending"><b>Envoys ready to leave when you end the round</b>${sent.map(pr => `<span>To ${hname(pr.to)}: ${esc(termsText(h, pr.to, pr.terms, true))}, ${pr.terms.rounds} rounds. <button class="btn small" data-unpropose="${pr.to}">Recall</button></span>`).join('')}${ui.orders.ultimatum ? `<span>Ultimatum to ${hname(ui.orders.ultimatum.to)}: cede ${esc(sysAt(ui.orders.ultimatum.sid).name)}. <button class="btn small" data-act="unultimatum">Recall</button></span>` : ''}<span class="muted">${sealFee(game, h)} influence is set aside for each proposal's seal fee, in case it is accepted.</span></div>` : ''}
     ${pendingInbox().length ? `<div class="envoys"><b>Envoys are waiting for your answer</b><div class="row">${pendingInbox().map(e => `<button class="btn small" data-talk="${e.from}">${swatch(e.from)} ${HOUSES[e.from].short}</button>`).join('')}</div><span class="muted">Unanswered envoys leave when the round ends, and their houses take it as a snub.</span></div>` : ''}
     <table class="diplotable"><thead><tr><th>House</th><th style="text-align:left">Your treaty</th><th title="Honour out of 10: reputation abroad">Honour</th><th></th></tr></thead><tbody>
@@ -4003,8 +4051,8 @@ function renderYou() {
 function taxWarning() {
   if (!on('home')) return '';
   const m = me(), tax = ui.orders.taxes || m.taxes || 'normal', n = systemsOf(game, human()).length;
-  if (tax === 'light' && m.mandate >= 7) return `Light taxes are costing you ${n} credits a round, and your mandate is already ${m.mandate}${m.mandate >= mandateCap(human()) ? ', as high as it goes' : ''}. Taxes stay as you set them until you change them (step 4).`;
-  if (tax === 'heavy' && m.mandate <= 4) return `Heavy taxes are lowering your mandate by 1 a round, and it is already ${m.mandate}. At 3 or less, unrest costs you credits (step 4).`;
+  if (tax === 'light' && m.mandate >= 7) return `Light taxes are costing you ${n} credits a round, and your mandate is already ${m.mandate}${m.mandate >= mandateCap(human()) ? ', as high as it goes' : ''}. Taxes stay as you set them until you change them in the At home step.`;
+  if (tax === 'heavy' && m.mandate <= 4) return `Heavy taxes are lowering your mandate by 1 a round, and it is already ${m.mandate}. At 3 or less, unrest costs you credits.`;
   return '';
 }
 function incomeHtml() {
@@ -4016,7 +4064,7 @@ function incomeHtml() {
   return `<div class="objective income" style="border-color:var(--line)"><h3>Income next round</h3>${taxWarning() ? `<p class="notice">${taxWarning()}</p>` : ''}
     <table><tbody>${block('c', 'Credits')}${block('f', 'Fuel')}${block('i', 'Influence')}</tbody></table>
     <details open><summary>What each system pays</summary><table><tbody>${planets || '<tr><td class="muted">You hold no systems</td></tr>'}</tbody></table></details>
-    <span class="muted">Paid when the round resolves, after battles, if you hold the same systems. An unclaimed system pays in the round you take it; one taken from a rival pays nothing for ${RULES.RESTLESS} rounds. A house with one system (or none) gets a stipend of ${RULES.STIPEND} credits, which stops when it takes a second, so your first conquest may not raise your total. Tolls other houses pay you are extra and vary. Taxes and unrest change it too (step 4).</span>${fuelNote}</div>`;
+    <span class="muted">Paid when the round resolves, after battles, if you hold the same systems. An unclaimed system pays in the round you take it; one taken from a rival pays nothing for ${RULES.RESTLESS} rounds. A house with one system (or none) gets a stipend of ${RULES.STIPEND} credits, which stops when it takes a second, so your first conquest may not raise your total. Tolls other houses pay you are extra and vary. Taxes and unrest change it too (see At home).</span>${fuelNote}</div>`;
 }
 // ---------- At home: mandate, taxes, governing, claims ----------
 function homeHtml() {
@@ -4026,9 +4074,8 @@ function homeHtml() {
   const claims = Object.entries(m.claims || {}).filter(([o, r]) => r >= game.round && game.houses[o]);
   const against = houseKeys(game).filter(o => o !== h && hasClaim(game, o, h));
   const queued = (game.mandateQ || []).filter(q => q.h === h);
-  const procCost = h === 'synod' ? 0 : RULES.MANDATE.proclaim;
   const taxHelp = { light: `−${owned.length} credits and +1 mandate a round.`, normal: 'No effect on credits or mandate.', heavy: `+${owned.length} credits and −1 mandate a round.` };
-  return `<div class="stepintro">Keep your people behind you. Set taxes (free) and, if you need support, govern (1 order). A popular house gets more influence and tougher militia; a house in revolt loses an order.</div>
+  return `<div class="stepintro">Keep your people behind you. Set your taxes here. If you need more support, a festival or proclamation uses an order, so it is in the Orders step. A popular house gets more influence and tougher militia; a house in revolt loses an order.</div>
     <div class="objective" style="border-color:var(--line)"><h3>Mandate: ${m.mandate} of 10 (${lv[2]})</h3>
       <div class="meter"><i style="width:${m.mandate * 10}%;background:${mcolor(m.mandate)}"></i></div>
       <span class="muted">How firmly your people back you. ${lv[2]}: ${lv[3]}</span>
@@ -4036,9 +4083,7 @@ function homeHtml() {
     <div class="row"><b style="font-size:13px">Taxes</b><div class="seg" role="group" aria-label="Taxes">${TAXES.map(x => `<button data-tax="${x}" aria-pressed="${taxes === x}">${cap(x)}</button>`).join('')}</div></div>
     <span class="muted">${taxHelp[taxes]} Taxes are free to change every round, and stay as you set them until you do.</span>
     ${taxWarning() ? `<div class="notice">${taxWarning()}</div>` : ''}
-    <h3>Govern (1 order, +1 mandate)</h3>
-    ${gov ? `<div class="row between"><span>${actionText(gov)}</span><button class="btn small" data-act="ungovern">Cancel</button></div>`
-      : `<div class="row"><button class="btn small" data-govern="festival" ${ordersLeft() <= 0 || proj().c < RULES.MANDATE.festival ? 'disabled' : ''}>Festival (${RULES.MANDATE.festival} credits)</button><button class="btn small" data-govern="proclaim" ${ordersLeft() <= 0 || proj().i < procCost ? 'disabled' : ''}>${h === 'synod' ? 'Sermons (free)' : `Proclamation (${RULES.MANDATE.proclaim} influence)`}</button></div>`}
+    ${gov ? `<span class="muted">You are also using an order: ${actionText(gov)}.</span>` : ''}
     ${restless.length ? `<span class="muted">Restless conquests yield nothing yet${mlevel(game, h) === 'revolt' ? ', and break away while you are in revolt' : ''}: ${restless.map(s => esc(s.name) + ' (to round ' + s.restless + ')').join(', ')}.</span>` : ''}
     ${h === 'kestrel' ? `<span class="muted">Your crews grow restless (−1 mandate) at the end of round ${m.lastLoot + RULES.FICKLE} unless you raid or win a battle before then.</span>` : ''}
     <span class="muted">${claims.length ? 'Your people back a war against ' + claims.map(([o, r]) => HOUSES[o].short + ' (to round ' + r + ')').join(', ') + '. Taking systems from any other house costs you 1 mandate.' : 'You have no claims, so taking a system from another house would cost you 1 mandate.'}${against.length ? ' Houses with a claim on you: ' + against.map(hname).join(', ') + '.' : ''}</span>
@@ -4060,62 +4105,62 @@ function reviewHtml() {
   if (gate) council.push(`Send <b>${o.repair} fuel</b> to repair ${esc(gate.name)} (it needs ${game.need} from everyone)`);
   if (o.motion) council.push(`Table a motion: ${DECREE_LABEL[o.motion.type]}${o.motion.target != null ? ' (' + (AIMED.includes(o.motion.type) ? hname(o.motion.target) : CLUSTER_NAMES[o.motion.target]) + ')' : ''}, backed by ${o.motion.inf} influence`);
   if (o.writ != null && game.lanes[o.writ]) council.push(`Seal ${esc(game.lanes[o.writ].name)} next round (${RULES.GAMBIT.writ} influence)`);
-  const fleets = inOrder(o.actions).map(x => x[0]).filter(a => a.type === 'move' || (a.type === 'build' && a.hulls.length)).map(actionText);
-  const dip = o.actions.filter(a => a.type === 'send').map(a => actionText(a) + ' (1 order)');
+  const fleets = inOrder(o.actions).map(x => x[0]).filter(a => a.type !== 'build' || a.hulls.length).map(actionText);
+  const dip = [];
   for (const tr of game.treaties) if (tr.start === game.round && (tr.a === h || tr.b === h)) dip.push(`Sealed this round with ${hname(tr.a === h ? tr.b : tr.a)}: ${esc(termsText(tr.a, tr.b, tr.terms))}`);
   for (const dd of o.diplo) dip.push(`<b style="color:${dd.type === 'betray' ? 'var(--bad)' : 'var(--gold)'}">${dd.type === 'betray' ? 'Betray' : 'Denounce'} your treaty with ${hname(dd.with)}</b>`);
   if (o.whisper) dip.push(`Whisper campaign in ${hname(o.whisper)} (${RULES.GAMBIT.whisper} influence)`);
   for (const pr of o.proposals || []) dip.push(`Envoy to ${hname(pr.to)}: ${esc(termsText(h, pr.to, pr.terms, true))}, ${pr.terms.rounds} rounds (answer in the round report)`);
   if (o.ultimatum) dip.push(`Ultimatum to ${hname(o.ultimatum.to)}: cede ${esc(sysAt(o.ultimatum.sid).name)} (${RULES.GAMBIT.ultimatum} influence)`);
   const tx = o.taxes || me().taxes || 'normal';
-  const home = [`${cap(tx)} taxes`, ...o.actions.filter(a => a.type === 'govern').map(a => actionText(a) + ' (1 order)')];
+  const home = [`${cap(tx)} taxes`];
   const warns = [];
   if (p.c < 0 || p.f < 0 || p.i < 0) warns.push('Your choices cost more than you have. Change something before you can confirm.');
   const ideas = orderIdeas();
-  if (ideas.left > 0 && !ideas.done) warns.push(`You have ${ideas.left} unused order${ideas.left > 1 ? 's' : ''}. ${ideasText(ideas)}`);
+  if (ideas.left > 0 && !ideas.done) warns.push(`You have used ${o.actions.length} of your ${ordersFor(game, h)} orders. ${ideasText(ideas)}`);
   const tw = taxWarning(); if (tw) warns.push(tw);
   if (pendingInbox().length) warns.push(`Envoys from ${[...new Set(pendingInbox().map(e => HOUSES[e.from].short))].join(', ')} are waiting. Unanswered, they leave and take it as a snub.`);
   if (gate && !o.repair && !partnersOf(game, h, 'compact').length) warns.push(`You are sending no fuel to ${esc(gate.name)}. If too little arrives, it goes dark for good.`);
   if (pendingInbox().some(e => e.ultimatum != null)) warns.push('An ultimatum is waiting. Ignoring it counts as refusing.');
-  return `<div class="stepintro">${online ? `Check your choices, then confirm. You can still change them until the round resolves: ${deadlineText()}${soonerText()}. Your choices are saved as you go, so even unconfirmed orders count.` : 'Check your choices. When you confirm, everyone’s orders resolve together and you get the round report.'}</div>
-    ${online && online.submitted ? `<div class="confirmed"><b style="color:var(--good)">Your orders for round ${game.round} are confirmed.</b><span class="muted">${waitingText()}</span></div>` : ''}
+  return `<div class="stepintro">${online ? `Check your choices, then confirm. You can still change them until the round resolves: ${deadlineText()}${soonerText()}. Your choices are saved as you go, so even an unconfirmed turn counts.` : 'Check your choices. When you confirm, everyone’s turns resolve together and you get the round report.'}</div>
+    ${online && online.submitted ? `<div class="confirmed"><b style="color:var(--good)">Your turn for round ${game.round} is confirmed.</b><span class="muted">${waitingText()}</span></div>` : ''}
     <div class="review">
       ${ideas.left > 0 && ideas.done ? `<p class="goodnote">${ideasText(ideas)}</p>` : ''}
       ${warns.length ? `<section class="warns"><h3>Before you confirm</h3><ul>${warns.map(w => `<li>${w}</li>`).join('')}</ul></section>` : ''}
-      ${stepLocked('council') ? '' : sec('council', '1 · ' + stepLabel('council', 'Council'), council)}
-      ${sec('fleets', '2 · Fleets', fleets)}
-      ${stepLocked('diplomacy') ? '' : sec('diplomacy', '3 · Diplomacy', dip)}
-      ${stepLocked('home') ? '' : sec('home', '4 · At home', home)}
+      ${stepLocked('council') ? '' : sec('council', stepTitle('council'), council)}
+      ${stepLocked('diplomacy') ? '' : sec('diplomacy', stepTitle('diplomacy'), dip)}
+      ${stepLocked('home') ? '' : sec('home', stepTitle('home'), home)}
+      ${sec('fleets', `${stepTitle('fleets')} (${o.actions.length} of up to ${ordersFor(game, h)})`, fleets)}
       ${game.learn && nextUnlock() ? `<p class="muted">Learning game: ${LEARN_NAME[nextUnlock().k]} switches on in round ${nextUnlock().round}.</p>` : ''}
-      <p class="muted">Orders used: ${o.actions.length} of ${ordersFor(game, h)}. After this round's spending you keep ${p.c} credits, ${p.f} fuel and ${p.i} influence, before next round's income.</p>
+      <p class="muted">After this round's spending you keep ${p.c} credits, ${p.f} fuel and ${p.i} influence, before next round's income.</p>
     </div>`;
 }
 function renderSteps() {
   if (!STEPS.some(s => s[0] === ui.step) || stepLocked(ui.step)) ui.step = stepLocked('council') ? 'fleets' : 'council';
   ui.seen.add(ui.step);
-  const i = STEPS.findIndex(s => s[0] === ui.step), p = proj(), bad = p.c < 0 || p.f < 0 || p.i < 0;
-  $('turnLbl').textContent = game.over ? 'Game over' : `Round ${game.round} of ${game.maxRounds} · ${ordersLeft() > 0 && orderIdeas().done ? 'all orders given' : ordersLeft() + ' order' + (ordersLeft() === 1 ? '' : 's') + ' left'}`;
-  $('steps').innerHTML = STEPS.map(([k, l], j) => stepLocked(k) ? `<button disabled title="Learning game: switches on in round ${LEARN[STEP_NEEDS[k]]}"><b>${j + 1}</b>${stepLabel(k, l)}<span class="lock">🔒 round ${LEARN[STEP_NEEDS[k]]}</span></button>` : `<button data-goto="${k}"${k === ui.step ? ' aria-current="step"' : ''} class="${ui.seen.has(k) && k !== ui.step ? 'done' : ''}"><b>${j + 1}</b>${stepLabel(k, l)}${k === 'diplomacy' && pendingInbox().length ? `<span class="badge" title="Envoys waiting">${pendingInbox().length}</span>` : ''}</button>`).join('');
+  const p = proj(), bad = p.c < 0 || p.f < 0 || p.i < 0;
+  $('turnLbl').textContent = game.over ? 'Game over' : `Round ${game.round} of ${game.maxRounds} · ${ui.orders.actions.length} of ${ordersFor(game, human())} orders used`;
+  $('steps').innerHTML = openSteps().map(([k, l], j) => `<button data-goto="${k}"${k === ui.step ? ' aria-current="step"' : ''} class="${ui.seen.has(k) && k !== ui.step ? 'done' : ''}"><b>${j + 1}</b>${stepLabel(k, l)}${k === 'diplomacy' && pendingInbox().length ? `<span class="badge" title="Envoys waiting">${pendingInbox().length}</span>` : ''}</button>`).join('');
   if (game.over) {
     $('stepBody').innerHTML = `<div class="stepintro">The game is over. ${game.result.type === 'dark' ? 'The empire fell dark.' : hname(game.result.ranking[0].h) + ' won.'} ${online ? 'Thanks for playing.' : 'Press New game to play again.'}</div>`;
     $('stepNav').innerHTML = online ? '' : '<button class="btn primary" id="newFromSide">New game</button>';
     return;
   }
-  const notice = pendingInbox().length && ui.step !== 'diplomacy' && ui.step !== 'review' ? `<div class="notice">Envoys are waiting for your answer in <button class="btn small" data-goto="diplomacy">3 · Diplomacy</button></div>` : '';
+  const notice = pendingInbox().length && ui.step !== 'diplomacy' && ui.step !== 'review' ? `<div class="notice">Envoys are waiting for your answer in <button class="btn small" data-goto="diplomacy">${stepTitle('diplomacy')}</button></div>` : '';
   const fresh = newThisRound().filter(k => ui.learnSeen !== game.round + ':' + k);
   const lesson = fresh.length ? lessonHtml(fresh[0], true) : '';
   const body = { council: () => `<div class="stepintro">${on('council') ? 'The council votes on one decree each round, and a jump gate is failing. Decide your vote, any motion for next round, and how much fuel to send secretly.' : 'A jump gate is failing. Decide how much fuel to send, secretly, to help repair it.'}</div>${councilHtml()}`,
     fleets: fleetsHtml, diplomacy: diploHtml, home: homeHtml, review: reviewHtml }[ui.step];
   $('stepBody').innerHTML = lesson + notice + body();
-  const open = STEPS.filter(s => !stepLocked(s[0])), oi = open.findIndex(s => s[0] === ui.step), prev = open[oi - 1], next = open[oi + 1];
+  const open = openSteps(), oi = open.findIndex(s => s[0] === ui.step), prev = open[oi - 1], next = open[oi + 1];
   const back = prev ? `<button class="btn" data-goto="${prev[0]}">‹ ${prev[1]}</button>` : '<span></span>';
-  const fwd = next ? `<button class="btn primary" data-goto="${next[0]}">Next: ${next[1]} ›</button>` : `<button class="btn primary" id="endTurn" ${bad ? 'disabled' : ''}>${!online ? `Confirm and end round ${game.round}` : online.submitted ? 'Confirmed ✓ (changes save automatically)' : `Confirm my orders for round ${game.round}`}</button>`;
+  const fwd = next ? `<button class="btn primary" data-goto="${next[0]}">Next: ${next[1]} ›</button>` : `<button class="btn primary" id="endTurn" ${bad ? 'disabled' : ''}>${!online ? `Confirm and end round ${game.round}` : online.submitted ? 'Confirmed ✓ (changes save automatically)' : `Confirm my turn for round ${game.round}`}</button>`;
   $('stepNav').innerHTML = back + fwd;
 }
 function renderHint() {
   let t = '';
   if (game.over) t = online ? 'The game is over.' : 'The game is over. Press New game to play again.';
-  else if (ui.mode === 'move') t = '<b>Move:</b> click a system ringed in green (red = you can\'t go or can\'t afford the toll), or pick from the list in step 2. Press Esc to cancel.';
+  else if (ui.mode === 'move') t = '<b>Move:</b> click a system ringed in green (red = you can\'t go or can\'t afford the toll), or pick from the list in the Orders step. Press Esc to cancel.';
   else t = '<b>Map:</b> click a system for details. Scroll or use + and − to zoom; drag to look around when zoomed in.';
   $('hint').innerHTML = t;
 }
@@ -4141,8 +4186,8 @@ function awayHtml() {
     ${missed ? `<p class="muted" style="color:#b9a6ff">You have missed ${missed} round${missed > 1 ? 's' : ''}${missed >= 2 ? ', so a steward is in charge' : ''}. End this round to take charge again.</p>` : ''}
     <div class="standing">${keys.map(row).join('')}</div>
     ${custom ? `<div class="row"><button class="btn small" data-act="standreset">Play as ${HOUSES[human()].short} would</button></div>` : ''}${keys.length < 7 ? '<span class="muted">More settings appear as the learning game switches on its other parts.</span>' : ''}
-    ${online ? '<span class="muted">Changes are saved with your orders.</span>' : `<div class="row"><span class="muted">Try it:</span><button class="btn small" data-away="1">Miss 1 round</button><button class="btn small" data-away="3">Away 3 rounds</button><button class="btn small" data-away="5">Away 5 rounds</button></div>
-    <span class="muted">Any orders you have drafted for this round are dropped.</span>`}`;
+    ${online ? '<span class="muted">Changes are saved with your turn.</span>' : `<div class="row"><span class="muted">Try it:</span><button class="btn small" data-away="1">Miss 1 round</button><button class="btn small" data-away="3">Away 3 rounds</button><button class="btn small" data-away="5">Away 5 rounds</button></div>
+    <span class="muted">Anything you have planned for this round is dropped.</span>`}`;
 }
 function snapshot() {
   const m = me(), h = human();
@@ -4214,7 +4259,7 @@ function draftTerms() {
 function openDiplo(k) {
   if ($('report').open) { stopReplay(); $('report').close(); }
   if (ui.talk !== k || !ui.draft) { ui.draft = blankDraft(); ui.reply = null; ui.confirmBetray = false; }
-  ui.talk = k; ui.gift = { to: k, res: 'fuel', amt: 0 };
+  ui.talk = k;
   renderDiplo();
   if (!$('diplo').open) $('diplo').showModal();
 }
@@ -4254,7 +4299,7 @@ function renderDiplo() {
     html += `<div class="box" style="border-color:var(--gold)"><h3>${e.counter ? 'Counter-offer' : 'Envoy'} from ${H_.short}</h3><span>${esc(e.text)}</span><span class="muted">Terms: ${esc(termsText(k, h, e.terms, true))}, for ${e.terms.rounds} rounds. Seal fee: ${sealFee(game, h)} influence for you.</span>
       ${v.ok ? '' : `<span class="muted" style="color:var(--bad)">${esc(cap(v.why))}.</span>`}
       ${answerRow(e) || `<div class="row"><button class="btn small primary" data-envoy-yes="${e.id}" ${v.ok ? '' : 'disabled'}>Accept</button><button class="btn small" data-envoy-no="${e.id}">Decline</button></div>`}
-      <span class="muted">${e.counter ? 'This is their answer to your proposal. ' : ''}${online ? 'Your answer goes with your orders and takes effect when the round resolves.' : 'Accepting seals it now (in the real game, when the round resolves).'} To ask for something different, decline and send your own envoy.</span></div>`;
+      <span class="muted">${e.counter ? 'This is their answer to your proposal. ' : ''}${online ? 'Your answer goes with your turn and takes effect when the round resolves.' : 'Accepting seals it now (in the real game, when the round resolves).'} To ask for something different, decline and send your own envoy.</span></div>`;
   }
   if (h === 'varkas') {
     const ut = ultimatumTargets(game, h, k), used = me().usedGambit === game.round;
@@ -4288,9 +4333,7 @@ function renderDiplo() {
     <div class="row"><button class="btn primary small" data-act="propose" ${valid.ok ? '' : 'disabled'}>${pend ? 'Replace envoy' : 'Send envoy'}</button><span class="muted">Answer arrives in the round report.</span></div>
     ${ui.reply ? `<div class="reply ${ui.reply.result === 'accepted' ? 'ok' : ui.reply.result === 'rejected' ? 'no' : ''}">${esc(ui.reply.text)}</div>` : ''}
   </div>`;
-  const gft = ui.gift;
-  html += `<div class="box"><h3>Send a gift (1 order)</h3><div class="row"><select id="giftRes" aria-label="Gift resource">${['credits', 'fuel', 'influence'].map(r => `<option${gft.res === r ? ' selected' : ''}>${r}</option>`).join('')}</select>${stepper('gift', gft.amt)}
-    <button class="btn small" data-act="giftok" ${gft.amt <= 0 || ordersLeft() <= 0 ? 'disabled' : ''}>Add order</button></div><span class="muted">Arrives when the round resolves. Gifts warm relations, and computer houses are less likely to attack a house that has been generous lately.${h === 'ashgrove' ? ` As Ashgrove, your gift also raises ${H_.short}'s mandate by 1 and earns you 1 influence.` : ''}</span></div>`;
+  html += `<div class="row"><button class="btn small" data-act="gotogift">Send ${H_.short} a gift…</button><span class="muted">Uses an order, so it is in the Orders step.</span></div>`;
   const hist = game.dlog.filter(x => x.with === k).slice(-8).reverse();
   if (hist.length) html += `<details><summary>History with ${H_.short}</summary><ul class="notes">${hist.map(x => `<li><span>R${x.round}</span>${esc(x.text)}</li>`).join('')}</ul></details>`;
   $('diploBody').innerHTML = html;
@@ -4473,11 +4516,13 @@ document.addEventListener('click', e => {
   if (d.act === 'move') { ui.mode = ui.mode === 'move' ? null : 'move'; renderAll(); return; }
   if (d.act === 'unmove') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'move' && a.fleet === ui.selFleet)); save(); renderAll(); return; }
   if (d.act === 'unbuild') { ui.orders.actions = ui.orders.actions.filter(a => !(a.type === 'build' && a.sys === ui.sel)); tidyFleets(ui.sel); renderAll(); return; }
+  if (d.act === 'gotogift') { ui.gift = { to: ui.talk, res: 'fuel', amt: 0 }; ui.step = 'fleets'; $('diplo').close(); Sfx.play('step'); renderAll(); const b = $('giftTo'); if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } return; }
   if (d.act === 'giftok') { if (ordersLeft() <= 0) { toast('No orders left for a gift. Remove an order to free one.'); return; } if (ui.gift.amt > 0) Sfx.play('place'); if (ordersLeft() > 0 && ui.gift.amt > 0) ui.orders.actions.push({ type: 'send', to: ui.gift.to, res: ui.gift.res, amt: ui.gift.amt }); ui.gift = { to: ui.gift.to, res: ui.gift.res, amt: 0 }; save(); renderAll(); return; }
   if (t.id === 'endTurn') { const p = proj(); if (p.c < 0 || p.f < 0 || p.i < 0) { toast('Your plans cost more than you have. Change something first.'); return; } Sfx.play('confirm'); endTurn(); return; }
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'giftTo') { ui.gift.to = t.value; renderAll(); return; }
   if (t.id === 'giftRes') { ui.gift.res = t.value; ui.gift.amt = 0; renderAll(); return; }
   if (t.dataset.dchk) { ui.draft[t.dataset.dchk] = t.checked; ui.reply = null; renderDiplo(); return; }
   if (t.dataset.dsel) { ui.draft[t.dataset.dsel] = t.value; ui.reply = null; renderDiplo(); return; }
@@ -4497,7 +4542,7 @@ document.addEventListener('change', e => {
   if (t.dataset.msel === 'target' && ui.orders.motion) { ui.orders.motion.target = ui.orders.motion.type === 'ceasefire' ? +t.value : t.value; save(); renderAll(); return; }
 });
 
-// Opens a place in step 2 (and shows it on the map), with one of its fleets selected
+// Opens a place in the Orders step (and shows it on the map), with one of its fleets selected
 function openPlace(sid, fid) {
   const here = fleetsHere(sid), f = here.find(x => x.id === fid) || here.find(x => x.id === ui.selFleet) || here[0];
   ui.sel = sid; ui.selFleet = f ? f.id : null; ui.pick = null; ui.mode = null; ui.step = 'fleets'; if (ui.openFleet) { ui.openFleet = null; tidyFleets(sid); }
@@ -4717,7 +4762,7 @@ function briefing() {
     <h3>Rounds 1 to ${LEARN.gates - 1}: grow</h3>
     <ul class="plain">
       <li><b>The goal is prestige.</b> Every system you hold earns ${RULES.P.system} prestige each round, and every battle you win earns ${RULES.P.win}. The most prestige after round ${game.maxRounds} wins.</li>
-      <li><b>You have 3 orders a round.</b> Each one moves a fleet one step along a lane, or builds ships at a system you hold.</li>
+      <li><b>You can give up to 3 orders a round.</b> Each one moves a fleet one step along a lane, or builds ships at a system you hold.</li>
       <li><b>Claim systems.</b> End a round with a fleet in an unclaimed system and it becomes yours. Start with the ones next to your home.</li>
       <li><b>Planets pay resources:</b> gold ones credits (to build ships), blue ones fuel (for gate tolls), purple ones influence (used later).</li>
       <li><b>Who holds what:</b> a small flag in a house's colour sits on each system it holds, a ring marks each home, and each house's name is written at its home.</li>
@@ -4731,7 +4776,7 @@ function briefing() {
     ${picksHtml()}
     <div class="objective"><h3>Your secret objective (+${RULES.P.objective} prestige at the end)</h3><span>${o.text}</span></div>
     <p><b>Winning:</b> have the most prestige after round ${game.maxRounds}, or be <b>ascendant</b> first: from round ${ascendFrom(game)}, a house with ${Math.round((RULES.ASCEND.ratio - 1) * 100)}% more prestige than every rival wins at once. If ${RULES.DARK_LIMIT} gates go dark, everyone loses.</p>
-    <p><b>Each round</b>, the panel on the right walks you through five steps: <b>1 Council</b> (vote, motions, gate repair), <b>2 Fleets</b> (your 3 orders: build and move), <b>3 Diplomacy</b> (treaties, envoys, gifts), <b>4 At home</b> (taxes, festivals) and <b>5 Review</b>, where you check everything and confirm. Then everyone's orders resolve together and the round report plays back any battles.</p>
+    <p><b>Each round</b>, the panel on the right walks you through five steps. First come the free choices: <b>1 Council</b> (vote, motions, gate repair), <b>2 Diplomacy</b> (treaties, envoys) and <b>3 At home</b> (taxes). Then <b>4 Orders</b>, up to 3 of them (build, move, send a gift, govern), and <b>5 Review</b>, where you check everything and confirm. Then everyone's orders resolve together and the round report plays back any battles.</p>
     <p class="muted">The top bar separates what you spend (credits, fuel, influence) from how you are scored (prestige, plus honour and mandate, which add or subtract prestige at the end). The leaderboard under the map shows who is closest to winning.</p>
     <div class="row"><button class="btn primary" id="reportClose">Start planning</button><button class="btn" id="briefHow">How to play</button></div>`;
   $('report').showModal();
@@ -4772,11 +4817,11 @@ function waitingText() {
   // houses a steward ran last round are not waited for: the round resolves once everyone else has confirmed
   const away = p => game.houses[p.house] && game.houses[p.house].missed >= 1;
   const left = online.players.filter(p => !p.submitted && p.house !== human());
-  if (fixedTimes()) return left.length ? `Not yet confirmed: ${left.map(p => esc(p.name)).join(', ')}. The round resolves ${deadlineText()}, whoever has confirmed by then. You can still change your orders until then.`
-    : `Everyone has confirmed. The round resolves ${deadlineText()}; you can still change your orders until then.`;
+  if (fixedTimes()) return left.length ? `Not yet confirmed: ${left.map(p => esc(p.name)).join(', ')}. The round resolves ${deadlineText()}, whoever has confirmed by then. You can still change your turn until then.`
+    : `Everyone has confirmed. The round resolves ${deadlineText()}; you can still change your turn until then.`;
   const waiting = left.filter(p => !away(p)), stewarded = left.filter(away);
   const note = stewarded.length ? ` A steward ran ${stewarded.map(p => esc(p.name)).join(' and ')}'s house last round, so the round won't wait for them.` : '';
-  return waiting.length ? `Waiting for ${waiting.map(p => esc(p.name)).join(', ')}. The round resolves ${deadlineText()}, or as soon as they have confirmed.${note} You can still change your orders until then.`
+  return waiting.length ? `Waiting for ${waiting.map(p => esc(p.name)).join(', ')}. The round resolves ${deadlineText()}, or as soon as they have confirmed.${note} You can still change your turn until then.`
     : `Everyone${stewarded.length ? ' who is playing' : ''} has confirmed: the round resolves within a few minutes.${note} Keep this page open, or come back later for the report.`;
 }
 const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private browsing */ } } };
@@ -4962,7 +5007,7 @@ async function lobbyClick(t) {
 async function onlineConfirm() {
   online.save = 'saving'; renderOnline();
   const res = await pushOrders(true);
-  if (res && res.submitted) { Sfx.play('endRound'); toast(res.allSubmitted && !fixedTimes() ? 'Confirmed. Everyone is in: the round resolves within a few minutes.' : 'Confirmed. You can still change your orders until the round resolves.'); }
+  if (res && res.submitted) { Sfx.play('endRound'); toast(res.allSubmitted && !fixedTimes() ? 'Confirmed. Everyone is in: the round resolves within a few minutes.' : 'Confirmed. You can still change your turn until the round resolves.'); }
 }
 function renderOnline() {
   if (online.lobby) { if ($('setup').open) renderLobby(); return; }

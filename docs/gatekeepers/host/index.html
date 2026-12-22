@@ -207,7 +207,7 @@ function gameHtml(g) {
   return `<section class="card" data-game="${esc(g.id)}"><div class="row between"><h2>${esc(g.name)}</h2><span class="tag ${over ? '' : 'on'}">${over ? 'Finished' : lobby ? 'Starting' : 'Playing'}</span></div>
     <p>${state}. <span class="muted">${S.learn ? 'Learning game' : 'Full game'}, ${S.houses} houses, ${S.times && S.times.length ? `rounds end at ${S.times.map(hourName).join(' and ')}` : S.everyHours ? `a round every ${S.everyHours} h` : `a round a day at ${hourName(S.deadlineHour ?? 20)} (${esc((S.timeZone || '').split('/').pop().replace(/_/g, ' '))})`}.</span></p>
     <div>${g.players.map(p => `<div class="seat"><span><b>${esc(p.name)}</b> <span class="muted">${esc(HOUSES[p.house] || (p.ranked ? 'has ranked houses' : 'not ranked yet'))} · ${p.email ? esc(p.email) : 'no email'} · ${p.lastSeen ? 'last seen ' + day(p.lastSeen) : 'never opened'}</span></span>
-      <span class="row">${over || lobby ? '' : `<span class="tag ${p.submitted ? 'on' : ''}">${p.submitted ? 'Confirmed' : p.saved ? 'Saved' : 'No orders yet'}</span>`}${over ? '' : `<button class="btn small" data-do="email" data-h="${esc(p.house)}">Email…</button>`}<button class="btn small" data-do="link" data-h="${esc(p.house)}">New link…</button></span></div>`).join('')}</div>
+      <span class="row">${over || lobby ? '' : `<span class="tag ${p.submitted ? 'on' : ''}">${p.submitted ? 'Confirmed' : p.saved ? 'Saved' : 'No turn yet'}</span>`}${over ? '' : `<button class="btn small" data-do="email" data-h="${esc(p.house)}">Email…</button>`}<button class="btn small" data-do="link" data-h="${esc(p.house)}">New link…</button></span></div>`).join('')}</div>
     <div class="row">${over ? '' : `<button class="btn small" data-do="now">${lobby ? 'Give out houses now' : 'End this round now'}…</button>${lobby && g.deadline.startsWith('9999') ? '' : `<button class="btn small" data-do="later">Give 24 more hours</button>`}`}<button class="btn small" data-do="delete">Delete…</button></div></section>`;
 }
 function madeHtml() {
@@ -240,7 +240,7 @@ document.addEventListener('click', async e => {
     else if (what === 'refresh') { await reload(); say('Up to date.', 'good'); }
     else if (what === 'now') {
       const lobby = g.status === 'lobby', waiting = g.players.filter(x => lobby ? !HOUSES[x.house] && !x.ranked : !x.submitted).map(x => x.name);
-      if (!confirm(`${lobby ? `Give out the houses and start "${g.name}" now?` : `End round ${g.round} of "${g.name}" now?`}${waiting.length ? `\n\n${waiting.join(', ')} ${lobby ? "haven't ranked, so will get a house at random." : "haven't confirmed. Saved orders count; a steward plays for anyone without any."}` : ''}`)) return;
+      if (!confirm(`${lobby ? `Give out the houses and start "${g.name}" now?` : `End round ${g.round} of "${g.name}" now?`}${waiting.length ? `\n\n${waiting.join(', ')} ${lobby ? "haven't ranked, so will get a house at random." : "haven't confirmed. Saved turns count; a steward plays for anyone without any."}` : ''}`)) return;
       await api('POST', `/admin/games/${g.id}/deadline`, { deadline: new Date().toISOString() }); await reload(); say('It will happen within 15 minutes.', 'good');
     } else if (what === 'later') { const d = new Date(Math.max(Date.now(), Date.parse(g.deadline)) + 86400000); await api('POST', `/admin/games/${g.id}/deadline`, { deadline: d.toISOString() }); await reload(); say(`The new deadline is ${day(d)}.`, 'good'); }
     else if (what === 'email') {

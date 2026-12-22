@@ -155,6 +155,8 @@ dialog::backdrop { background: rgba(3, 5, 14, .75); }
 }
 .hullbtn[aria-pressed="true"] { border-color: var(--gold); background: #1d2756; }
 .hullbtn img { image-rendering: pixelated; height: 30px; width: auto; }
+.hullbtn .score { font-size: 11px; line-height: 1.25; color: var(--muted); }
+.hullbtn .score b { color: var(--fg); }
 .hullbtn .cost { font-family: var(--font-display); font-size: 10px; color: var(--gold); }
 .hullinfo { font-size: 14px; color: var(--muted); min-height: 3em; margin: 0; }
 
@@ -268,6 +270,7 @@ footer { color: var(--muted); font-size: 13px; }
             <div class="stepintro">Pick a hull, then click a slot to place it. Ships in the vanguard (right-hand column) are shot first, so put fragile ships behind a screen.</div>
             <div class="palette" id="palette"></div>
             <p class="hullinfo" id="hullinfo"></p>
+            <p class="muted">Toughness and firepower are out of 10, with your house's bonuses to toughness included.</p>
             <div class="row" style="display:grid;gap:6px">
               <div class="formation"><div class="colhead">Rear</div><div class="colhead">Line</div><div class="colhead">Vanguard ▸</div></div>
               <div class="formation" id="formation"></div>
@@ -379,6 +382,27 @@ const DOCTRINES = {
   decap:    { name: 'Decapitate', desc: 'Favour their biggest ships. +15% damage.', use: "For when a rival's strength is in a few cruisers, carriers or house ships.", range: 0.6, dmg: 1.15, focus: 20 },
 };
 const RETREATS = [[0.25, '25%'], [0.5, '50%'], [0.75, '75%'], [1, 'Never']];
+// Scores out of 10 shown on ship buttons, for one place in a fleet (a squadron counts together). Display only: nothing
+// in a battle reads them. Firepower is the damage a squadron does in an average test battle, measured by
+// prototypes/fleet-battle/balance/rate_ships.js: run it again after changing ship numbers.
+const FIREPOWER = { corvette: 4, frigate: 6, destroyer: 9, cruiser: 7, carrier: 9, bastion: 5, warden: 5, qship: 5, lancer: 5, shade: 10, arkship: 0, penitent: 2 };
+// Toughness is worked out from hull, shields, armour and dodging against the five common weapons, with the house's own
+// bonuses: [damage, accuracy, tracks small ships] of pulse lasers, railguns, torpedoes, lances and fighters.
+const COMMON_FIRE = { pulse: [3, .95, 1], rail: [11, .86], torp: [40, 1], lance: [26, .93], fighter: [4.5, .9, 1] };
+function soak(hull, house) {
+  const d = HULLS[hull], H_ = HOUSES[house] || {}, hp = d.hp * (H_.hpMul || 1), sh = d.sh * (H_.shMul || 1), ar = d.ar + (H_.arm || 0), ev = d.ev + (H_.ev || 0);
+  let sum = 0;
+  for (const k in COMMON_FIRE) {
+    const [dmg, acc, track] = COMMON_FIRE[k], torp = k === 'torp', shot = dmg * (torp && d.big ? 1.6 : 1);
+    const dodge = ev * (track ? 0.5 : 1) * ((k === 'lance' || k === 'rail') && d.small ? 1.6 : 1);
+    const hit = torp ? 1 - ev : Math.max(0.1, Math.min(0.98, acc - dodge));
+    const through = Math.max(shot * 0.3, shot - (k === 'rail' ? 0 : ar)) / shot;       // the share that armour lets past
+    const needed = torp ? hp / through / 0.95 : sh / (k === 'rail' ? 0.7 : 1.5) + hp / through; // torpedoes mostly ignore shields
+    sum += hit / needed;
+  }
+  return d.n * 5 / sum;
+}
+const toughness = (hull, house) => Math.max(1, Math.min(10, Math.round(soak(hull, house) / 56)));
 // Advice on fleet make-up, shown by both pages (the battle page's "What beats what", the game's Fleet tips)
 const TIPS = [
   ['Size', 'Usually decides a battle. In test battles a fleet half its enemy\'s size won 1 time in 100, and one three-quarters the size about 1 in 8, whatever they were made of.'],
@@ -1388,8 +1412,9 @@ function renderHouses() {
   const U = HULLS[UNIQUE[state.house]];
   $('housecard').innerHTML = `<b>${H_.name}</b><span class="muted">In battle: ${H_.combat}</span><span class="muted">House ship: <b style="color:var(--fg)">${U.name}</b>. ${U.role}</span>`;
 }
+const scoreHtml = (x, h) => `<span class="score">Tough <b>${toughness(x, h)}</b></span><span class="score">Fire <b>${FIREPOWER[x]}</b></span>`;
 function renderPalette() {
-  $('palette').innerHTML = hullsFor(state.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-h="${h}" aria-pressed="${state.brush === h}"><img alt="" src="${iconURL(state.house, h)}"><span>${HULLS[h].name}</span><span class="cost">${HULLS[h].cost} pts${HULLS[h].house ? ' · <span class="tag">House</span>' : ''}</span></button>`).join('')
+  $('palette').innerHTML = hullsFor(state.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-h="${h}" aria-pressed="${state.brush === h}"><img alt="" src="${iconURL(state.house, h)}"><span>${HULLS[h].name}</span>${scoreHtml(h, state.house)}<span class="cost">${HULLS[h].cost} pts${HULLS[h].house ? ' · <span class="tag">House</span>' : ''}</span></button>`).join('')
     + `<button class="hullbtn" data-h="" aria-pressed="${state.brush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-display);font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button>`;
   $('hullinfo').textContent = state.brush ? HULLS[state.brush].name + (HULLS[state.brush].house ? ' (' + HOUSES[state.house].short + ' house ship)' : '') + ': ' + HULLS[state.brush].role : 'Click a slot to empty it.';
 }
@@ -1637,7 +1662,7 @@ function customHtml() {
   return `<div class="designer">
     <div class="row"><label class="muted">House <select id="customHouse">${HOUSE_KEYS.map(k => `<option value="${k}"${C.house === k ? ' selected' : ''}>${HOUSES[k].short}</option>`).join('')}</select></label>
       <button class="btn small" data-custom="copy">Copy my fleet</button><button class="btn small" data-custom="clear">Empty it</button><button class="btn small" data-custom="off">Back to a random opponent</button></div>
-    <div class="palette">${hullsFor(C.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-cbrush="${h}" aria-pressed="${state.cbrush === h}"><img alt="" src="${iconURL(C.house, h)}"><span>${HULLS[h].name}</span><span class="cost">${HULLS[h].cost} pts</span></button>`).join('')}
+    <div class="palette">${hullsFor(C.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-cbrush="${h}" aria-pressed="${state.cbrush === h}"><img alt="" src="${iconURL(C.house, h)}"><span>${HULLS[h].name}</span>${scoreHtml(h, C.house)}<span class="cost">${HULLS[h].cost} pts</span></button>`).join('')}
       <button class="hullbtn" data-cbrush="" aria-pressed="${state.cbrush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-display);font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button></div>
     <div class="formation"><div class="colhead">◂ Vanguard</div><div class="colhead">Line</div><div class="colhead">Rear</div></div>
     <div class="formation">${[0, 1, 2].map(l => [2, 1, 0].map(c => { const i = l * 3 + c, h = C.grid[i]; return h
