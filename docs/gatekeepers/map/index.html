@@ -169,7 +169,8 @@ b.v { font-variant-numeric: tabular-nums; }
 .kv dd { margin: 0; }
 
 button { font: inherit; color: inherit; cursor: pointer; }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+/* Blue, so keyboard focus never looks like a gold selection border */
+button:focus-visible, select:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
 .btn {
   font-family: var(--font-display); font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
   padding: 8px 12px; border: 2px solid #050713; background: var(--panel-2); color: var(--fg);
@@ -4761,6 +4762,13 @@ $('report').addEventListener('close', () => { replayToken++; stopReplay(); });
 mountSfxControl($('sfxCtl'));
 // ---------- Setup ----------
 const setup = { house: 'varkas', n: 7, rounds: 20, learn: true };
+// Opens the window that lists the houses with the focus on the selected one. (Left alone, the browser focuses the first
+// house, whose focus outline looks like a second selection.)
+function showSetup() {
+  if ($('setup').open) return;
+  $('setup').showModal();
+  const sel = $('setup').querySelector('.housepick[aria-pressed="true"]'); if (sel) sel.focus({ preventScroll: true });
+}
 function openSetup() {
   const saved = loadSaved();
   $('setupBody').innerHTML = `<h2 id="h-setup">Gatekeepers: new game</h2>
@@ -4773,7 +4781,7 @@ function openSetup() {
     <div class="row"><span class="muted">Mode</span><div class="seg" role="group" aria-label="Mode"><button data-learn="1" aria-pressed="${setup.learn}">Learning game</button><button data-learn="0" aria-pressed="${!setup.learn}">Full game</button></div>
       <span class="muted">${setup.learn ? `Recommended for a first game. You start with just fleets and the map; the Dimming switches on in round ${LEARN.gates}, diplomacy in round ${LEARN.diplomacy}, the home front in round ${LEARN.home} and the council in round ${LEARN.council}.` : 'Everything is on from round 1.'}</span></div>
     <div class="row"><button class="btn primary" id="startGame">Start game</button>${saved && saved.game && !saved.game.over ? `<button class="btn" id="continueGame">Continue saved game (round ${saved.game.round}, ${HOUSES[saved.game.human].short})</button>` : ''}<button class="btn" id="setupHow">How to play</button></div>`;
-  if (!$('setup').open) $('setup').showModal();
+  showSetup();
 }
 $('setup').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
@@ -5041,7 +5049,7 @@ function renderLobby() {
     <div class="row">${action}<button class="btn" id="setupHow">How to play</button></div>
     ${order.length ? `<h3>Choosing order</h3><ol class="plain-ol">${order.map(o => `<li>${esc(o.name)}${o.seat === mine ? ' (you)' : ''} <span class="muted">${o.prev ? `finished ${ordinalOf(o.prev)} last game` : 'new to the group'} · ${online.players.find(p => p.house === o.seat && p.ranked) ? 'has ranked' : 'not ranked yet'}</span></li>`).join('')}</ol>
       <p class="muted">Houses are given out ${when}. In this order, each player gets their highest choice still free: whoever finished lowest last game chooses first, and new players come in the middle. ${meIn >= 0 ? `You choose ${ordinalOf(meIn + 1)} of ${order.length}. ` : ''}Those choosing late may get their third choice or a leftover, so rank three. Anyone who hasn't ranked gets a free house at random, and the computer plays any house nobody gets. You'll get an email when the game begins.</p>` : ''}`;
-  if (!$('setup').open) $('setup').showModal();
+  showSetup();
 }
 async function lobbyClick(t) {
   if (!online.lobby) return;
