@@ -13,7 +13,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Chakra+Petch:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: a CRT-style battle screen on top, three order panels below (house, fleet orders, scouting/recap). One deliberate dark look. */
 :root {
@@ -28,7 +28,8 @@
   --accent-light: #ff8d6e;
   --bad: #ff6b6b;
   --good: #7fe0a0;
-  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-display: "Jersey 20", "Chakra Petch", sans-serif;   /* headings: a pixel font with open letters, too fine for small text */
+  --font-label: "Chakra Petch", "Segoe UI", sans-serif;      /* small labels, buttons, and numbers */
   --font-body: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -43,11 +44,11 @@ body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; margin:
   display: grid; gap: 18px;
 }
 header { display: grid; gap: 6px; }
-.eyebrow { font-family: var(--font-display); font-size: 11px; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 5vw, 40px); line-height: 1.05; margin: 0; text-wrap: balance; }
+.eyebrow { font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 6vw, 52px); line-height: 1.05; margin: 0; text-wrap: balance; }
 header p { margin: 0; color: var(--muted); max-width: 68ch; }
-h2 { font-family: var(--font-display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0; color: var(--gold); }
-h3 { font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--muted); }
+h2 { font-family: var(--font-display); font-size: 21px; font-weight: 400; line-height: 1.1; letter-spacing: .02em; margin: 0; color: var(--gold); }
+h3 { font-family: var(--font-label); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--muted); }
 
 /* Battle screen */
 .stage { display: grid; gap: 10px; }
@@ -64,7 +65,7 @@ h3 { font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; t
 }
 #banner {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
-  font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 8vw, 72px); letter-spacing: .06em;
+  font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 10vw, 96px); letter-spacing: .06em;
   text-shadow: 4px 4px 0 #050713, -2px -2px 0 #050713;
   animation: pop .6s steps(6) both;
 }
@@ -75,14 +76,14 @@ h3 { font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; t
 .readout { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 15px; }
 .readout .side { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .swatch { width: 12px; height: 12px; border: 2px solid #050713; flex: none; }
-.clock { font-family: var(--font-display); font-variant-numeric: tabular-nums; color: var(--muted); }
+.clock { font-family: var(--font-label); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--muted); }
 .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .controls .spacer { flex: 1; }
 
 button { font: inherit; color: inherit; cursor: pointer; }
 button:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
 .btn {
-  font-family: var(--font-display); font-size: 13px; letter-spacing: .05em; text-transform: uppercase;
+  font-family: var(--font-label); font-weight: 600; font-size: 14px; letter-spacing: .05em; text-transform: uppercase;
   padding: 10px 16px; border: 2px solid #050713; background: var(--panel-2); color: var(--fg);
   box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.08);
 }
@@ -92,7 +93,7 @@ button:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
 .btn.primary:hover { filter: brightness(1.1); }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .seg { display: inline-flex; border: 2px solid #050713; }
-.seg button { padding: 8px 10px; background: var(--panel); border: 0; font-family: var(--font-display); font-size: 12px; }
+.seg button { padding: 8px 10px; background: var(--panel); border: 0; font-family: var(--font-label); font-weight: 600; font-size: 13px; }
 .seg button + button { border-left: 2px solid #050713; }
 .seg button[aria-pressed="true"] { background: var(--gold); color: #1a1205; }
 
@@ -110,7 +111,7 @@ header.top { display: flex; justify-content: space-between; align-items: end; ga
 .card.hot { border-color: color-mix(in srgb, var(--accent) 60%, var(--line)); }
 .panel p, .card p { margin: 0; }
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
-.steps button { display: grid; justify-items: center; gap: 2px; padding: 7px 4px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-display); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.steps button { display: grid; justify-items: center; gap: 2px; padding: 7px 4px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .steps button b { font-size: 15px; color: var(--fg); }
 .steps button.done b::after { content: " ✓"; color: var(--good); }
 .steps button[aria-current="step"] { border-color: var(--gold); color: var(--fg); background: #1d2756; }
@@ -122,7 +123,7 @@ header.top { display: flex; justify-content: space-between; align-items: end; ga
 .summary .warn { color: var(--gold); }
 .bigbtns { display: grid; gap: 8px; }
 .bigbtns .btn { width: 100%; padding: 13px 16px; font-size: 14px; }
-details summary { cursor: pointer; font-family: var(--font-display); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+details summary { cursor: pointer; font-family: var(--font-label); font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .sfxctl { display: inline-flex; gap: 8px; align-items: center; }
 .sfxctl input { width: 90px; accent-color: var(--gold); }
 @media (max-width: 420px) { .steps button { font-size: 9px; letter-spacing: 0; overflow: hidden; } }
@@ -151,7 +152,7 @@ dialog::backdrop { background: rgba(3, 5, 14, .75); }
 .palette { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 @media (max-width: 420px) { .palette { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .hullbtn.unique { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, var(--panel-2)), var(--panel-2)); }
-.hullbtn .tag { font-family: var(--font-display); font-size: 9px; letter-spacing: .06em; color: var(--accent-light); text-transform: uppercase; }
+.hullbtn .tag { font-family: var(--font-label); font-weight: 600; font-size: 11px; letter-spacing: .06em; color: var(--accent-light); text-transform: uppercase; }
 .hullbtn {
   display: grid; justify-items: center; gap: 2px; padding: 6px 4px; background: var(--panel-2); border: 2px solid transparent; font-size: 13px;
 }
@@ -159,11 +160,11 @@ dialog::backdrop { background: rgba(3, 5, 14, .75); }
 .hullbtn img { image-rendering: pixelated; height: 30px; width: auto; }
 .hullbtn .score { font-size: 11px; line-height: 1.25; color: var(--muted); }
 .hullbtn .score b { color: var(--fg); }
-.hullbtn .cost { font-family: var(--font-display); font-size: 10px; color: var(--gold); }
+.hullbtn .cost { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; color: var(--gold); }
 .hullinfo { font-size: 14px; color: var(--muted); min-height: 3em; margin: 0; }
 
 .formation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.colhead { font-family: var(--font-display); font-size: 10px; letter-spacing: .08em; color: var(--muted); text-align: center; text-transform: uppercase; }
+.colhead { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; letter-spacing: .08em; color: var(--muted); text-align: center; text-transform: uppercase; }
 .cell {
   aspect-ratio: 1.5; display: grid; place-items: center; align-content: center; gap: 2px;
   background: repeating-linear-gradient(45deg, #0d1229 0 6px, #0f152f 6px 12px);
@@ -175,14 +176,14 @@ dialog::backdrop { background: rgba(3, 5, 14, .75); }
 .budget { display: flex; align-items: center; gap: 10px; }
 .meter { flex: 1; height: 12px; border: 2px solid #050713; background: #0b1024; position: relative; }
 .meter i { position: absolute; inset: 0 auto 0 0; background: var(--gold); }
-.budget b { font-family: var(--font-display); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.budget b { font-family: var(--font-label); font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .budget.over b { color: var(--bad); animation: shake .3s steps(3); }
 @keyframes shake { 33% { transform: translateX(-3px); } 66% { transform: translateX(3px); } }
 
 .doctrines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .doc { text-align: left; padding: 7px 9px; background: var(--panel-2); border: 2px solid transparent; display: grid; gap: 1px; }
 .doc[aria-pressed="true"] { border-color: var(--gold); background: #1d2756; }
-.doc b { font-family: var(--font-display); font-size: 12px; letter-spacing: .04em; font-weight: 400; }
+.doc b { font-family: var(--font-label); font-weight: 600; font-size: 13px; letter-spacing: .04em; }
 .doc span { font-size: 13px; color: var(--muted); line-height: 1.35; }
 
 .intel { display: grid; gap: 8px; }
@@ -192,12 +193,12 @@ dialog::backdrop { background: rgba(3, 5, 14, .75); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; }
 th:first-child, td:first-child { text-align: left; color: var(--muted); font-weight: 400; }
-thead th { font-family: var(--font-display); font-size: 10px; letter-spacing: .06em; color: var(--muted); font-weight: 400; }
-.outcome { font-family: var(--font-display); font-size: 14px; }
+thead th { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; letter-spacing: .06em; color: var(--muted); }
+.outcome { font-family: var(--font-label); font-weight: 600; font-size: 14px; }
 .outcome.win { color: var(--good); } .outcome.loss { color: var(--bad); }
 ol.log { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; max-height: 220px; overflow-y: auto; }
 ol.log li { display: grid; grid-template-columns: 38px 1fr; gap: 6px; }
-ol.log time { font-family: var(--font-display); font-size: 10px; color: var(--muted); padding-top: 2px; }
+ol.log time { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; color: var(--muted); padding-top: 2px; }
 
 .opponent { display: grid; gap: 6px; margin-bottom: 8px; }
 .opponent .row { flex-wrap: wrap; }
@@ -207,7 +208,7 @@ ol.log time { font-family: var(--font-display); font-size: 10px; color: var(--mu
 .why ul { margin: 4px 0 0; padding-left: 18px; }
 .cheats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 .cheat { background: var(--panel-2); border: 2px solid var(--line); padding: 10px 12px; font-size: 14px; display: grid; gap: 2px; }
-.cheat b { font-family: var(--font-display); font-size: 11px; font-weight: 400; color: var(--gold); letter-spacing: .04em; }
+.cheat b { font-family: var(--font-label); font-weight: 600; font-size: 12px; color: var(--gold); letter-spacing: .04em; }
 footer { color: var(--muted); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { #banner, .budget.over b { animation: none; } }
 </style>
@@ -1088,6 +1089,25 @@ const Sfx = (() => {
     victory: () => notes([392, 523, 659, 784, 1047], 'square', 0.035, 0.11, 0.25),
     defeat: () => notes([392, 311, 262, 196], 'triangle', 0.06, 0.18, 0.4),
     stalemate: () => notes([440, 440, 392], 'triangle', 0.05, 0.16, 0.3),
+    // achievements: `arg` is how long the drumroll lasts, or which fanfare in a row this is (each is a tone higher)
+    drumroll: (p, secs) => { const n = Math.round((secs || 1) * 18); for (let i = 0; i < n; i++) noise({ f0: vary(420), f1: 160, dur: 0.06, gain: 0.05 + 0.12 * i / n, delay: i / 18 }); },
+    cannon: p => { noise({ filter: 'bandpass', f0: 1800, f1: 300, q: 0.7, dur: 0.22, gain: 0.16, pan: p, send: 0.3 }); tone({ f0: 240, f1: 50, dur: 0.18, gain: 0.16, pan: p }); },
+    fanfare: (p, k) => {
+      const up = Math.pow(2, Math.min(6, k || 0) / 6), T = { type: 'sawtooth', attack: 0.02, send: 0.35 };
+      [0, 0.13, 0.26].forEach(d => [392, 523].forEach(f => tone({ ...T, f0: f * up, dur: 0.12, gain: 0.05, delay: d })));
+      [[0.39, 0.5, [392, 523, 659]], [0.86, 0.14, [440, 587]], [1.0, 1.7, [523, 659, 784, 1047]]].forEach(([d, dur, chord]) => chord.forEach(f => tone({ ...T, f0: f * up, dur, gain: 0.05, delay: d })));
+      tone({ f0: 131 * up, dur: 1.6, gain: 0.14, delay: 1 }); noise({ filter: 'highpass', f0: 5200, dur: 1.5, gain: 0.07, delay: 1, send: 0.3 });
+    },
+    wahwah: () => [[294, 0.3], [277, 0.3], [262, 0.3], [247, 1.1]].forEach(([f, dur], i) => { tone({ type: 'sawtooth', f0: f, f1: f * 0.94, dur, gain: 0.07, attack: 0.03, delay: i * 0.33 }); tone({ type: 'square', f0: f / 2, f1: f * 0.47, dur, gain: 0.03, attack: 0.03, delay: i * 0.33 }); }),
+    crowd: () => { [700, 1100, 1700].forEach((f, i) => noise({ filter: 'bandpass', f0: f, f1: f * 1.25, q: 1.6, dur: 2.8, gain: 0.05, attack: 0.5, pan: i - 1 })); [0.3, 0.8, 1.3].forEach(d => tone({ f0: vary(1500), f1: 2700, dur: 0.3, gain: 0.018, attack: 0.08, pan: Math.random() * 2 - 1, delay: d })); },
+    tick: (p, x) => gap('tick', 60) && tone({ type: 'square', f0: 300 + 1300 * (x || 0), dur: 0.04, gain: 0.02 }),
+    moo: () => { tone({ type: 'sawtooth', f0: 170, f1: 118, dur: 0.9, gain: 0.07, attack: 0.12 }); tone({ type: 'triangle', f0: 340, f1: 236, dur: 0.9, gain: 0.05, attack: 0.12 }); },
+    squeak: () => { tone({ f0: vary(760), f1: 1500, dur: 0.11, gain: 0.1 }); tone({ f0: 1400, f1: 820, dur: 0.12, gain: 0.08, delay: 0.12 }); },
+    whee: p => tone({ f0: 420, f1: 1500, dur: 0.9, gain: 0.07, pan: p }),
+    whale: () => { tone({ f0: 150, f1: 330, dur: 1.1, gain: 0.1, attack: 0.3 }); tone({ f0: 330, f1: 190, dur: 1.3, gain: 0.08, attack: 0.2, delay: 1 }); },
+    piano: () => { noise({ f0: 1500, f1: 90, dur: 0.5, gain: 0.32 }); [98, 131, 147, 185, 233, 262, 311, 415].forEach((f, i) => tone({ type: 'triangle', f0: f, f1: f * 0.98, dur: 1.6, gain: 0.045, delay: i * 0.012 })); },
+    stamp: () => { noise({ f0: 900, f1: 120, dur: 0.16, gain: 0.3 }); tone({ f0: 130, f1: 48, dur: 0.2, gain: 0.3 }); },
+    honk: () => { tone({ type: 'sawtooth', f0: 116, f1: 98, dur: 0.5, gain: 0.1 }); tone({ type: 'square', f0: 123, f1: 92, dur: 0.5, gain: 0.06 }); },
   };
   return {
     play(name, pan, arg) { if (!ready() || voices > 40 || !S[name]) return; try { S[name](pan || 0, arg); } catch (e) { /* audio is optional */ } },
@@ -1464,7 +1484,7 @@ function renderHouses() {
 const scoreHtml = (x, h) => `<span class="score">Tough <b>${toughness(x, h)}</b></span><span class="score">Fire <b>${FIREPOWER[x]}</b></span>`;
 function renderPalette() {
   $('palette').innerHTML = hullsFor(state.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-h="${h}" aria-pressed="${state.brush === h}"><img alt="" src="${iconURL(state.house, h)}"><span>${HULLS[h].name}</span>${scoreHtml(h, state.house)}<span class="cost">${HULLS[h].cost} pts${HULLS[h].house ? ' · <span class="tag">House</span>' : ''}</span></button>`).join('')
-    + `<button class="hullbtn" data-h="" aria-pressed="${state.brush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-display);font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button>`;
+    + `<button class="hullbtn" data-h="" aria-pressed="${state.brush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-label);font-weight:600;font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button>`;
   $('hullinfo').textContent = state.brush ? HULLS[state.brush].name + (HULLS[state.brush].house ? ' (' + HOUSES[state.house].short + ' house ship)' : '') + ': ' + HULLS[state.brush].role : 'Click a slot to empty it.';
 }
 function renderFormation() {
@@ -1712,7 +1732,7 @@ function customHtml() {
     <div class="row"><label class="muted">House <select id="customHouse">${HOUSE_KEYS.map(k => `<option value="${k}"${C.house === k ? ' selected' : ''}>${HOUSES[k].short}</option>`).join('')}</select></label>
       <button class="btn small" data-custom="copy">Copy my fleet</button><button class="btn small" data-custom="clear">Empty it</button><button class="btn small" data-custom="off">Back to a random opponent</button></div>
     <div class="palette">${hullsFor(C.house).map(h => `<button class="hullbtn${HULLS[h].house ? ' unique' : ''}" data-cbrush="${h}" aria-pressed="${state.cbrush === h}"><img alt="" src="${iconURL(C.house, h)}"><span>${HULLS[h].name}</span>${scoreHtml(h, C.house)}<span class="cost">${HULLS[h].cost} pts</span></button>`).join('')}
-      <button class="hullbtn" data-cbrush="" aria-pressed="${state.cbrush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-display);font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button></div>
+      <button class="hullbtn" data-cbrush="" aria-pressed="${state.cbrush === ''}"><span style="height:30px;display:grid;place-items:center;font-family:var(--font-label);font-weight:600;font-size:16px">✕</span><span>Clear slot</span><span class="cost">&nbsp;</span></button></div>
     <div class="formation"><div class="colhead">◂ Vanguard</div><div class="colhead">Line</div><div class="colhead">Rear</div></div>
     <div class="formation">${[0, 1, 2].map(l => [2, 1, 0].map(c => { const i = l * 3 + c, h = C.grid[i]; return h
       ? `<button class="cell filled" data-ccell="${i}" aria-label="Enemy ${['rear', 'line', 'vanguard'][c]}, ${['top', 'middle', 'bottom'][l]} lane: ${HULLS[h].name}"><img alt="" src="${iconURL(C.house, h)}"><span>${HULLS[h].name}</span></button>`

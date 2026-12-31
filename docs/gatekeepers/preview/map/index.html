@@ -13,7 +13,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+20&family=Chakra+Petch:wght@400;500;600;700&display=swap">
 <style>
 /* Same deliberate dark CRT look as the battle prototype: star map on the left, the turn's decisions on the right. */
 :root {
@@ -28,7 +28,8 @@
   --accent-light: #ff8d6e;
   --bad: #ff6b6b;
   --good: #7fe0a0;
-  --font-display: "Silkscreen", "Courier New", monospace;
+  --font-display: "Jersey 20", "Chakra Petch", sans-serif;   /* headings: a pixel font with open letters, too fine for small text */
+  --font-label: "Chakra Petch", "Segoe UI", sans-serif;      /* small labels, buttons, and numbers */
   --font-body: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -43,10 +44,10 @@ body { font-family: var(--font-body); font-size: 16px; line-height: 1.45; }
   display: grid; gap: 14px;
 }
 header.top { display: flex; align-items: end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.eyebrow { font-family: var(--font-display); font-size: 11px; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(24px, 4vw, 34px); line-height: 1.05; margin: 2px 0 0; }
-h2 { font-family: var(--font-display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0; color: var(--gold); }
-h3 { font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--muted); font-weight: 400; }
+.eyebrow { font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .12em; color: var(--gold); text-transform: uppercase; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(32px, 5vw, 46px); line-height: 1.05; margin: 2px 0 0; }
+h2 { font-family: var(--font-display); font-size: 21px; font-weight: 400; line-height: 1.1; letter-spacing: .02em; margin: 0; color: var(--gold); }
+h3 { font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--muted); }
 p { margin: 0; }
 .muted { color: var(--muted); font-size: 14px; }
 b.v { font-variant-numeric: tabular-nums; }
@@ -54,13 +55,13 @@ b.v { font-variant-numeric: tabular-nums; }
 /* Status bar: resources you spend, then standing you are scored on */
 .status { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: stretch; background: var(--panel); border: 2px solid var(--line); padding: 8px 10px; font-size: 13px; }
 .sgroup { display: grid; gap: 3px; padding: 4px 10px; background: #0d1229; border: 1px solid var(--line); }
-.sgroup > .glabel { font-family: var(--font-display); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.sgroup > .glabel { font-family: var(--font-label); font-weight: 600; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .sgroup.res { border-color: #3b5a9a; } .sgroup.res > .glabel { color: #8fb4ff; }
 .sgroup.score { border-color: color-mix(in srgb, var(--gold) 55%, var(--line)); } .sgroup.score > .glabel { color: var(--gold); }
 .sgroup .row { gap: 4px 14px; }
 .stat { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
-.stat i { font-style: normal; color: var(--muted); font-size: 11px; font-family: var(--font-display); letter-spacing: .05em; text-transform: uppercase; }
-.stat b { font-family: var(--font-display); font-size: 14px; font-variant-numeric: tabular-nums; }
+.stat i { font-style: normal; color: var(--muted); font-size: 12px; font-family: var(--font-label); font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.stat b { font-family: var(--font-label); font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
 .stat small { color: var(--muted); font-size: 12px; }
 .gatebar { display: inline-flex; gap: 3px; }
 .gatebar span { width: 10px; height: 10px; border: 2px solid #050713; background: #3b6fd0; }
@@ -121,8 +122,65 @@ b.v { font-variant-numeric: tabular-nums; }
 .trophylist { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .trophylist li { display: grid; gap: 2px; align-content: start; padding: 7px 9px; background: #0d1229; border: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
 .trophylist li b { color: var(--gold); font-weight: 600; }
-.trophylist li.secret b { color: #b9a6ff; }
-.trophylist .btn { justify-self: start; }
+.tiericon { width: 18px; height: 18px; flex: none; vertical-align: -3px; }
+/* The Trophy room fits its window: the list is cut into pages instead of scrolling */
+#trophies[open] { max-width: min(1080px, calc(100vw - 32px)); height: min(780px, calc(100vh - 32px)); height: min(780px, calc(100dvh - 32px)); overflow: hidden; }
+#trophiesBody { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 18px 14px; }
+#trophiesBody > * { flex: none; }
+.tiers { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 600 13px var(--font-label); }
+.tgrid { flex: 1 1 0 !important; min-height: 48px; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 46%), 1fr)); grid-auto-rows: 48px; align-content: start; gap: 6px; }
+.tgrid button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 3px 9px; text-align: left; cursor: pointer; font: 600 13px/1.2 var(--font-body, inherit); color: var(--fg); background: #0d1229; border: 1px solid var(--line); border-left: 4px solid var(--tier); }
+.tgrid button span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.tgrid button:hover, .tgrid button[aria-pressed="true"] { background: #1a2350; border-color: var(--tier); }
+.tshow { min-height: 118px; padding: 8px 12px; display: grid; gap: 3px; align-content: start; font-size: 14px; background: #0d1229; border: 2px solid var(--tier, var(--line)); }
+.reward { color: var(--gold); font-weight: 600; }
+.tshow > b { font-size: 16px; color: var(--tier); }
+@media (max-width: 640px) { #trophiesBody { gap: 7px; padding: 8px 12px 10px; } .trules { display: none; } .tiers { gap: 2px 10px; font-size: 12px; } .tiers .tn { display: none; } #trophiesBody [data-tview] .hn { display: none; } .tshow { min-height: 168px; } }
+/* The fanfare: achievements take over the whole screen */
+html:has(#fanfare[open]), html:has(#trophies[open]) { overflow: hidden; }   /* no page scrollbar beside them */
+#fanfare { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; border: 0; outline: 0; overflow: hidden; background: #12082e; }
+#fanfare::backdrop { background: #12082e; }
+#fanfare .dlgsound { z-index: 5; background: rgba(16, 22, 47, .8); }
+.ffrays { position: absolute; left: 50%; top: 45%; width: 260vmax; height: 260vmax; margin: -130vmax 0 0 -130vmax; opacity: .5; background: repeating-conic-gradient(var(--ray, #c8393a) 0deg 9deg, transparent 9deg 18deg); animation: ffspin 50s linear infinite; }
+#fanfare::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255, 224, 130, .28), transparent 35%, rgba(6, 4, 20, .75) 85%); pointer-events: none; }
+.ffstage { position: relative; z-index: 2; flex: 1; min-height: 0; overflow: hidden; padding: 8px 16px 48px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: clamp(6px, 1.6vh, 16px); }
+.ffstage.tall { overflow-y: auto; }   /* only when it can't fit: flying letters would flash a scrollbar */
+.ffstage > * { flex: none; }
+#ffcv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; image-rendering: pixelated; }
+.ffintro { font: 400 clamp(28px, 5vw, 62px)/1.1 var(--font-display); color: var(--gold); animation: ffthrob .7s ease-in-out infinite alternate; max-width: 24ch; }
+.fftier { display: flex; align-items: center; gap: 8px; padding: 3px 14px; font: 600 clamp(14px, 1.6vw, 18px) var(--font-label); color: var(--tier); background: rgba(5, 7, 19, .8); border: 2px solid var(--tier); }
+.ffcup { width: clamp(60px, 12vh, 120px); height: auto; image-rendering: pixelated; animation: ffcup 1.1s ease-in-out infinite alternate; }
+#fanfare .ffname { width: 100%; font: 400 60px/.92 var(--font-display); letter-spacing: 0; text-transform: none; text-shadow: .035em .035em 0 #050713, .07em .07em 0 #050713; }
+.ffname .w { display: inline-block; white-space: nowrap; }
+.ffname .l { display: inline-block; animation: ffslam .45s cubic-bezier(.2, 1.6, .4, 1) both, ffbob .9s 1.2s ease-in-out infinite alternate; }
+.fffacts { display: grid; gap: clamp(6px, 1.2vh, 12px); max-width: min(900px, 100%); padding: 8px 20px 10px; background: rgba(5, 7, 19, .84); font-size: clamp(17px, 2.2vw, 25px); font-weight: 600; line-height: 1.25; }
+.fffacts small { display: block; font: 600 clamp(12px, 1.3vw, 14px)/1.4 var(--font-label); color: #aab4de; }
+.fffacts .note { font-size: .7em; font-weight: 400; color: #cbb9ff; }
+.ffprize { display: grid; justify-items: center; gap: 6px; font-size: 1.15em; color: var(--gold); }
+.ffprize > .claim, .ffprize > .real { grid-area: 1 / 1; align-self: center; }   /* the absurd sum, then the real reward in its place */
+.ffprize b { font-variant-numeric: tabular-nums; }
+.ffprize b.zero { display: inline-block; color: var(--accent-light); animation: ffthud .5s ease-out both; }
+.ffprize .real, .ffprize.on .claim { visibility: hidden; }
+.ffprize.on .real { visibility: visible; animation: ffthud .5s ease-out both; }
+.ffprize .seal { min-height: 1.6em; font-size: .85em; }
+.ffstamp { display: inline-block; margin-left: 12px; padding: 1px 10px; border: 3px double #ff5a5a; color: #ff7a6e; background: rgba(5, 7, 19, .6); font: 400 1em/1.2 var(--font-display); transform: rotate(-7deg); animation: ffstamp .35s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes ffstamp { from { transform: rotate(20deg) scale(5); opacity: 0; } to { transform: rotate(-7deg); } }
+.ffbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; z-index: 4; }
+.ffticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; height: 34px; overflow: hidden; white-space: nowrap; background: var(--gold); color: #10162f; font: 700 15px/34px var(--font-label); }
+.ffticker span { display: inline-block; padding-left: 100vw; animation: fftick 26s linear infinite; }
+.ffshake { animation: ffshake .5s linear; }
+@keyframes ffspin { to { transform: rotate(360deg); } }
+@keyframes ffthrob { to { transform: scale(1.06); } }
+@keyframes ffcup { from { transform: translateY(5px) rotate(-7deg); } to { transform: translateY(-7px) rotate(7deg); } }
+@keyframes ffslam { from { transform: translateY(-60vh) scale(3) rotate(40deg); opacity: 0; } to { transform: none; } }
+@keyframes ffbob { to { transform: translateY(-.07em) rotate(2deg); } }
+@keyframes ffthud { from { transform: scale(3.5); } 60% { transform: scale(.8); } to { transform: none; } }
+@keyframes fftick { to { transform: translateX(-100%); } }
+@keyframes ffshake { 0%, 100% { transform: none; } 15% { transform: translate(-12px, 8px); } 30% { transform: translate(11px, -9px); } 45% { transform: translate(-9px, -6px); } 60% { transform: translate(7px, 6px); } 80% { transform: translate(-4px, 3px); } }
+@media (max-width: 640px) { .ffstage { padding-bottom: 124px; } }   /* room for the heralds under the buttons */
+#fanfare .snug .ffcup { display: none; }
+#fanfare .snug .fffacts { font-size: 16px; }
+@media (prefers-reduced-motion: reduce) { .ffticker span { padding-left: 14px; } }
 [data-tview][aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
 .dec details { font-size: 14px; }
 .dec details > .muted, .dec details > div { display: block; margin-bottom: 4px; }
@@ -130,14 +188,14 @@ b.v { font-variant-numeric: tabular-nums; }
 .slots { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
 .slots i { width: 18px; height: 14px; border: 2px dashed var(--line); } .slots i.on { border: 2px solid var(--gold); background: var(--gold); }
 .kinds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.kinds button { padding: 7px 4px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-display); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+.kinds button { padding: 7px 4px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-label); font-weight: 600; font-size: 12px; text-transform: uppercase; color: var(--muted); }
 .kinds button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); background: #1d2756; }
 .under { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 12px; align-items: start; }
 .under > .wide { grid-column: 1 / -1; }
 @media (max-width: 760px) { .under { grid-template-columns: 1fr; } }
 /* The turn: five steps, one at a time */
 .steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
-.steps button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-display); font-size: 10px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); position: relative; }
+.steps button { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-label); font-weight: 600; font-size: 11.5px; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); position: relative; }
 .steps button b { font-size: 15px; color: var(--fg); font-weight: 400; }
 .steps button[aria-current="step"] { border-color: var(--gold); color: var(--gold); background: #1d2756; }
 .steps button.done b::after { content: " ✓"; color: var(--good); font-size: 11px; }
@@ -181,10 +239,10 @@ b.v { font-variant-numeric: tabular-nums; }
 #map.grab { cursor: grabbing; }
 .screen.mapscreen::after { display: none; }
 .zoomctl { position: absolute; top: 8px; right: 8px; display: grid; gap: 4px; }
-.zoomctl button { width: 34px; height: 30px; font-family: var(--font-display); font-size: 15px; background: rgba(16, 22, 47, .88); border: 2px solid var(--line); color: var(--fg); }
+.zoomctl button { width: 34px; height: 30px; font-family: var(--font-label); font-weight: 600; font-size: 15px; background: rgba(16, 22, 47, .88); border: 2px solid var(--line); color: var(--fg); }
 .zoomctl button:hover { border-color: var(--gold); }
 .zoomctl button.fit { font-size: 9px; }
-.zoomctl output { font-family: var(--font-display); font-size: 10px; text-align: center; color: var(--muted); background: rgba(16, 22, 47, .88); padding: 2px 0; }
+.zoomctl output { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; text-align: center; color: var(--muted); background: rgba(16, 22, 47, .88); padding: 2px 0; }
 .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
 .hint { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .hint b { color: var(--gold); font-weight: 600; }
@@ -206,7 +264,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Blue, so keyboard focus never looks like a gold selection border */
 button:focus-visible, select:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 2px; }
 .btn {
-  font-family: var(--font-display); font-size: 12px; letter-spacing: .05em; text-transform: uppercase;
+  font-family: var(--font-label); font-weight: 600; font-size: 13px; letter-spacing: .05em; text-transform: uppercase;
   padding: 8px 12px; border: 2px solid #050713; background: var(--panel-2); color: var(--fg);
   box-shadow: inset -3px -3px 0 rgba(0,0,0,.35), inset 3px 3px 0 rgba(255,255,255,.08);
 }
@@ -219,17 +277,17 @@ a.btn { display: inline-block; text-decoration: none; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 .btn.big { width: 100%; padding: 12px; font-size: 14px; }
 .seg { display: inline-flex; border: 2px solid #050713; flex-wrap: wrap; }
-.seg button { padding: 6px 9px; background: var(--panel); border: 0; font-family: var(--font-display); font-size: 11px; }
+.seg button { padding: 6px 9px; background: var(--panel); border: 0; font-family: var(--font-label); font-weight: 600; font-size: 12px; }
 .seg button + button { border-left: 2px solid #050713; }
 .seg button[aria-pressed="true"] { background: var(--gold); color: #1a1205; }
 .stepper { display: inline-flex; align-items: center; border: 2px solid #050713; background: var(--panel-2); }
-.stepper button { width: 28px; height: 28px; border: 0; background: transparent; font-family: var(--font-display); font-size: 14px; }
+.stepper button { width: 28px; height: 28px; border: 0; background: transparent; font-family: var(--font-label); font-weight: 600; font-size: 14px; }
 .stepper button:hover { background: #22306a; }
-.stepper output { min-width: 28px; text-align: center; font-family: var(--font-display); font-variant-numeric: tabular-nums; }
+.stepper output { min-width: 28px; text-align: center; font-family: var(--font-label); font-weight: 600; font-variant-numeric: tabular-nums; }
 select { font: inherit; font-size: 13px; color: var(--fg); background: var(--panel-2); border: 2px solid #050713; padding: 5px 6px; }
 
 .swatch { width: 12px; height: 12px; border: 2px solid #050713; flex: none; display: inline-block; }
-.tag { font-family: var(--font-display); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 5px; border: 1px solid var(--line); color: var(--muted); }
+.tag { font-family: var(--font-label); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 2px 5px; border: 1px solid var(--line); color: var(--muted); }
 .tag.you { color: var(--gold); border-color: var(--gold); }
 .decree { border-left: 4px solid var(--gold); padding-left: 10px; display: grid; gap: 3px; }
 .decree b { font-weight: 600; }
@@ -242,7 +300,7 @@ select { font: inherit; font-size: 13px; color: var(--fg); background: var(--pan
 .fleetbtn small { color: var(--muted); font-size: 12px; }
 .mapwrap { position: relative; }
 .zoomlevels { position: absolute; left: 8px; bottom: 8px; display: flex; border: 1px solid var(--line); background: rgba(9, 13, 32, .85); }
-.zoomlevels button { border: 0; background: transparent; padding: 5px 9px; font-family: var(--font-display); font-size: 10px; color: var(--muted); }
+.zoomlevels button { border: 0; background: transparent; padding: 5px 9px; font-family: var(--font-label); font-weight: 600; font-size: 11.5px; color: var(--muted); }
 .zoomlevels button[aria-pressed="true"] { background: var(--panel-2); color: var(--gold); }
 .zoomlevels button:hover { color: var(--fg); }
 @media (max-width: 700px) { .zoomlevels { position: static; margin-top: 6px; } .zoomlevels button { flex: 1; } }   /* on a phone they would cover the map */
@@ -254,7 +312,7 @@ select { font: inherit; font-size: 13px; color: var(--fg); background: var(--pan
 .icons img { image-rendering: pixelated; height: 16px; }
 .icons img.lost { opacity: .25; filter: grayscale(1); }
 .formation { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-.colhead { font-family: var(--font-display); font-size: 9px; letter-spacing: .08em; color: var(--muted); text-align: center; text-transform: uppercase; }
+.colhead { font-family: var(--font-label); font-weight: 600; font-size: 11px; letter-spacing: .08em; color: var(--muted); text-align: center; text-transform: uppercase; }
 .cell { height: 64px; display: grid; place-items: center; align-content: center; gap: 1px; font-size: 10px; color: var(--muted); min-width: 0;
   background: repeating-linear-gradient(45deg, #0d1229 0 6px, #0f152f 6px 12px); border: 2px dashed var(--line); }
 .cell.filled { background: #141c3e; border-style: solid; color: var(--fg); }
@@ -270,24 +328,24 @@ select { font: inherit; font-size: 13px; color: var(--fg); background: var(--pan
 .hullbtn.off:hover { border-color: transparent; }
 .hullbtn .score { font-size: 10px; line-height: 1.25; color: var(--muted); }
 .hullbtn .score b { color: var(--fg); }
-.hullbtn .cost { font-family: var(--font-display); font-size: 9px; color: var(--gold); }
+.hullbtn .cost { font-family: var(--font-label); font-weight: 600; font-size: 11px; color: var(--gold); }
 .hullbtn.unique { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 30%, var(--panel-2)), var(--panel-2)); }
 
 /* Orders and houses */
 ol.orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 ol.orders li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; font-size: 13px; padding: 6px 8px; background: var(--panel-2); }
-ol.orders li .n { font-family: var(--font-display); color: var(--gold); }
+ol.orders li .n { font-family: var(--font-label); font-weight: 600; color: var(--gold); }
 ol.orders li.empty { background: transparent; border: 2px dashed var(--line); color: var(--muted); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
 th, td { padding: 4px 5px; border-bottom: 1px solid var(--line); text-align: right; }
 th:first-child, td:first-child { text-align: left; }
-thead th { font-family: var(--font-display); font-size: 9px; letter-spacing: .06em; color: var(--muted); font-weight: 400; }
+thead th { font-family: var(--font-label); font-weight: 600; font-size: 11px; letter-spacing: .06em; color: var(--muted); }
 td .who { display: inline-flex; align-items: center; gap: 6px; }
 .gift { display: grid; gap: 6px; padding: 8px; background: #0d1229; border: 1px solid var(--line); }
 .objective { display: grid; gap: 4px; padding: 8px; background: #0d1229; border: 1px dashed var(--gold); font-size: 13px; }
 .meter { height: 8px; border: 2px solid #050713; background: #0b1024; position: relative; }
 .meter i { position: absolute; inset: 0 auto 0 0; background: var(--gold); }
-details summary { cursor: pointer; font-family: var(--font-display); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+details summary { cursor: pointer; font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 details[open] summary { margin-bottom: 6px; }
 ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 14px; }
 ol.plain-ol { margin: 4px 0; padding-left: 22px; display: grid; gap: 2px; font-size: 14px; }
@@ -299,7 +357,7 @@ dialog { overflow-x: hidden; background: var(--panel); color: var(--fg); border:
 dialog::backdrop { background: rgba(4, 6, 16, .78); }
 .dlg { padding: 18px; display: grid; gap: 14px; min-width: 0; }
 .dlg > * { min-width: 0; }
-.dlg h2 { font-size: 18px; }
+.dlg h2 { font-size: 27px; }
 .dlg { font-size: 15px; }
 .houses { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
 @media (max-width: 640px) { .houses { grid-template-columns: 1fr 1fr; } .housepick { padding: 8px; } }
@@ -340,7 +398,7 @@ dialog::backdrop { background: rgba(4, 6, 16, .78); }
 .bcard .vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 .bcard .vs > div:last-child { text-align: right; justify-items: end; }
 .bcard .vs > div { display: grid; gap: 3px; }
-.outcome { font-family: var(--font-display); font-size: 12px; }
+.outcome { font-family: var(--font-label); font-weight: 600; font-size: 13px; }
 .outcome.win { color: var(--good); } .outcome.loss { color: var(--bad); }
 .replay { display: grid; gap: 6px; }
 .replay[hidden] { display: none; }
@@ -361,7 +419,7 @@ footer { color: var(--muted); font-size: 12px; }
 .events li.envoy { border-left-color: var(--gold); }
 .events li.toll, .events li.gift { border-left-color: #6f80b8; }
 .events li.care { border-left-color: #b9a6ff; }
-.events li b { font-family: var(--font-display); font-size: 10px; color: var(--muted); font-weight: 400; margin-right: 6px; }
+.events li b { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; color: var(--muted); margin-right: 6px; }
 .standing { display: grid; gap: 6px; }
 .standing .row b { font-size: 13px; min-width: 92px; }
 .tag.away { color: #b9a6ff; border-color: #b9a6ff; }
@@ -376,17 +434,17 @@ footer { color: var(--muted); font-size: 12px; }
 .reply { padding: 8px 10px; border-left: 4px solid var(--gold); background: #141a36; font-size: 13px; }
 .reply.ok { border-left-color: var(--good); } .reply.no { border-left-color: var(--bad); }
 ul.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 12px; }
-ul.notes li span { font-family: var(--font-display); font-size: 10px; margin-right: 6px; }
+ul.notes li span { font-family: var(--font-label); font-weight: 600; font-size: 11.5px; margin-right: 6px; }
 ul.notes li .p { color: var(--good); } ul.notes li .n { color: var(--bad); }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
-.stat .inc { font-family: var(--font-display); font-size: 11px; color: var(--good); }
+.stat .inc { font-family: var(--font-label); font-weight: 600; font-size: 12px; color: var(--good); }
 .stat .inc.zero { color: var(--muted); }
 .stat .inc.neg { color: var(--bad); }
 .stat b.neg { color: var(--bad); }
 .income table { font-size: 14px; }
 .income td.amt { text-align: right; font-variant-numeric: tabular-nums; }
 .substeps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-.substeps button { padding: 7px 6px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-display); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.substeps button { padding: 7px 6px; background: var(--panel-2); border: 2px solid transparent; font-family: var(--font-label); font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .substeps button[aria-pressed="true"] { border-color: var(--gold); color: var(--fg); background: #1d2756; }
 .substeps button .ok { color: var(--good); }
 .mvrow { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 8px; align-items: center; background: var(--panel-2); border: 2px solid transparent; padding: 7px 9px; }
@@ -530,6 +588,7 @@ dialog[open] { display: flex; flex-direction: column; }
 <dialog id="msgs" aria-labelledby="h-msgs"><div class="dlg" id="msgsBody"></div></dialog>
 <dialog id="hist" aria-labelledby="h-hist"><div class="dlg" id="histBody"></div></dialog>
 <dialog id="trophies" aria-labelledby="h-trophies"><div class="dlg" id="trophiesBody"></div></dialog>
+<dialog id="fanfare" aria-labelledby="h-fanfare"><div class="ffrays"></div><div class="ffstage" id="ffStage"></div><canvas id="ffcv" aria-hidden="true"></canvas><div class="ffticker" aria-hidden="true"><span id="ffTicker"></span></div></dialog>
 <dialog id="houses" aria-labelledby="h-houses"><div class="dlg" id="housesBody"></div></dialog>
 <dialog id="how" aria-labelledby="h-how"><div class="dlg">
   <h2 id="h-how">How to play</h2>
@@ -584,7 +643,7 @@ dialog[open] { display: flex; flex-direction: column; }
     <li><b>The map:</b> each house has a home and two inner worlds behind it that nobody else can ever take, and two frontier systems. The Crown, the ring around the Concord, is for whoever can hold it.</li>
     <li><b>Moving far:</b> one order moves a fleet one step for free, or two steps for 1 fuel. Passing through a rival's system costs 2 more, paid to it, unless you have a non-aggression treaty. A hostile fleet that stays there stops you, and you fight.</li>
     <li><b>Gate warp:</b> from the station of any lit gate to any other lit gate, for 5 fuel. Research lowers it to 4, 3, and then 2. Dark and sealed gates can't be used.</li>
-    <li><b>Asteroid fields:</b> each of the seven gates between regions has one, with 3 loads of 6 credits or 4 fuel. A fleet that ends the round there can use an order to harvest a load, unless a hostile fleet is there too. One time in four, the rocks destroy its smallest ship.</li>
+    <li><b>Asteroid fields:</b> a fleet that ends the round at one can use an order to harvest a load. You have two of your own, at the inner worlds behind your home: 3 loads of 4 credits, and 3 loads of 3 fuel. They are safe, and no rival can reach them. Each of the seven gates between regions has a richer one, with 3 loads of 6 credits or 4 fuel, but one time in four the rocks destroy the fleet's smallest ship, and you can't harvest beside a hostile fleet.</li>
     <li><b>Pirates:</b> from round 4 they often lurk at a gate, shown by a black flag. They strike one fleet of a leading house there or beside it, and take its largest ship (one costing 5). Three or more ships costing 3 or less drive them off, and the Concord pays 4 credits. The lower half of the table is never attacked.</li>
     <li><b>Blockades:</b> a rival fleet left alone at a home halves what that house's systems pay, until it leaves or is beaten.</li>
     <li><b>Large realms:</b> from the 8th paying system on, each costs 1 credit a round, and systems beyond the 8th earn half the prestige.</li>
@@ -1213,7 +1272,9 @@ const RULES = {
   // earns each round, and can leave by paying `free` credits. If a rival takes a vassal's system, it may leave free for `lapse` rounds.
   FEALTY: { from: 5, ratio: 0.65, max: 2, income: 0.25, share: 0.25, free: 10, lapse: 3 },
   SPREAD: 3,           // research is 1 credit cheaper for each rival that already has a step, up to this
-  HARVEST: { loads: 3, credits: 6, fuel: 4, risk: 0.25 }, // asteroid fields: loads each, what one brings, and the chance of losing a ship
+  // asteroid fields: loads each, what one brings, and the chance of losing a ship. home: the belts at each house's own two
+  // inner worlds, which pay less but are safe
+  HARVEST: { loads: 3, credits: 6, fuel: 4, risk: 0.25, home: { credits: 4, fuel: 3, risk: 0 } },
   // pirates: the first round, how often they come, which ships they want (cost at least `large`), and the escorts
   // (ships costing at most `small`) that drive them off for a `bounty`
   PIRATES: { from: 4, chance: 0.7, large: 5, small: 3, escorts: 3, bounty: 4 },
@@ -1245,9 +1306,9 @@ const RULES = {
 // Kept moderate on purpose: in balance tests the extremes (a very generous, honest, peaceful house) decided games on their own.
 // care: how much computer houses give to failing gates, by the number of gates already dark. war: how keen they are on a rival's
 // systems (more is pickier); far: the same, for a target several moves away.
-// research: credits they keep back when starting a project. harvest: how much an asteroid field draws a fleet.
+// research: credits they keep back when starting a project. harvest, belt: how much an asteroid field at a gate, and a belt at home, draw a fleet.
 // sway: how good a system must look before they court it (more is pickier).
-const AI = { care: [0.95, 0.95, 1, 1.12, 1.5], war: 8, far: 7.5, sabotage: 0.8, allies: 0.8, research: 4, harvest: 3, sway: 0.8 };
+const AI = { care: [0.95, 0.95, 1, 1.12, 1.5], war: 8, far: 7.5, sabotage: 0.8, allies: 0.8, research: 4, harvest: 3, belt: 0, sway: 0.8 };
 const STRAT = {
   varkas:   { aggr: 0.7, gen: 0.42, honest: 0.62 },
   solenne:  { aggr: 0.45, gen: 0.57, honest: 0.78 },
@@ -2479,12 +2540,14 @@ function makeMap(seed, keys) {
   const add = (cluster, pos, yields, more) => { const s = { id: systems.length, name: names.pop(), cluster, owner: null, since: 0, ...pos, yields, ...more }; systems.push(s); return s.id; };
   const link = (a, b) => lanes.push({ id: lanes.length, a, b, gate: false });
   const FIND = [{ res: 'credits', amt: 6 }, { res: 'fuel', amt: 4 }, { res: 'influence', amt: 3 }];
+  // every house has two asteroid belts of its own, one of credits and one of fuel, where no rival can reach them
+  const belt = res => here => here ? { field: { res, left: RULES.HARVEST.loads, home: true } } : {}, ore = belt('credits'), ice = belt('fuel');
   const left = [], right = [], crown = [];
   for (let c = 0; c < 7; c++) {
     const here = keys.includes(HOUSE_KEYS[c]), safe = here ? { safe: HOUSE_KEYS[c] } : {}, finds = shuffle(FIND.slice(), r);
     const home = add(c, at(c, 0, 0.8), here ? { c: 4, f: 1, i: 1 } : { c: 2, f: 1, i: 0 }, { homeOf: c, ...safe });
-    const w1 = add(c, at(c, -0.13, 1), { c: 1, f: 1, i: 0 }, { inner: true, find: finds[0], ...safe });
-    const w2 = add(c, at(c, 0.13, 1), { c: 2, f: 0, i: 0 }, { inner: true, find: finds[1], ...safe });
+    const w1 = add(c, at(c, -0.13, 1), { c: 1, f: 1, i: 0 }, { inner: true, find: finds[0], ...ore(here), ...safe });
+    const w2 = add(c, at(c, 0.13, 1), { c: 2, f: 0, i: 0 }, { inner: true, find: finds[1], ...ice(here), ...safe });
     const y = () => ({ c: 1 + Math.floor(r() * 2), f: r() < 0.4 ? 1 : 0, i: r() < 0.25 ? 1 : 0 });
     left[c] = add(c, at(c, -0.27, 0.68), y()); right[c] = add(c, at(c, 0.27, 0.68), y());
     for (const x of [w1, w2, left[c], right[c]]) link(home, x);
@@ -2706,10 +2769,10 @@ function withinInfluence(g, h, o) {
   if (o.motion) { o.motion.inf = Math.min(o.motion.inf, left); if (o.motion.inf < 1) o.motion = null; }
   return o;
 }
-// Fleets that stay at an asteroid field work it, when orders are left
+// Fleets that end the round at an asteroid field work it, when orders are left
 function addHarvests(g, h, actions, left) {
-  const gone = movingFleets({ actions });
-  for (const f of g.fleets) if (left > 0 && f.house === h && !gone.has(f.id) && squads(f) > 1 && !harvestWhy(g, h, f.sys) && !hostilePts(g, h, f.sys) && !actions.some(a => a.type === 'harvest' && g.fleets.find(x => x.id === a.fleet).sys === f.sys)) { actions.push({ type: 'harvest', fleet: f.id }); left--; }
+  const to = f => { const m = actions.find(a => a.type === 'move' && a.fleet === f.id); return m ? m.to : f.sys; };
+  for (const f of g.fleets) if (left > 0 && f.house === h && squads(f) > 1 && !harvestWhy(g, h, to(f)) && !hostilePts(g, h, to(f)) && !actions.some(a => a.type === 'harvest' && to(g.fleets.find(x => x.id === a.fleet)) === to(f))) { actions.push({ type: 'harvest', fleet: f.id }); left--; }
 }
 function aiOrders(g, h) {
   const r = rngFor(g, 'ai' + h), me = g.houses[h], st = STRAT[h];
@@ -2768,7 +2831,7 @@ function aiOrders(g, h) {
         + (hasClaim(g, h, s.owner) || s.prev === h ? 1 : me.mandate <= 4 ? -3 : -1.2) // wars without a claim cost mandate
         - (!s.safe && outmatched(g, h, s.owner) ? 3 : 0) - AI.war - AI.allies * alliesOf(g, s.owner).filter(b => b !== h).length;
       if (s.owner && s.owner !== h && !s.safe && isHostile(s.owner) && squads(f) < militiaNeed(g, s.owner)) sc = -2;
-      if (s.field && s.field.left && learnOn(g, 'gates')) sc += AI.harvest;
+      if (s.field && s.field.left && learnOn(g, 'gates') && !taken.has(n)) sc += s.field.home ? AI.belt : AI.harvest;
       if (pirateThreat(g, f, n) === 'exposed') sc -= 2.5;
       sc -= 0.8 * mv.toll;
       sc += r() * 1.5;
@@ -3684,14 +3747,17 @@ function aiResearch(g, h, credits, r) {
 
 // ---------- Asteroid harvesting ----------
 // Each gate between two neighbouring regions has an asteroid field at its station, with a few loads of credits or fuel
-// (system.field: { res, left }). A harvest order ({ type: 'harvest', fleet }) works the field where the fleet ends the round,
-// if no hostile fleet is there. Every harvest risks the fleet's smallest ship.
+// (system.field: { res, left, home }). Every house also has two smaller, safe ones of its own (home: true), at the inner
+// worlds behind its home that no rival can reach. A harvest order ({ type: 'harvest', fleet }) works the field where the fleet ends the round,
+// if no hostile fleet is there. A harvest at a gate risks the fleet's smallest ship.
 function harvestWhy(g, h, sid) {
   const s = g.systems[sid];
   if (!learnOn(g, 'gates')) return 'harvesting starts in round ' + LEARN.gates + ' of this learning game';
   return !s || !s.field ? 'there is no asteroid field there' : s.field.left < 1 ? 'that asteroid field is empty' : null;
 }
-const harvestLoad = (g, h, s) => RULES.HARVEST[s.field.res] + (hasTech(g, h, 'home', 1) ? 2 : 0);
+const fieldRules = s => s.field.home ? RULES.HARVEST.home : RULES.HARVEST;
+const harvestRisk = s => fieldRules(s).risk;
+const harvestLoad = (g, h, s) => fieldRules(s)[s.field.res] + (hasTech(g, h, 'home', 1) ? 2 : 0);
 function runHarvests(g, orders, say, count) {
   const jobs = shuffle(houseKeys(g).flatMap(h => orders[h].actions.filter(a => a.type === 'harvest').map(a => ({ h, a }))), rngFor(g, 'harvest'));
   for (const { h, a } of jobs) {
@@ -3701,11 +3767,11 @@ function runHarvests(g, orders, say, count) {
     if (why) { say(f.name + ' harvested nothing: ' + why + '.', [h], 'warn', s.id); continue; }
     if (g.fleets.some(x => x.sys === s.id && squads(x) > 0 && hostile(g, h, x.house))) { say(f.name + ' could not harvest at ' + s.name + ': a hostile fleet is there.', [h], 'warn', s.id); continue; }
     const n = harvestLoad(g, h, s), res = s.field.res;
-    s.field.left--; g.houses[h][res] += n; count(h, 'harvests');
+    s.field.left--; g.houses[h][res] += n; count(h, 'harvests'); if (s.field.home) count(h, 'homeHarvests');
     let text = hname(h) + ' harvests ' + n + ' ' + res + ' from the asteroids at ' + s.name + ' (' + (s.field.left ? s.field.left + ' load' + (s.field.left > 1 ? 's' : '') + ' left' : 'the field is now empty') + ').';
-    if (rngFor(g, 'rocks' + f.id)() < RULES.HARVEST.risk) {
+    if (rngFor(g, 'rocks' + f.id)() < harvestRisk(s)) {
       const i = f.grid.map((k, j) => [k, j]).filter(x => x[0]).sort((p, q) => HULLS[p[0]].cost - HULLS[q[0]].cost)[0][1];
-      text += ' The rocks claim a ' + HULLS[f.grid[i]].name.toLowerCase() + '.'; f.grid[i] = null; count(h, 'shipsLost');
+      text += ' The rocks claim a ' + HULLS[f.grid[i]].name.toLowerCase() + '.'; f.grid[i] = null; count(h, 'shipsLost'); count(h, 'rocks');
     }
     say(text, 'sys', 'harvest', s.id);
   }
@@ -3754,6 +3820,119 @@ function runPirates(g, say, count) {
   say('Pirates strike ' + hname(h) + "'s " + f.name + ' at ' + s.name + ', take a ' + HULLS[hull].name.toLowerCase() + ', and vanish.', 'all', 'pirate', s.id);
   return { house: h, sys: s.id, hull };
 }
+// ==== PRIZES: the rewards and tiers of the achievements. engine/build.js puts this file in the GAME block, just before goals.js. ====
+// Every achievement has a reward of its own. The page shows it as "Reward: ...", and adds the full stop. None of them does anything.
+// Ladders have one reward for each step, in the same order as LADDERS in goals.js; feats have one each, by id.
+const PRIZES = {
+  wins: ['a rival admiral’s hat, slightly singed', 'the right to say “we meet again” to strangers', 'three hats and nowhere to put them', 'a reputation your mother has asked about', 'your own page in the lighthouse keepers’ handbook', 'a personal thank-you from nobody in insurance', 'a hurricane named after you, and vice versa', 'a species of fern that is afraid of you'],
+  losses: ['character, and quite a lot of it', 'a second helping of character', 'a receipt for the scrap', 'a fruit basket from the salvage guild', 'a loyalty stamp towards your next defeat', 'your own parking space at the wreckyard', 'a lifetime achievement award for shortness of lifetime'],
+  draws: ['half a medal', 'an awkward silence, framed', 'a stalemate you can take home and water'],
+  defended: ['one small sign reading “Keep Off”', 'a garden gnome with battle honours', 'grass that salutes', 'an ornamental hedge with voting rights'],
+  claimed: ['a flag, and the hole it goes in', 'a second flag, sold separately', 'a certificate of having pointed at things', 'a map with “mine” written on it in crayon', 'dividends, payable in gravel', 'one mildly disappointed lunar vicar'],
+  taken: ['keys to a house you already broke into', 'somebody else’s curtains', 'the smug feeling of owning two of everything', 'a paint chart, used in anger', 'a sternly worded atlas', 'the whole left-hand side of the map', 'an apology card signed by the printers'],
+  lost: ['a smaller broom', 'more room in the filing cabinet', 'a scented candle called “Letting Go”', 'one suitcase, sentimental value only', 'postcards from places you used to own', 'inner peace, and outer nothing'],
+  blockades: ['a brass door knocker, unused', 'the neighbours’ newspaper', 'a restraining order in a tasteful frame'],
+  raids: ['a stripy jumper and a sack', 'your tenth robbery free', 'an honorary degree in helping yourself', 'a small but reliable pension, stolen'],
+  treaties: ['a pen that nearly works', 'the sincere affection of a notary', 'a stapler with diplomatic immunity', 'a slot in someone else’s pyramid', 'a paper cut of historic importance', 'a personal apology to the trees'],
+  completed: ['a gold star from somebody’s aunt', 'the unnerving trust of strangers', 'a beige sash', 'everyone’s car keys', 'a stained-glass window of you reading page forty'],
+  betrayals: ['a cloak that swishes on its own', 'an empty contacts list', 'a dagger-shaped trophy, blade first'],
+  betrayed: ['a tissue', 'a matching set of steak knives', 'quills, and a wary little face'],
+  breaches: ['a rubber cheque', 'a tracking number for something that never left', 'a very small violin, on credit'],
+  motions: ['a gavel you may hold but not swing', 'the loud sigh of a stenographer', 'a soapbox, some soap included', 'a sick bag embossed with the Concord seal', 'the undying hatred of the tea trolley'],
+  motionsWon: ['one attentive listener, on loan', 'a pie chart in which you are the pie', 'a tiny council made of socks', 'a slightly larger hand'],
+  decrees: ['a commemorative ballot, already filled in', 'a law against people being right about you', 'a wax seal of you sealing wax'],
+  swayed: ['a visitor’s parking permit', 'four thousand followers, all on one moon', 'a spare room full of planets', 'matching robes in every size'],
+  swayLost: ['a mixtape you will not be able to finish', 'custody of the asteroid at weekends'],
+  swayResisted: ['the last of the good crisps', 'a couples’ mug the size of a continent'],
+  targeted: ['a chair facing the corner', 'one hundred lines, unwritten', 'a mugshot that caught your good side', 'a clause named after you, unkindly'],
+  allied: ['a friendship bracelet in ship-grade steel', 'a hug, with covering fire', 'a comfort blanket the size of a dreadnought'],
+  patron: ['a “World’s Okayest Overlord” mug', 'rent, and also feelings', 'a display cabinet for other people’s crowns'],
+  vassal: ['a lanyard', 'your photo by the coffee machine', 'a staff discount on your own planets'],
+  ambitions: ['a cork board with the red string included', 'the right to say “precisely as I foresaw”'],
+  relief: ['a voucher for one there-there', 'a sixth calamity free'],
+  ultimatums: ['a megaphone with a volume knob nobody has found', 'a thesaurus open at “or else”', 'an ellipsis of real menace…'],
+  techs: ['a lab coat with a suspicious burn', 'a round of applause from a control group', 'a hunchback, on a fixed-term contract', 'a signed waiver from the universe', 'an empty suggestions box'],
+  piratesBeaten: ['one eyepatch, gently used', 'a parrot that knows what it did', 'a one-star review, laminated'],
+  piratesLost: ['a friendly wave from the escaping ship', 'your logo on a pirate’s sail', 'a “Shipyard of the Year” plaque, in pirate'],
+  writs: ['a rubber stamp reading “NO”', 'a velvet rope for a hole in space', 'a staff, a beard, and a good deep voice'],
+  missed: ['a fish, about so big', 'a strongly worded postcard from the fish', 'gills', 'a commemorative carton, semi-skimmed'],
+  repaired: ['a spanner blessed by a passing monk', 'one roll of tape, mostly used', 'a gate that purrs when you walk past', 'an invoice nobody will ever pay', 'a hard hat with a halo', 'a bridge you can shout at goats from', 'a shoulder massage, long overdue'],
+  topRepairs: ['an apple, for the teacher you now resemble', 'the names of the people who did nothing', 'a glue stick, worn down to the plastic', 'four group members’ signatures and no help', 'the whole poster, including the bubble writing'],
+  sabotaged: ['plausible deniability, medium', 'a box of gloves, no questions asked', 'a rehearsed look of surprise', 'every tenth fire half price'],
+  gatesKilled: ['a night light', 'a bat, who respects you', 'the last bulb in the galaxy, broken'],
+  shipsBuilt: ['three screws left over', 'an instruction leaflet in Swedish', 'nine hundred metres of bubble wrap', 'a very large bottle to put them in', 'a sea shanty with your name in the rude verse', 'a sunburnt shipyard', 'gravity of your own, but only a little'],
+  shipsLost: ['a moment’s silence, prorated', 'a pamphlet, in hindsight', 'a safety poster of a cat hanging on', 'a full refund on the seminar biscuits', 'a letter from the Risks, handwritten'],
+  shipsKilled: ['a green bin, wheels included', 'a commendation from empty space', 'glitter, for ever, in everything', 'a dustpan of heroic proportions', 'a jeweller’s bill for eleven planets'],
+  moves: ['a sticker that says “I was very patient”', 'a photograph of a lay-by', 'a shortcut, longer', 'a slightly different view', 'a fidget spinner with warp drive'],
+  far: ['a skinned knee', 'a banister, polished by your own trousers', 'a warning letter from inertia'],
+  warps: ['your stomach, returned by post', 'air miles that expired in transit', 'an unfriending from physics, notarised'],
+  tolls: ['a tiny booth and a tiny hat', 'a jar of other people’s small change', 'three billy goats, on appeal'],
+  harvests: ['a rock', 'a slightly better rock', 'a kitchen worktop of cosmic significance', 'a hard place, to go with it'],
+  homeHarvests: ['a tin pan and an unreasonable beard', 'a compost heap with rings', 'a scenic overlook of a large hole'],
+  rocks: ['a pebble with your ship’s paint on it', 'scissors, too late'],
+  gifts: ['some string, unattached', 'a sleigh with no brakes', 'an envelope that is not what it looks like', 'an envelope that is exactly what it looks like'],
+  giftsGot: ['a thank-you card you will never send', 'a drawer of scented soaps', 'a toaster from every civilisation'],
+  governed: ['a bun', 'a bun with a lion in it', 'a tent that takes nine people to fold', 'a formal grievance from a unicycle'],
+  heavy: ['form 7B, in triplicate', 'a bottle of premium taxed air', 'a form for requesting the form', 'one feeling, less deductions'],
+  light: ['a backwards cap of office', 'something from the back of the national fridge', 'a jar of moths, thriving', 'good vibes, non-transferable'],
+  votesWon: ['a seat on the wagon, no legroom', 'the reins, some assembly required', 'nought per cent finance on your next opinion', 'four wheels and a strong sense of self'],
+  votesLost: ['an “I voted against it” badge', 'a rain check from posterity', 'a dial tone from the ages', 'an echo, on request'],
+  abstained: ['a shrug, cast in bronze', 'a cushion for the fence', 'a fence-shaped dent of your own', 'planning permission for a second fence'],
+  trade: ['a friend with buyer’s remorse', 'a business card with a side door', 'a high five from an invisible hand', 'shares in shares in shares'],
+  spies: ['a glass to hold against the wall', 'a rumour about yourself, flattering', 'an ear, in plaster'],
+  events: ['a sigh, professionally conducted', 'a bucket labelled “matters”', 'a bigger bucket', 'a desk that has seen you cry', 'an eyebrow that no longer goes up', 'the thousand-yard stare of a filing clerk'],
+  luck: ['a rabbit’s foot, rabbit attached', 'a lifetime ban from a casino you own', 'a horseshoe thrown by a comet'],
+  badLuck: ['a black cat that has given up on you', 'a coin with two tails', 'an apology from a professor of probability'],
+  // feats
+  first: 'a certificate, participating', two: 'a second left boot', three: 'the parking brake, handed to you gently', oops2: 'three sad children and a wicked count', mixed: 'a ticket for the log flume of the soul',
+  grab2: 'a coupon that expired during the war', grab3: 'a trolley with one bad wheel', swap: 'a phrasebook and a host family', ouch2: 'a draught excluder shaped like a sausage dog', peaceful: 'a dove that has seen the plans', pacifist: 'a fleet-shaped vase',
+  hermit: 'a cave with excellent light', friends3: 'three separate birthday cakes', friends5: 'five spare keys and a hamster', friends6: 'one verse of everybody holding hands', sys1: 'a bed that folds out into the kitchen', sys5: 'a space cat, unswung',
+  sys8: 'a letterbox with its own letterbox', sys11: 'a ring road', sys15: 'a glue-and-tweezers set for empires', lead1: 'a microphone that squeals', lead5: 'a big round target, tastefully lit', last1: 'a cliff to hang from', last10: 'some inspiring synthesiser music',
+  middle: 'a medal in beige', second: 'a bouquet, caught with a sigh', landslide: 'crumbs, for the others', climb3: 'someone’s spilled drink', fall3: 'a confident little bow', pr20: 'a long lunch', pr30: 'a scrapbook, and a quiet decade', prneg: 'a rear-view mirror', pr50: 'half a cake with half a candle',
+  pr100: 'a third digit, in a velvet box', pr200: 'a pigeon, already in position', pr300: 'a pigeon for the pigeon', pr69: 'a knowing nod from a stranger', pr42: 'a towel, and no further questions', tie: 'half a detention each', hon8: 'a boiled sweet from a handbag', hon10: 'a halo that hums when you are trying to sleep',
+  hon3: 'a splint for the fingers', hon0: 'a houseplant with a lawyer', man8: 'a cold you caught from a baby', man10: 'a national day of slightly forced smiling', man2: 'a pitchfork, delivered point first', man0: 'a float shaped like your resignation', manup: 'a new logo, the same but round',
+  mandown: 'a hot microphone, still warm', siege: 'a parking ticket on your own palace', crown1: 'one careful previous owner', crown3: 'a hat, but pointier', crown5: 'a stiff neck, regally', gate1: 'a gate-shaped fridge magnet', gate3: 'a key ring that needs its own trolley',
+  dark1: 'a match, to look into the fuel tank with', dark4: 'a dog, a hat, and a very warm room', nodark: 'an electricity bill for the ages', relit: 'a feeling of having been silly about the switch', ownmotion: 'a petard, still ticking', unanimous: 'a hug from behind by an ambassador', nobodycares: 'a tumbleweed with voting rights named Rustle',
+  quiet: 'a pin, mid-orbit', loud: 'a complaint from the moon downstairs', comeback: 'your own obituary, with corrections', away: 'four hundred and six unread messages', almost: 'a whiff of plinth', halfway: 'half a victory speech, the dull half',
+  winner: 'a galaxy, sold as seen', runner: 'a silver medal and a silver tongue about it', spoon: 'soup', collapse: 'a torch with no batteries', objective: 'a moustache to twirl', noobjective: 'a metaphor, slightly used',
+  four: 'four black ties and a buffet', oops3: 'a stopwatch, stopped', perfect: 'a chamois leather and a smug silence', pyrrhic: 'a victory parade of one', massacre: 'a yellow “Caution: Wet Nebula” sign', driveway: 'gravel with a story to tell',
+  grab4: 'a “Closing Down” banner in someone else’s colours', ouch3: 'a doormat reading “Oh, Go On Then”', claim2: 'two flagpoles and a sore thumb', claim3: 'a loyalty card with one stamp to go', sys20: 'a blank bit of paper marked “more map”', crown7: 'a fence with exceptional views',
+  gate5: 'a cameo in your own title', gate7: 'a turnstile that plays your anthem', pr75: 'three quarters of a handshake', pr150: 'a rope to stand on the other side of', pr250: 'a slight lean to the right', pr400: 'a cease and desist from the concept of fame', pr40: 'an abacus on fire',
+  pr13: 'a ladder to walk under', pr77: 'two sevens, never worn', pr99: 'a list, and none of them is a whale', pr101: 'a reading list nobody will read', pr111: 'three candles, no cake', pr123: 'the alphabet, on loan', pr222: 'a pond with excellent posture',
+  climb4: 'lift music, for the rest of the day', rags: 'a throne with gutter marks', riches: 'wings, melted, and form 12C', second1: 'top notes of bergamot and defeat', tielead: 'one crown, sawn in half', landslide50: 'a landscape painting of your rivals',
+  seal2: 'two dinners at the same restaurant', seal3: 'a little bell and four minutes each', kept2: 'a punchline, honoured in full', betray2: 'a time-and-motion study of your knife', mixedmsg: 'a card that says “Sorry” on one side only', inkwet: 'a blotter, and somebody’s sofa',
+  wonderful: 'a small choir that follows you to the bathroom', crimepays: 'a swag bag with a designer label', nicelast: 'a warm handshake and a cold dinner', lovedlast: 'soup in a flask, and a scarf', hatedlead: 'a tomato, at speed', groupa: 'a gold star, to be shared seven ways', nobatteries: 'a drawer full of the wrong size',
+  loud8: 'ticket number 847', lane4: 'a tree with one enormous branch', lanes3: 'a floppy velvet hat', shelf10: 'a shelf, and four of its five screws', shelf30: 'a spirit level that disagrees with you', shelf60: 'tides, in the trophy room', credits: 'a scene after the credits in which nothing happens',
+  thrash: 'an empty stadium and a lap of honour', photo: 'a nostril, captured for history', clean: 'an oddly clear conscience', villain: 'a quill, a cat, and the last word', couch: 'a cushion with your likeness in it', smallwin: 'a hat with an upstairs',
+  varkas3: 'a stick, splintered', solenne3: 'a sticker album with no gaps', meridian3: 'a hundredweight of somebody’s regrets', kestrel3: 'a complimentary crowbar', nyx3: 'the negatives', ashgrove3: 'a treehouse with a throne room', synod3: 'sunglasses for the congregation',
+  varkas1: 'a brick, gift-wrapped', varkas2: 'a brick with a little face on it', solenne1: 'a doorbell nobody is good enough to ring', solenne2: 'a fainting couch, reinforced', meridian1: 'a hostile lunch', meridian2: 'an invoice for reading this', kestrel1: 'your own wallet back', kestrel2: 'a footnote, disputed',
+  nyx1: 'a folder with your name on it, about you', nyx2: 'an alibi for being nice', ashgrove1: 'a tortoise with a cannon', ashgrove2: 'tomatoes of unusual size', synod1: 'a pamphlet, lightly smoking', synod2: 'a holiness meter, pinned at the top',
+  broke: 'a moth, and its best wishes', rich25: 'inflatable armbands', rich50: 'a hoard to sleep on, lumpy', rich90: 'pockets in your shroud', empty: 'the smell of an oily rag', fuel15: 'a sign with a crossed-out match', fuel35: 'a very wide personal space', inf15: 'a guy', inf35: 'a long coat and a doorway to stand in',
+  pauper: 'three coins, one of them chocolate', nofleet: 'an admiral with nothing on', bigfleet: 'an omelette, potentially', fleets5: 'a cat, looking straight at you, knocking a cruiser off the table', idle: 'a nap with full honours', corvettes: 'a fly swatter, for the critics', cruisers: 'a completely normal-sized trophy',
+  variety: 'a selection box with the toffee missing', spree: 'a receipt as long as a runway', tourist: 'a napkin full of vol-au-vents', doubleagent: 'a coin that lands on its edge', freeride: 'the clean hands of the useless', bignote: 'a waiter’s undying loyalty',
+  rich150: 'a third, smaller vault for the key', fuel60: 'a crater, booked in advance', inf60: 'soup of the day, for ever', balanced: 'an accountant weeping with joy', oneship: 'a promotion to admiral, captain, and cook', baskets2: 'a hen with tenure', fleets7: 'a day of rest, armed',
+  signature: 'an autograph in hull plating', frigates: 'a shrug from a naval architect', destroyers: 'an overdraft with torpedo tubes', carriers: 'an airport lounge, without the airport', warp2: 'yesterday, but sideways', santa2: 'an elf with loose lips', flowers: 'a wreath that says “Congratulations”', minority: 'a party hat, and no party',
+  consolations: ['warm fuzzies', 'the appreciation of a subset of your peers', 'total consciousness, on your deathbed', 'a nod', 'a comfortable chair, for up to an hour', 'one unexploded ship', 'a straight face, hardly used', 'the moral high ground, unfurnished', 'a very short speech by somebody else', 'a bookmark',
+    'a clipboard', 'a wise look, on approval', 'the lid of the good pen', 'a slightly fuller bladder', 'a ship that answers to “Biscuit”', 'the minutes of a meeting that never needed to happen', 'an audience of one mirror', 'a sofa cushion, thoroughly searched', 'a fortnight', 'a portrait of you admiring a portrait',
+    'an even bigger hat', 'some service-station flowers', 'a predecessor-shaped scapegoat', 'a star you can’t find again', 'an uneasy silence', 'a grateful fern', 'the password, which is “password”', 'forty-one replies asking to be taken off the list', 'a subcommittee', 'the freedom to do it all again on Monday',
+    'the coin, and some fluff', 'a tune you will never be rid of', 'the horizon, squinting back', 'a full circle', 'nothing, in writing', 'the pin', 'a fog machine on its lowest setting', 'notes of oak and diesel', 'the last unlabelled casserole', 'a crushing reply, three hours late',
+    'admirals from Abernathy to Zog', 'a second fact, about krill', 'mild dizziness', 'a slightly lighter shade of lead underpants', 'five, then seven, then five more', 'an IOU from the navigator'],
+};
+// How hard, or how unlikely, each one is: 1 to 5. Measured over computer-only games (sim_trophies.js), then adjusted by hand
+// where people play differently: computers never miss a round, sit one out, or win by accident.
+const TIERS = [null,
+  { name: 'Pebble', col: '#cdb48c', text: 'most houses pick up a few' },
+  { name: 'Moon', col: '#cfd6f5', text: 'worth a small speech' },
+  { name: 'Planet', col: '#4de1ff', text: 'takes some doing' },
+  { name: 'Star', col: '#ffd45a', text: 'one house in twenty, on a good day' },
+  { name: 'Supernova', col: '#ff7ad9', text: 'you may never see one' }];
+const LADDER_TIERS = { wins: '11123555', losses: '1144455', draws: '455', defended: '2455', claimed: '111145', taken: '1123455', lost: '112345', blockades: '345', raids: '1235', treaties: '111135', completed: '11124', betrayals: '345', betrayed: '345', breaches: '345', motions: '11245', motionsWon: '1235', decrees: '124', swayed: '1235', swayLost: '13', swayResisted: '12', targeted: '3455', allied: '234', patron: '345', vassal: '345', ambitions: '12', relief: '13', ultimatums: '245', techs: '11245', piratesBeaten: '234', piratesLost: '234', writs: '113', missed: '2235', repaired: '1112345', topRepairs: '23455', sabotaged: '2345', gatesKilled: '345', shipsBuilt: '1111245', shipsLost: '11123', shipsKilled: '11123', moves: '11235', far: '112', warps: '234', tolls: '234', harvests: '1234', homeHarvests: '124', rocks: '24', gifts: '1234', giftsGot: '234', governed: '1234', heavy: '1245', light: '1245', votesWon: '1112', votesLost: '1235', abstained: '1234', trade: '1111', spies: '111', events: '111124', luck: '134', badLuck: '134' };
+const FEAT_TIERS = {};
+['first friends3 sys5 sys8 last1 pr20 pr30 pr50 pr100 pr200 tie hon8 man8 manup mandown crown1 gate1 dark1 unanimous quiet halfway claim2 pr75 pr150 pr250 seal2 lanes3 shelf10 shelf30 synod3 varkas1 varkas2 meridian1 meridian2 kestrel2 nyx1 nyx2 ashgrove1 ashgrove2 synod1 synod2 rich25 fuel15 inf15 inf35 bigfleet fleets5 variety tourist baskets2 carriers',
+  'two oops2 mixed swap ouch2 lead1 last10 climb3 hon10 man10 dark4 relit ownmotion loud comeback spoon objective noobjective perfect pr40 kept2 groupa nobatteries shelf60 credits varkas3 meridian3 ashgrove3 solenne1 solenne2 kestrel1 broke rich50 fuel35 cruisers freeride inf60 fleets7 signature frigates destroyers',
+  'grab2 peaceful friends5 sys11 lead5 middle second landslide fall3 prneg pr300 man2 siege crown3 gate3 nobodycares away runner collapse pyrrhic massacre pr77 climb4 second1 tielead seal3 wonderful nicelast lovedlast lane4 nyx3 rich90 empty pauper idle corvettes spree bignote rich150 fuel60 oneship warp2 santa2 flowers minority',
+  'three grab3 pacifist hermit sys1 pr69 pr42 hon3 almost winner four oops3 driveway ouch3 claim3 pr13 pr99 pr101 pr111 pr123 pr222 mixedmsg inkwet hatedlead thrash photo clean solenne3 kestrel3 nofleet doubleagent balanced',
+  'friends6 sys15 hon0 man0 crown5 nodark grab4 sys20 crown7 gate5 gate7 pr400 rags riches landslide50 betray2 crimepays loud8 villain couch smallwin'].forEach((ids, i) => ids.split(' ').forEach(id => { FEAT_TIERS[id] = i + 1; }));
 // ==== GOALS: objectives, ambitions, home events and achievements. engine/build.js puts this file at the end of the GAME block. ====
 
 // ---------- Objectives and ambitions ----------
@@ -3949,7 +4128,7 @@ function aiEvent(g, h) {
 // sabotage, treasuries, votes), so rivals only learn of them when the game is over.
 //   ladders: a counter in house.stats reaching a number
 //   feats:   something that happened this round, or is true at the end of it
-// To add some, append to a list. Ids (counter + number, or the feat's id) must stay the same once a game has used them.
+// Each has a reward and a tier (1 to 5) in engine/prizes.js. To add some, append to a list, there too. Ids (counter + number, or the feat's id) must stay the same once a game has used them.
 const LADDERS = [
   ['wins', 0, 'Win {n} battle(s)', [[1, 'It Followed Me Home, Can I Keep It?'], [2, 'Twice Is a Pattern'], [3, 'Hat Trick, No Hat'], [5, 'Professional Disappointment to Others'], [8, 'Menace to Navigation'], [12, 'The Reason Insurance Costs So Much'], [20, 'Weather Event'], [30, 'Extinction, but Personal']]],
   ['losses', 0, 'Lose {n} battle(s)', [[1, 'Learning Experience'], [2, 'Learning Experiences, Plural'], [3, 'Tactical Scrap Donation'], [5, 'Patron of the Salvage Industry'], [8, 'At This Point It’s a Lifestyle'], [12, 'The Void’s Favourite Customer'], [20, 'Undefeated at Being Defeated']]],
@@ -3995,6 +4174,8 @@ const LADDERS = [
   ['warps', 1, 'Make {n} gate warp(s)', [[1, 'I Left My Stomach in the Other Gate'], [3, 'Frequent Flinger'], [6, 'Physics Has Unfollowed You']]],
   ['tolls', 1, 'Collect {n} fuel in tolls', [[1, 'That’ll Be One Fuel, Please'], [6, 'Exact Change Only'], [15, 'Troll, Bridge, You Know the Rest']]],
   ['harvests', 1, 'Harvest asteroids {n} time(s)', [[1, 'These Rocks Rock'], [3, 'Gravel Baron'], [6, 'Taking the Universe for Granite'], [10, 'Between a Rock and Another Rock']]],
+  ['homeHarvests', 1, 'Mine your own asteroid belts {n} time(s)', [[1, 'Backyard Gold Rush'], [3, 'Digging Up the Garden'], [6, 'There Goes the View']]],
+  ['rocks', 1, 'Lose {n} ship(s) to asteroids', [[1, 'Paper Beats Rock, Ship Does Not'], [3, 'The Rocks Are Ahead on Points']]],
   ['gifts', 1, 'Send {n} gift(s)', [[1, 'No Strings Attached (There Are Strings)'], [3, 'Space Santa'], [6, 'Definitely Not Bribes'], [10, 'Definitely Bribes']]],
   ['giftsGot', 1, 'Receive {n} gift(s)', [[1, 'Aw, You Shouldn’t Have'], [3, 'No Really, Keep Going'], [6, 'Registered at All Good Fuel Depots']]],
   ['governed', 1, 'Hold {n} festival(s) or proclamation(s)', [[1, 'Bread'], [3, 'Bread and Circuses'], [6, 'Mostly Circuses'], [10, 'The Clowns Have Unionised']]],
@@ -4012,6 +4193,7 @@ const LADDERS = [
 // x: g the game, h the house, me its record, t this round's tallies, L the round's report, sys systems held, rank by prestige,
 // fleets its fleets, big its biggest fleet in squadrons, treaties how many, was the state before the round
 const seasoned = x => x.g.round >= 5;
+const wonGame = x => !!(x.g.over && x.g.result.ranking && x.g.result.ranking[0].h === x.h);
 const FEATS = [
   ['first', 0, 'Participation Certificate', 'Finish the first round', x => x.g.round === 1],
   ['two', 0, 'Overachiever', 'Win two battles in one round', x => x.t.wins >= 2],
@@ -4081,13 +4263,78 @@ const FEATS = [
   ['away', 0, 'Did Anything Happen? (Everything Happened)', 'Come back after missing 2 rounds or more', x => x.was.missed >= 2 && !x.me.missed],
   ['almost', 0, 'So Close You Can Smell the Plinth', 'Come within 5 prestige of ascendancy', x => x.g.round >= ascendFrom(x.g) && !x.g.over && ascendTarget(x.g, x.h) - x.me.prestige <= 5],
   ['halfway', 0, 'Halfway There, Living on a Prayer Beacon', 'Reach the middle of the game', x => x.g.round === Math.ceil(x.g.maxRounds / 2)],
-  ['winner', 0, 'Emperor of Everything Within Reach', 'Win the game', x => x.g.over && x.g.result.ranking && x.g.result.ranking[0].h === x.h],
+  ['winner', 0, 'Emperor of Everything Within Reach', 'Win the game', wonGame],
   ['runner', 0, 'First Loser', 'Finish second', x => x.g.over && x.g.result.ranking && x.g.result.ranking[1] && x.g.result.ranking[1].h === x.h],
   ['spoon', 0, 'The Wooden Spoon, Gold-Plated', 'Finish last', x => x.g.over && x.g.result.ranking && x.g.result.ranking[x.n - 1].h === x.h],
   ['collapse', 0, 'Turned Out the Lights on the Way Out', 'Be there when the empire falls dark', x => x.g.over && x.g.result.type === 'dark'],
   ['objective', 0, 'Told You I Had a Plan', 'Meet your secret objective', x => x.g.over && x.g.result.ranking && x.g.result.ranking.find(r => r.h === x.h).done],
   ['noobjective', 0, 'The Plan Was a Metaphor', 'Finish without meeting your secret objective', x => x.g.over && x.g.result.ranking && !x.g.result.ranking.find(r => r.h === x.h).done],
+  ['four', 0, 'Four Fights and a Funeral', 'Win four battles in one round', x => x.t.wins >= 4],
+  ['oops3', 0, 'Speedrun to Zero', 'Lose three battles in one round', x => x.t.losses >= 3],
+  ['perfect', 0, 'Not a Scratch on It', 'Win a battle in a round when you lose no ships', x => x.t.wins && !x.t.shipsLost],
+  ['pyrrhic', 0, 'We Won? We Won!', 'Win a battle in a round when you lose 6 squadrons', x => x.t.wins && x.t.shipsLost >= 6],
+  ['massacre', 0, 'Clean-Up in Aisle Space', 'Destroy 10 squadrons in one round', x => x.t.shipsKilled >= 10],
+  ['driveway', 0, 'Fought Them on the Driveway', 'Win a battle in a round when your home is blockaded', x => x.t.wins && x.me.blockaded],
+  ['grab4', 0, 'Everything Must Go', 'Take four systems from rivals in one round', x => x.t.taken >= 4],
+  ['ouch3', 0, 'Left the Front Door Open Too', 'Lose three systems in one round', x => x.t.lost >= 3],
+  ['claim2', 0, 'Two Flags, One Afternoon', 'Claim two empty systems in one round', x => x.t.claimed >= 2],
+  ['claim3', 0, 'Preferred Customer at the Flag Shop', 'Claim three empty systems in one round', x => x.t.claimed >= 3],
+  ['sys20', 0, 'Running Out of Map', 'Hold 20 systems', x => x.sys >= 20],
+  ['crown7', 0, 'Ring Fenced', 'Hold the whole Crown', x => x.crown >= 7],
+  ['gate5', 0, 'Gatekeeper, as Seen in the Title', 'Hold 5 gate stations', x => x.stations >= 5],
+  ['gate7', 0, 'All Your Gates Are Belong to Me', 'Hold 7 gate stations', x => x.stations >= 7],
+  ['pr75', 0, 'Three Quarters of a Big Deal', 'Reach 75 prestige', x => x.me.prestige >= 75],
+  ['pr150', 0, 'Too Important to Queue', 'Reach 150 prestige', x => x.me.prestige >= 150],
+  ['pr250', 0, 'Please Address Me in Italics', 'Reach 250 prestige', x => x.me.prestige >= 250],
+  ['pr400', 0, 'Prestige Has Filed a Complaint', 'Reach 400 prestige', x => x.me.prestige >= 400],
+  ['pr40', 0, 'Somebody Check the Maths', 'Earn 40 prestige in one round', x => x.me.prestige - x.was.prestige >= 40],
+  ['pr13', 0, 'Unlucky for Everyone Else', 'End a round with exactly 13 prestige', x => x.me.prestige === 13],
+  ['pr77', 0, 'Double Lucky, Half Deserved', 'End a round with exactly 77 prestige', x => x.me.prestige === 77],
+  ['pr99', 0, 'Ninety-Nine Problems', 'End a round with exactly 99 prestige', x => x.me.prestige === 99],
+  ['pr101', 0, 'Welcome to Empire 101', 'End a round with exactly 101 prestige', x => x.me.prestige === 101],
+  ['pr111', 0, 'Three Small Towers', 'End a round with exactly 111 prestige', x => x.me.prestige === 111],
+  ['pr123', 0, 'As Easy As', 'End a round with exactly 123 prestige', x => x.me.prestige === 123],
+  ['pr222', 0, 'A Row of Very Smug Swans', 'End a round with exactly 222 prestige', x => x.me.prestige === 222],
+  ['climb4', 0, 'The Elevator Was Free', 'Climb 4 places in one round', x => x.g.round > 2 && x.was.rank - x.rank >= 4],
+  ['rags', 0, 'From the Gutter to the Throne', 'Go from last to first in one round', x => x.g.round > 2 && x.was.rank === x.n && x.rank === 1],
+  ['riches', 0, 'Icarus, but With Paperwork', 'Go from first to last in one round', x => x.g.round > 2 && x.was.rank === 1 && x.rank === x.n],
+  ['second1', 0, 'Close Enough to Smell Their Perfume', 'Be second by a single prestige', x => x.rank === 2 && x.gapUp === 1 && x.g.round > 3],
+  ['tielead', 0, 'Two Crowns, One Head Shortage', 'Share the lead with a rival', x => x.g.round > 2 && x.rank === 1 && x.tied],
+  ['landslide50', 0, 'The Others Are Scenery', 'Lead by 50 prestige', x => x.rank === 1 && x.gapDown >= 50],
+  ['seal2', 0, 'Double-Booked', 'Seal two treaties in one round', x => x.t.treaties >= 2],
+  ['seal3', 0, 'Speed Dating', 'Seal three treaties in one round', x => x.t.treaties >= 3],
+  ['kept2', 0, 'Two Promises Walk Into a Bar', 'See two treaties through to the end in one round', x => x.t.completed >= 2],
+  ['betray2', 0, 'Efficient Villainy', 'Betray two treaties in one round', x => x.t.betrayals >= 2],
+  ['mixedmsg', 0, 'Mixed Messages', 'Keep one treaty to the end and betray another in the same round', x => x.t.completed && x.t.betrayals],
+  ['inkwet', 0, 'Moved In Before the Ink Dried', 'Betray a treaty and take a system in the same round', x => x.t.betrayals && x.t.taken],
+  ['wonderful', 0, 'Unbearably Wonderful', 'Have honour 9 and mandate 9 at the same time', x => x.me.honour >= 9 && x.me.mandate >= 9],
+  ['crimepays', 0, 'Crime Pays, Handsomely', 'Lead the prestige table with honour 2 or less', x => x.rank === 1 && x.me.honour <= 2],
+  ['nicelast', 0, 'Nice Houses Finish Last', 'Be last on the prestige table with honour 9 or more, after round 5', x => seasoned(x) && x.rank === x.n && x.me.honour >= 9],
+  ['lovedlast', 0, 'My Mother Says I’m Winning', 'Be last on the prestige table with mandate 8 or more, after round 5', x => seasoned(x) && x.rank === x.n && x.me.mandate >= 8],
+  ['hatedlead', 0, 'Approval Rating: No', 'Lead the prestige table with mandate 3 or less', x => x.rank === 1 && x.me.mandate <= 3 && x.g.round > 2],
+  ['groupa', 0, 'The Group Project Got an A', 'Be there when three failing gates all hold in one round', x => x.L.gates.length >= 3 && x.L.gates.every(q => q.saved)],
+  ['nobatteries', 0, 'Nobody Brought Batteries', 'Be there when two gates go dark in one round', x => x.L.gates.filter(q => !q.saved).length >= 2],
+  ['loud8', 0, 'Please Take a Number', 'Be there for a round with 8 battles', x => x.L.reports.length >= 8],
+  ['lane4', 0, 'Finished the Skill Tree (One Branch)', 'Finish a whole lane of research', x => Object.values(x.me.tech).some(n => n >= 4)],
+  ['lanes3', 0, 'Renaissance House', 'Finish a step in every lane of research', x => Object.values(x.me.tech).every(n => n >= 1)],
+  ['shelf10', 0, 'Bought a Shelf', 'Have 10 achievements', x => x.me.trophies.length >= 10],
+  ['shelf30', 0, 'Bought a Second Shelf', 'Have 30 achievements', x => x.me.trophies.length >= 30],
+  ['shelf60', 0, 'The Shelf Has Its Own Moon', 'Have 60 achievements', x => x.me.trophies.length >= 60],
+  ['credits', 0, 'Stayed for the Credits', 'Play the very last round of a full-length game', x => x.g.over && x.g.round === x.g.maxRounds],
+  ['thrash', 0, 'Not Even Close, but Thanks for Coming', 'Win the game by 40 prestige', x => wonGame(x) && x.gapDown >= 40],
+  ['photo', 0, 'Photo Finish, Bad Angle', 'Win the game by 5 prestige or less', x => wonGame(x) && x.gapDown <= 5],
+  ['clean', 0, 'Won It Clean, Somehow', 'Win the game without betraying anyone, with honour 9 or more', x => wonGame(x) && !x.st.betrayals && x.me.honour >= 9],
+  ['villain', 0, 'The History Books Will Be Written by Me', 'Win the game after betraying two treaties', x => wonGame(x) && x.st.betrayals >= 2],
+  ['couch', 0, 'Conquered the Galaxy Without Getting Up', 'Win the game without winning a battle', x => wonGame(x) && !x.st.wins],
+  ['smallwin', 0, 'Small House, Big Hat', 'Win the game holding 5 systems or fewer', x => wonGame(x) && x.sys <= 5],
   // each house's own
+  ['varkas3', 0, 'Speak Loudly and Also Carry the Stick', 'Varkas: destroy 8 squadrons in one round', x => x.h === 'varkas' && x.t.shipsKilled >= 8],
+  ['solenne3', 0, 'Collecting the Whole Set', 'Solenne: hold 4 gate stations', x => x.h === 'solenne' && x.stations >= 4],
+  ['meridian3', 0, 'Buys in Bulk, Sells in Tears', 'Meridian: have 5 treaties at once', x => x.h === 'meridian' && x.treaties >= 5],
+  ['kestrel3', 0, 'Frequent Thief Programme', 'Kestrel: raid three systems in one round', x => x.h === 'kestrel' && x.t.raids >= 3],
+  ['nyx3', 0, 'I Was Never Here (See Attached Photos)', 'Nyx: lead the prestige table at round 8', x => x.h === 'nyx' && x.g.round === 8 && x.rank === 1],
+  ['ashgrove3', 0, 'Big Tree Energy', 'Ashgrove: hold 9 systems', x => x.h === 'ashgrove' && x.sys >= 9],
+  ['synod3', 0, 'Brighter Than the Sun, and Louder', 'Synod: reach mandate 10', x => x.h === 'synod' && x.me.mandate >= 10],
   ['varkas1', 0, 'Subtle as a Brick', 'Varkas: win a battle before round 6', x => x.h === 'varkas' && x.t.wins && x.g.round < 6],
   ['varkas2', 0, 'The Brick Has Feelings', 'Varkas: have 3 treaties at once', x => x.h === 'varkas' && x.treaties >= 3],
   ['solenne1', 0, 'My Gate, My Rules', 'Solenne: hold 2 gate stations', x => x.h === 'solenne' && x.stations >= 2],
@@ -4125,6 +4372,21 @@ const FEATS = [
   ['doubleagent', 1, 'Playing Both Sides So I Always Come Out on Top', 'Repair one gate and sabotage another in the same round', x => x.t.repaired && x.t.sabotaged],
   ['freeride', 1, 'Somebody Else’s Problem', 'Send no fuel in a round when every failing gate holds', x => x.L.gates.length && x.L.gates.every(q => q.saved) && !x.t.repaired],
   ['bignote', 1, 'Tipping Is Mandatory', 'Send 8 fuel to gates in one round', x => x.t.repaired >= 8],
+  ['rich150', 1, 'The Vault Has a Vault', 'Have 150 credits', x => x.me.credits >= 150],
+  ['fuel60', 1, 'Please Do Not Strike a Match', 'Have 60 fuel', x => x.me.fuel >= 60],
+  ['inf60', 1, 'Everybody Owes Me Lunch', 'Have 60 influence', x => x.me.influence >= 60],
+  ['balanced', 1, 'Suspiciously Tidy Books', 'Have exactly as many credits as fuel and influence, and at least 3 of each', x => x.me.credits >= 3 && x.me.credits === x.me.fuel && x.me.fuel === x.me.influence],
+  ['oneship', 1, 'One-Ship Wonder', 'Have a navy of exactly one squadron', x => x.fleets.length === 1 && x.big === 1],
+  ['baskets2', 1, 'Eggs, Now in Two Baskets', 'Have two fleets of 9 squadrons', x => x.fleets.filter(f => squads(f) >= 9).length >= 2],
+  ['fleets7', 1, 'A Fleet for Every Day of the Week', 'Have 7 fleets', x => x.fleets.length >= 7],
+  ['signature', 1, 'Signature Collection', 'Have a fleet with 4 of your house’s own ships', x => x.fleets.some(f => f.grid.filter(k => k === UNIQUE[x.h]).length >= 4)],
+  ['frigates', 1, 'Frigate About It', 'Have a fleet with 5 frigates', x => x.fleets.some(f => f.grid.filter(k => k === 'frigate').length >= 5)],
+  ['destroyers', 1, 'Destroyer of Budgets', 'Have a fleet with 4 destroyers', x => x.fleets.some(f => f.grid.filter(k => k === 'destroyer').length >= 4)],
+  ['carriers', 1, 'Carrier Has Arrived, and Brought Friends', 'Have a fleet with 3 carriers', x => x.fleets.some(f => f.grid.filter(k => k === 'carrier').length >= 3)],
+  ['warp2', 1, 'Double Jump', 'Make two gate warps in one round', x => x.t.warps >= 2],
+  ['santa2', 1, 'Secret Santa, Badly Kept', 'Send two gifts in one round', x => x.t.gifts >= 2],
+  ['flowers', 1, 'Flowers and Artillery', 'Send a gift and win a battle in the same round', x => x.t.gifts && x.t.wins],
+  ['minority', 1, 'Minority of One', 'Be the only house to vote yes', x => { const V = x.L.votes || {}; return V[x.h] && V[x.h].yes === true && Object.values(V).filter(v => v.yes === true).length === 1; }],
 ];
 // Consolation prizes: something for a round in which nothing else went right. They say nothing about what the house did.
 const CONSOLATIONS = ['Showed Up', 'Still Here', 'Stared at the Map With Real Intensity', 'Clicked With Confidence', 'Had a Nice Sit Down', 'Nobody Exploded, on Balance', 'Kept a Straight Face',
@@ -4138,10 +4400,10 @@ const plural = (text, n) => text.replace('{n} time(s)', n === 1 ? 'once' : n + '
   .replace(/\{n\} ([\w ]*?\w+)\(s\)/, (m, w) => n === 1 ? (/^[aeiou]/.test(w) ? 'an ' : 'a ') + w : n + ' ' + (w === 'treaty' ? 'treaties' : w + 's'))
   .replace(/\(s\)/g, n === 1 ? '' : 's').replace('{n}', n);
 const TROPHIES = (() => {
-  const T = {};
-  for (const [key, secret, text, steps] of LADDERS) for (const [n, name] of steps) T[key + n] = { name, text: plural(text, n), secret: !!secret, test: x => (x.st[key] || 0) >= n };
-  for (const [id, secret, name, text, test] of FEATS) T[id] = { name, text, secret: !!secret, feat: true, test };
-  CONSOLATIONS.forEach((name, i) => { T['c' + i] = { name, text: 'A consolation prize', secret: false, consolation: true }; });
+  const T = {}, add = (id, t) => { if (T[id]) throw new Error('Two achievements share the id ' + id); T[id] = t; };
+  for (const [key, secret, text, steps] of LADDERS) steps.forEach(([n, name], i) => { add(key + n, { name, text: plural(text, n), secret: !!secret, reward: PRIZES[key][i], tier: +LADDER_TIERS[key][i], test: x => (x.st[key] || 0) >= n }); });
+  for (const [id, secret, name, text, test] of FEATS) add(id, { name, text, secret: !!secret, reward: PRIZES[id], tier: FEAT_TIERS[id], feat: true, test });
+  CONSOLATIONS.forEach((name, i) => { add('c' + i, { name, text: 'Turn up, in a round when nothing else went right', secret: false, reward: PRIZES.consolations[i], tier: 1, consolation: true }); });
   return T;
 })();
 // A house's trophies as [id, round]. Rivals' secret ones are left out until the game is over (viewFor does this for players).
@@ -4155,13 +4417,14 @@ function awardTrophies(g, L, tally, was) {
       crown: heldBy(g, h, s => s.cluster === CROWN), stations: heldBy(g, h, s => s.station != null) };
     const won = Object.keys(TROPHIES).filter(id => { const T = TROPHIES[id]; return !T.consolation && !has.has(id) && T.test(x); });
     // at most RULES.TROPHIES a round (three times as many in the last), feats first: a ladder's next step can wait a round
-    won.sort((a, b) => (TROPHIES[b].feat ? 1 : 0) - (TROPHIES[a].feat ? 1 : 0));
+    won.sort((a, b) => (TROPHIES[b].feat ? 1 : 0) - (TROPHIES[a].feat ? 1 : 0) || TROPHIES[b].tier - TROPHIES[a].tier);
     const got = won.slice(0, RULES.TROPHIES * (g.over ? 3 : 1));
     if (!got.some(id => !TROPHIES[id].secret)) {
       const open = won.slice(got.length).find(id => !TROPHIES[id].secret);   // something rivals can see, if there is anything
       const spare = CONSOLATIONS.map((_, i) => 'c' + i).filter(id => !has.has(id));
       if (open) got.push(open); else if (spare.length) got.push(spare[hashStr(g.seed + '|' + g.round + '|c' + h) % spare.length]);
     }
+    got.sort((a, b) => TROPHIES[a].tier - TROPHIES[b].tier);   // the rarest comes last: it makes the better finale, and the title
     for (const id of got) list.push([id, g.round]);
     out[h] = got;
   }
@@ -4358,6 +4621,25 @@ const Sfx = (() => {
     victory: () => notes([392, 523, 659, 784, 1047], 'square', 0.035, 0.11, 0.25),
     defeat: () => notes([392, 311, 262, 196], 'triangle', 0.06, 0.18, 0.4),
     stalemate: () => notes([440, 440, 392], 'triangle', 0.05, 0.16, 0.3),
+    // achievements: `arg` is how long the drumroll lasts, or which fanfare in a row this is (each is a tone higher)
+    drumroll: (p, secs) => { const n = Math.round((secs || 1) * 18); for (let i = 0; i < n; i++) noise({ f0: vary(420), f1: 160, dur: 0.06, gain: 0.05 + 0.12 * i / n, delay: i / 18 }); },
+    cannon: p => { noise({ filter: 'bandpass', f0: 1800, f1: 300, q: 0.7, dur: 0.22, gain: 0.16, pan: p, send: 0.3 }); tone({ f0: 240, f1: 50, dur: 0.18, gain: 0.16, pan: p }); },
+    fanfare: (p, k) => {
+      const up = Math.pow(2, Math.min(6, k || 0) / 6), T = { type: 'sawtooth', attack: 0.02, send: 0.35 };
+      [0, 0.13, 0.26].forEach(d => [392, 523].forEach(f => tone({ ...T, f0: f * up, dur: 0.12, gain: 0.05, delay: d })));
+      [[0.39, 0.5, [392, 523, 659]], [0.86, 0.14, [440, 587]], [1.0, 1.7, [523, 659, 784, 1047]]].forEach(([d, dur, chord]) => chord.forEach(f => tone({ ...T, f0: f * up, dur, gain: 0.05, delay: d })));
+      tone({ f0: 131 * up, dur: 1.6, gain: 0.14, delay: 1 }); noise({ filter: 'highpass', f0: 5200, dur: 1.5, gain: 0.07, delay: 1, send: 0.3 });
+    },
+    wahwah: () => [[294, 0.3], [277, 0.3], [262, 0.3], [247, 1.1]].forEach(([f, dur], i) => { tone({ type: 'sawtooth', f0: f, f1: f * 0.94, dur, gain: 0.07, attack: 0.03, delay: i * 0.33 }); tone({ type: 'square', f0: f / 2, f1: f * 0.47, dur, gain: 0.03, attack: 0.03, delay: i * 0.33 }); }),
+    crowd: () => { [700, 1100, 1700].forEach((f, i) => noise({ filter: 'bandpass', f0: f, f1: f * 1.25, q: 1.6, dur: 2.8, gain: 0.05, attack: 0.5, pan: i - 1 })); [0.3, 0.8, 1.3].forEach(d => tone({ f0: vary(1500), f1: 2700, dur: 0.3, gain: 0.018, attack: 0.08, pan: Math.random() * 2 - 1, delay: d })); },
+    tick: (p, x) => gap('tick', 60) && tone({ type: 'square', f0: 300 + 1300 * (x || 0), dur: 0.04, gain: 0.02 }),
+    moo: () => { tone({ type: 'sawtooth', f0: 170, f1: 118, dur: 0.9, gain: 0.07, attack: 0.12 }); tone({ type: 'triangle', f0: 340, f1: 236, dur: 0.9, gain: 0.05, attack: 0.12 }); },
+    squeak: () => { tone({ f0: vary(760), f1: 1500, dur: 0.11, gain: 0.1 }); tone({ f0: 1400, f1: 820, dur: 0.12, gain: 0.08, delay: 0.12 }); },
+    whee: p => tone({ f0: 420, f1: 1500, dur: 0.9, gain: 0.07, pan: p }),
+    whale: () => { tone({ f0: 150, f1: 330, dur: 1.1, gain: 0.1, attack: 0.3 }); tone({ f0: 330, f1: 190, dur: 1.3, gain: 0.08, attack: 0.2, delay: 1 }); },
+    piano: () => { noise({ f0: 1500, f1: 90, dur: 0.5, gain: 0.32 }); [98, 131, 147, 185, 233, 262, 311, 415].forEach((f, i) => tone({ type: 'triangle', f0: f, f1: f * 0.98, dur: 1.6, gain: 0.045, delay: i * 0.012 })); },
+    stamp: () => { noise({ f0: 900, f1: 120, dur: 0.16, gain: 0.3 }); tone({ f0: 130, f1: 48, dur: 0.2, gain: 0.3 }); },
+    honk: () => { tone({ type: 'sawtooth', f0: 116, f1: 98, dur: 0.5, gain: 0.1 }); tone({ type: 'square', f0: 123, f1: 92, dur: 0.5, gain: 0.06 }); },
   };
   return {
     play(name, pan, arg) { if (!ready() || voices > 40 || !S[name]) return; try { S[name](pan || 0, arg); } catch (e) { /* audio is optional */ } },
@@ -4419,8 +4701,7 @@ const online = (() => {
 })();
 
 // ---------- Pixel drawing (C is the canvas currently being drawn) ----------
-// The star map is painted at its pixel-art size (W x H) on mapLo, then copied to the visible canvas at the
-// screen's own resolution (sharp pixels, any zoom). Labels are drawn last at screen resolution so text stays crisp.
+// The star map is painted on mapLo at the size it is shown (see sizeMap), then copied to the visible canvas. Labels are drawn last at screen resolution so text stays crisp.
 const mapCv = $('map'), viewCtx = mapCv.getContext('2d');
 const mapLo = document.createElement('canvas'); mapLo.width = W; mapLo.height = H;
 const mapCtx = mapLo.getContext('2d');
@@ -4440,24 +4721,12 @@ function pline(x0, y0, x1, y1, col) {
     const e2 = 2 * err; if (e2 >= dy) { err += dy; x0 += sx; } if (e2 <= dx) { err += dx; y0 += sy; }
   }
 }
-function dline(x0, y0, x1, y1, col, gap, phase) {
-  const len = Math.hypot(x1 - x0, y1 - y0), n = Math.floor(len / gap);
-  C.fillStyle = col;
-  for (let i = 0; i <= n; i++) { const t = ((i * gap + (phase || 0)) % len) / len; C.fillRect(Math.round(x0 + (x1 - x0) * t), Math.round(y0 + (y1 - y0) * t), 1, 1); }
-}
 function pellipse(cx, cy, rx, ry, col, step) {
   const n = Math.max(12, Math.round((rx + ry) * 3));
   C.fillStyle = col;
   for (let i = 0; i < n; i += (step || 1)) { const a = i / n * 6.2832; C.fillRect(Math.round(cx + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), 1, 1); }
 }
 const FIRE = ['#ffffff', '#fff1a8', '#ffc94a', '#ff8a2a', '#e8452c', '#8a2232', '#3a1a2c'];
-const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'];
-function digits(n, x, y, col) {
-  const s = String(n);
-  C.fillStyle = '#050713'; C.fillRect(x - 1, y - 1, s.length * 4 + 1, 7);
-  C.fillStyle = col;
-  [...s].forEach((d, k) => { const m = DIGITS[+d]; for (let i = 0; i < 15; i++) if (m[i] === '1') C.fillRect(x + k * 4 + (i % 3), y + Math.floor(i / 3), 1, 1); });
-}
 
 // ---------- Ship sprites (same builder as the battle prototype) ----------
 const HULL_RAMP = ['#c3cbe0', '#7c87a6', '#454e6c'], RIM = '#eef2ff', OUTLINE = '#070912';
@@ -4542,54 +4811,154 @@ function paintBackground(seed, nebulaY, dim) {
   }
   return bg;
 }
-let mapBg = null;
 const battleBg = paintBackground(3, 150);
 const twinkles = Array.from({ length: 30 }, () => ({ x: Math.floor(Math.random() * W), y: Math.floor(Math.random() * H), p: Math.random() * 6.28, s: 1 + Math.random() * 3 }));
 
-// ---------- Planets and territory ----------
-const PLANET = { c: ['#f2d49b', '#c9955a', '#7a4f2c'], f: ['#9fe3ff', '#4a9ad8', '#28457e'], i: ['#e3c4ff', '#9a6ad8', '#4c2f80'], cap: ['#fff3c4', '#e8b33c', '#8a5a14'] };
+// ---------- Planets, gates, ships, and territory for the map ----------
+// Everything on the map is drawn for the zoom you are at: the closer you look, the more detail there is, and a pixel stays
+// a pixel. Pictures are made once for each size and kept (artCache).
+const PLANET = { c: ['#ffe2ac', '#d79a58', '#7a4a2a'], f: ['#b5efff', '#4aa6ea', '#23407e'], i: ['#ecd2ff', '#a56fe6', '#4a2c84'], cap: ['#fff6d0', '#f0bb40', '#8a5614'] };
 const paysText = s => [s.yields.c && s.yields.c + 'c', s.yields.f && s.yields.f + 'f', s.yields.i && s.yields.i + 'i'].filter(Boolean).join(' ');   // short, for the closest zoom
 const sysKind = s => s.capital ? 'cap' : s.yields.f ? 'f' : s.yields.i ? 'i' : 'c';
 const sysR = s => s.capital ? 7 : s.homeOf !== undefined ? 5 : 4;
-const planetCache = {};
-function planetSprite(kind, r, dim) {
-  const key = kind + r + (dim ? 'd' : '');
-  if (planetCache[key]) return planetCache[key];
-  const size = r * 2 + 3, c = document.createElement('canvas'); c.width = c.height = size;
-  const g = c.getContext('2d'), o = r + 1;
-  const pal = dim ? PLANET[kind].map(h => mix(h, '#0a0f24', 0.55)) : PLANET[kind];
-  const inside = (x, y) => Math.hypot(x, y) <= r + 0.35;
-  for (let y = -r - 1; y <= r + 1; y++) for (let x = -r - 1; x <= r + 1; x++) {
-    if (inside(x, y)) {
-      const l = (-x * 0.55 - y * 0.85) / r;
-      let band = l > 0.35 ? 0 : l > -0.3 ? 1 : 2;
-      if (kind === 'f' && band < 2 && ((y + r) % 3 === 0)) band++;
-      g.fillStyle = pal[band]; g.fillRect(x + o, y + o, 1, 1);
-    } else if (inside(x - 1, y) || inside(x + 1, y) || inside(x, y - 1) || inside(x, y + 1)) {
-      g.fillStyle = OUTLINE; g.fillRect(x + o, y + o, 1, 1);
-    }
-  }
-  if (!dim) { g.fillStyle = '#ffffff'; g.fillRect(o - Math.ceil(r / 2), o - Math.ceil(r / 2), 1, 1); }
-  return (planetCache[key] = c);
-}
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 function mix(a, b, t) {
-  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-  const A = p(a), B = p(b);
+  const A = rgb(a), B = rgb(b);
   return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
-const haloCache = {};
-function haloSprite(h) {
-  if (haloCache[h]) return haloCache[h];
-  const R = 13, c = document.createElement('canvas'); c.width = c.height = R * 2 + 1;
-  const g = c.getContext('2d');
-  const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
-  g.fillStyle = mix(HOUSES[h].pal.dark, HOUSES[h].pal.mid, 0.35);
-  for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
-    const d = Math.hypot(x, y) / R;
-    if (d > 1) continue;
-    if ((1 - d) * 1.5 > (bayer[(y + 64) & 3][(x + 64) & 3] + 0.5) / 16 * 0.9 + 0.12) g.fillRect(x + R, y + R, 1, 1);
+const artCache = new Map();
+function art(key, make) {
+  let c = artCache.get(key);
+  if (!c) { if (artCache.size > 900) artCache.clear(); c = make(); artCache.set(key, c); }
+  return c;
+}
+const blank = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+// Smooth random values in three dimensions, so that patterns wrap around a planet instead of lying flat on it
+const hash3 = (x, y, z) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1440662683) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function noise3(x, y, z) {
+  const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), w = f(z - Z), L = (a, b, t) => a + (b - a) * t;
+  const row = (j, k) => L(hash3(X, Y + j, Z + k), hash3(X + 1, Y + j, Z + k), u);
+  return L(L(row(0, 0), row(1, 0), v), L(row(0, 1), row(1, 1), v), w);
+}
+const clouds = (x, y, z) => noise3(x, y, z) * 0.55 + noise3(x * 2.1, y * 2.1, z * 2.1) * 0.29 + noise3(x * 4.3, y * 4.3, z * 4.3) * 0.16;
+const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+// A planet of radius R pixels. Credits worlds are cratered rock, fuel worlds banded gas, influence worlds swirling cloud,
+// and the capital is one great golden city whose lights show on its dark side.
+function planetSprite(kind, R, dim, seed) {
+  return art(['p', kind, R, dim ? 1 : 0, seed].join('|'), () => {
+    const o = R + 2, c = blank(o * 2 + 1, o * 2 + 1), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = im.data;
+    const P = PLANET[kind], fade = '#141b3a', sh = h => rgb(dim ? mix(h, fade, 0.5) : h);
+    const ramp = [mix(P[2], '#050713', 0.62), mix(P[2], '#050713', 0.25), P[2], mix(P[2], P[1], 0.5), P[1], mix(P[1], P[0], 0.45), P[0], mix(P[0], '#ffffff', 0.55)].map(sh);
+    const edge = rgb(OUTLINE), off = seed * 7.31 + 3, craters = [];
+    if (kind === 'c' && R > 8) for (let i = 0; i < 9; i++) { const a = hash3(seed, i, 1) * 6.28, z = hash3(seed, i, 2) * 0.9, q = Math.sqrt(1 - z * z); craters.push([Math.cos(a) * q, Math.sin(a) * q, z, 0.1 + hash3(seed, i, 3) * 0.17]); }
+    const set = (x, y, col, a) => { const k = ((y + o) * c.width + x + o) * 4; D[k] = col[0]; D[k + 1] = col[1]; D[k + 2] = col[2]; D[k + 3] = a; };
+    const tilt = 0.25 + hash3(seed, 9, 9) * 0.3, soft = Math.min(1, R / 9);   // small planets keep plain shading: detail would only be noise
+    for (let y = -o; y <= o; y++) for (let x = -o; x <= o; x++) {
+      const d = Math.hypot(x, y);
+      if (d > R + 0.4) { if (d <= R + (R > 14 ? 2 : 1.4)) set(x, y, edge, 255); continue; }
+      const nx = x / (R + 0.5), ny = y / (R + 0.5), nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny)), light = -nx * 0.5 - ny * 0.62 + nz * 0.6;
+      let v = 0.4 + light * 0.62, t;
+      const lat = ny * Math.cos(tilt) + nx * Math.sin(tilt);
+      if (kind === 'f') { t = Math.sin(lat * 11 + clouds(nx * 2 + off, lat * 5, nz * 2) * 4) * 0.13; const e = Math.hypot((nx - 0.25) / 0.3, (lat - 0.32) / 0.13); if (e < 1) t = 0.2 - e * 0.12; else if (e < 1.35) t = -0.16; }
+      else if (kind === 'i') { const q = clouds(nx * 1.6 + off, lat * 2.4, nz * 1.6); t = (clouds(nx * 2 + q * 3 + off, lat * 4 + q * 2, nz * 2) - 0.5) * 0.85; }
+      else if (kind === 'cap') { const q = clouds(nx * 3 + off, ny * 3, nz * 3); t = (q - 0.5) * 0.4 - (R > 9 && (Math.abs(Math.sin(nx * 15 + nz * 5)) < 0.13 || Math.abs(Math.sin(lat * 16)) < 0.13) ? 0.13 : 0); }
+      else { t = (clouds(nx * 2.4 + off, ny * 2.4, nz * 2.4) - 0.5) * 0.75; for (const [a, b, z, w] of craters) { const e = Math.hypot(nx - a, ny - b, nz - z) / w; if (e < 0.8) t -= 0.15; else if (e < 1.12) t += (nx - a) + (ny - b) > 0 ? 0.13 : -0.08; } }
+      v += t * soft * Math.min(1, 0.45 + Math.max(0, light));
+      if (d > R - Math.max(1, R * 0.07) && light > 0.1) v += 0.16;   // a bright limb, so the planet stands clear of the dark
+      v += (BAYER[(y + 64) & 3][(x + 64) & 3] / 16 - 0.47) * 0.07 * soft;
+      let col = ramp[Math.max(0, Math.min(7, Math.floor(v * 7.6)))];
+      if (kind === 'cap' && !dim && R > 9 && light < 0.12 && hash3(x, y, 5) > 0.8 && Math.abs(Math.sin(lat * 16)) > 0.3) col = [255, 226, 130];
+      set(x, y, col, 255);
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  });
+}
+// A jump gate of radius R: ten plates around a swirl of light. state: lit, failing or dark. f: 0 to 23, its place in the turn.
+function gateSprite(state, R, f) {
+  return art(['g', state, R, f].join('|'), () => {
+    const o = R + 2, c = blank(o * 2 + 1, o * 2 + 1), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), D = im.data, T = Math.max(1.6, R * 0.27), turn = f / 24 * 6.2832 / 5;
+    const metal = (state === 'dark' ? ['#2a1a26', '#4a2f3e', '#6b4557', '#80586a'] : state === 'failing' ? ['#6b2a12', '#c2551d', '#ff9a2e', '#ffe2a0'] : ['#1f3a78', '#4a7fd6', '#8fd2ff', '#f0fbff']).map(rgb);
+    const glow = (state === 'failing' ? ['#2a0d10', '#6b1f14', '#c8481c', '#ffb03a'] : ['#0a1236', '#123072', '#2360c0', '#7fd4ff']).map(rgb), edge = rgb(OUTLINE);
+    for (let y = -o; y <= o; y++) for (let x = -o; x <= o; x++) {
+      const d = Math.hypot(x, y), a = Math.atan2(y, x), k = ((y + o) * c.width + x + o) * 4; let col = null;
+      if (d > R + 0.4) { if (d <= R + 1.5) col = edge; }
+      else if (d >= R - T) {
+        const seg = ((a - turn) / 6.2832 * 10 % 1 + 1) % 1, plate = Math.floor(((a - turn) / 6.2832 * 10 % 10 + 10) % 10);
+        if (state === 'dark' && (plate === 2 || plate === 7)) continue;   // plates lost
+        const lit = (-x * 0.5 - y * 0.75) / R;
+        col = seg < 0.17 ? (R > 7 ? edge : metal[3]) : metal[lit > 0.45 ? 3 : lit > -0.15 ? 2 : lit > -0.6 ? 1 : 0];
+        if (R > 11 && seg > 0.48 && seg < 0.68 && Math.abs(d - R + T / 2) < T * 0.2) col = state === 'dark' ? metal[0] : [255, 255, 255];   // lamps
+      } else if (d >= R - T - 1) col = edge;
+      else if (state !== 'dark') {
+        const q = d / (R - T), w = Math.sin(a * 2 + q * 7 + f / 24 * 6.2832) * 0.5 + 0.5, v = w * 0.62 + (1 - q) * 0.6;
+        col = v > 1 ? [240, 250, 255] : glow[Math.max(0, Math.min(3, Math.floor(v * 4)))];
+      } else col = [10, 8, 18];
+      if (col) { D[k] = col[0]; D[k + 1] = col[1]; D[k + 2] = col[2]; D[k + 3] = 255; }
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  });
+}
+// Doubles a picture's size and rounds its corners (the EPX rule), so an enlarged ship has clean edges instead of big squares
+function epx(src) {
+  const w = src.width, h = src.height, a = new Uint32Array(src.getContext('2d').getImageData(0, 0, w, h).data.buffer), c = blank(w * 2, h * 2), g = c.getContext('2d'), im = g.createImageData(w * 2, h * 2), b = new Uint32Array(im.data.buffer);
+  const at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? 0 : a[y * w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = at(x, y), A = at(x, y - 1), B = at(x + 1, y), L = at(x - 1, y), U = at(x, y + 1), i = (y * 2) * w * 2 + x * 2;
+    b[i] = L === A && L !== U && A !== B ? A : p; b[i + 1] = A === B && A !== L && B !== U ? B : p;
+    b[i + w * 2] = U === L && U !== B && L !== A ? L : p; b[i + w * 2 + 1] = B === U && B !== A && U !== L ? B : p;
   }
-  return (haloCache[h] = c);
+  g.putImageData(im, 0, 0); return c;
+}
+// A ship at k pixels for each pixel of its sprite: a thin outline at any size, light from above, and hull plates once there is room
+function shipArt(house, hull, frame, k) {
+  k = Math.round(k * 8) / 8;
+  return art(['s', house, hull, frame, k].join('|'), () => {
+    const base = sprite(house, hull, false, frame), w = base.width, h = base.height, bare = blank(w, h), bg = bare.getContext('2d');
+    bg.drawImage(base, 0, 0);
+    const im = bg.getImageData(0, 0, w, h), edge = rgb((SPECIAL_PALS[house] || {}).edge || OUTLINE);
+    for (let i = 0; i < im.data.length; i += 4) if (im.data[i] === edge[0] && im.data[i + 1] === edge[1] && im.data[i + 2] === edge[2]) im.data[i + 3] = 0;
+    for (let i = 0; i < im.data.length; i += 4) if (!im.data[i + 3]) im.data[i] = im.data[i + 1] = im.data[i + 2] = 0;
+    bg.putImageData(im, 0, 0);
+    const cw = Math.round(w * k), ch = Math.round(h * k), body = blank(cw, ch), g = body.getContext('2d');
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(epx(epx(epx(bare))), 0, 0, cw, ch);
+    if (house !== 'fog') {
+      g.globalCompositeOperation = 'source-atop';
+      const sh = g.createLinearGradient(0, k, 0, ch - k); sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(0.45, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(4,6,20,.5)');
+      g.fillStyle = sh; g.fillRect(0, 0, cw, ch);
+      if (k >= 2.5) {   // plate seams, staggered, and a row of lit windows
+        const n = Math.max(4, Math.round(k * 1.3)), m = Math.round(ch / 2), r = mulberry32(hashStr(hull));
+        for (let y = 0; y < ch; y += n) { g.fillStyle = 'rgba(5,7,19,.2)'; g.fillRect(0, y, cw, 1); for (let x = Math.round(r() * n * 2); x < cw; x += Math.round(n * (1 + r() * 2))) g.fillRect(x, y, 1, n); if (r() < 0.6) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(Math.round(r() * cw), y + 1, n * 2, n - 1); } }
+        g.fillStyle = '#fff0b0'; const d = Math.max(1, Math.round(k / 4)); for (let x = Math.round(cw * 0.42); x < cw * 0.78; x += d * 3) g.fillRect(x, m - d * 2, d, d);
+      }
+    }
+    const c = blank(cw, ch), q = c.getContext('2d'), t = k > 4 ? 2 : 1;
+    for (let y = -t; y <= t; y++) for (let x = -t; x <= t; x++) q.drawImage(body, x, y);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = (SPECIAL_PALS[house] || {}).edge || OUTLINE; q.fillRect(0, 0, cw, ch);
+    q.globalCompositeOperation = 'source-over'; q.drawImage(body, 0, 0);
+    return c;
+  });
+}
+// The ground each house holds: a calm wash of its colour, not a pattern that competes with the planets
+function haloSprite(h) {
+  return art('h|' + h, () => {
+    const R = 96, c = blank(R * 2, R * 2), g = c.getContext('2d'), [r, gr, b] = rgb(HOUSES[h].pal.mid), G = g.createRadialGradient(R, R, 0, R, R, R);
+    G.addColorStop(0, `rgba(${r},${gr},${b},.34)`); G.addColorStop(0.7, `rgba(${r},${gr},${b},.2)`); G.addColorStop(1, `rgba(${r},${gr},${b},0)`);
+    g.fillStyle = G; g.fillRect(0, 0, R * 2, R * 2); return c;
+  });
+}
+// Faint clouds behind the map, smooth at any zoom, and the stars
+function paintNebula(seed) {
+  const c = blank(W / 2, H / 2), g = c.getContext('2d'), im = g.createImageData(c.width, c.height), base = [6, 9, 24], A = [44, 28, 92], B = [16, 52, 96];
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    const n = Math.max(0, clouds(x / 48 + seed, y / 48, 1) - 0.42) * 1.5, m = Math.max(0, clouds(x / 60 + seed + 40, y / 60, 5) - 0.45) * 1.5, k = (y * c.width + x) * 4;
+    for (let i = 0; i < 3; i++) im.data[k + i] = base[i] + A[i] * n + B[i] * m;
+    im.data[k + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const r = mulberry32(seed + 7), stars = Array.from({ length: 620 }, (_, i) => ({ x: r() * W, y: r() * H, b: r(), s: 0.5 + r() * 2, p: r() * 6.28, far: i > 200 }));
+  return { c, stars };
 }
 
 // ---------- State ----------
@@ -4611,7 +4980,7 @@ const LESSONS = {
     'Each round one jump gate starts to fail, then two at a time, and three in the second half of the game. They flash amber on the map, marked <b>FAILING</b>.',
     `All houses together must send enough fuel, in secret, or it goes dark for good: its lane closes and the houses beside it lose heart. If ${RULES.DARK_LIMIT} gates go dark, <b>everyone loses</b>.`,
     `A saved gate pays a prestige prize, shared by what each house gave, and a house that gives more than any other gets ${RULES.P.topRepair} more.`,
-    `<b>Asteroid fields</b> beside the gates between regions can now be harvested, and <b>pirates</b> start hunting the leaders’ big ships near a gate. The map shows both.`,
+    `<b>Asteroid fields</b> can now be harvested: two safe ones at your own inner worlds, and richer ones beside the gates between regions. <b>Pirates</b> also start hunting the leaders’ big ships near a gate. The map shows both.`,
     `You can also <b>sabotage</b> a gate in secret: it then needs more, and pays you if it goes dark.`,
     'That is the tension of the game: keeping the gates open helps everyone, but only one house wins, so each house hopes the others will pay.',
     'You’ll find it in a new first step, <b>Gates</b>.'] },
@@ -4780,107 +5149,165 @@ function fleetSlots(sid) {
   return out;
 }
 function fleetPos(s, k) { return { x: s.x + sysR(s) + 7, y: s.y - 6 + k * 8 }; }
+// The map is painted at the size it is shown, one pixel for each point of the screen, on mapLo. ms: pixels for each unit of
+// the map (W x H units); mpx: screen dots for each pixel. X() and Y() turn a place on the map into a pixel.
+let ms = 1, mpx = 1, badges = [];
+const X = x => Math.round((x - view.x) * ms), Y = y => Math.round((y - view.y) * ms), LEN = n => Math.max(1, Math.round(n * ms));
+const box = (x, y, w, h, col) => { C.fillStyle = col; C.fillRect(X(x), Y(y), LEN(w), LEN(h)); };
+const onMap = (x, y, m) => x > view.x - m && y > view.y - m && x < view.x + W / view.z + m && y < view.y + H / view.z + m;
+function sizeMap() {
+  const r = mapCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1, cw = Math.max(1, Math.round(r.width * dpr)), ch = Math.max(1, Math.round(r.height * dpr));
+  if (mapCv.width !== cw || mapCv.height !== ch) { mapCv.width = cw; mapCv.height = ch; }
+  mpx = Math.max(1, Math.floor(dpr + 0.01));
+  const w = Math.ceil(cw / mpx), h = Math.ceil(ch / mpx);
+  if (mapLo.width !== w || mapLo.height !== h) { mapLo.width = w; mapLo.height = h; }
+  ms = cw / mpx / (W / view.z);
+}
+function mapLine(a, b, col, width, dash, phase) {   // a line on the map; dash: [line, gap] in pixels
+  C.strokeStyle = col; C.lineWidth = width; C.setLineDash(dash || []); C.lineDashOffset = -(phase || 0);
+  C.beginPath(); C.moveTo(X(a.x), Y(a.y)); C.lineTo(X(b.x), Y(b.y)); C.stroke(); C.setLineDash([]);
+}
+function circle(x, y, r, col, width, dash) {
+  C.strokeStyle = col; C.lineWidth = width; C.setLineDash(dash || []);
+  C.beginPath(); C.arc(X(x) + 0.5, Y(y) + 0.5, r * ms, 0, 6.2832); C.stroke(); C.setLineDash([]);
+}
+function corners(x0, y0, x1, y1, col) {   // the marks around whatever is selected, in pixels
+  const n = Math.max(3, Math.round((x1 - x0) / 4)), t = ms > 2.5 ? 2 : 1;
+  C.fillStyle = col;
+  for (const [x, y, dx, dy] of [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]]) { C.fillRect(dx > 0 ? x : x - n, dy > 0 ? y : y - t, n, t); C.fillRect(dx > 0 ? x : x - t, dy > 0 ? y : y - n, t, n); }
+}
+function flag(x, y, w, h, pal) {   // a banner on a pole, waving: (x, y) is the foot of the pole
+  const top = Y(y - h * 2.1), pole = Math.max(1, Math.round(ms * 0.45)), fw = LEN(w), fh = Math.max(3, LEN(h)), amp = reduceMotion ? 0 : ms * 0.35;
+  C.fillStyle = OUTLINE; C.fillRect(X(x) - 1, top - 1, pole + 2, Y(y) - top + 1);
+  for (let i = -1; i <= fw; i++) { const d = Math.round(Math.sin(now * 4 - i / fw * 5 + x) * amp * Math.max(0, i) / fw); C.fillStyle = OUTLINE; C.fillRect(X(x) + pole + i, top + d - 1, 1, fh + 2); }
+  for (let i = 0; i < fw; i++) { const q = Math.sin(now * 4 - i / fw * 5 + x), d = Math.round(q * amp * i / fw); C.fillStyle = q > 0.35 ? pal.light : pal.mid; C.fillRect(X(x) + pole + i, top + d, 1, fh); C.fillStyle = pal.light; C.fillRect(X(x) + pole + i, top + d, 1, Math.max(1, Math.round(fh / 4))); }
+  C.fillStyle = '#e7eaf8'; C.fillRect(X(x), top, pole, Y(y) - top);
+}
 function drawFleetIcon(house, hull, n, x, y, selected, ghost) {
-  const frame = Math.floor(now * 8) % 2;
-  const img = sprite(ghost ? 'fog' : house, hull, false, frame);
-  const bob = reduceMotion ? 0 : Math.round(Math.sin(now * 2.2 + x * 0.3) * 0.6);
-  const x0 = Math.round(x - img.width / 2), y0 = Math.round(y - img.height / 2) + bob;
+  if (!onMap(x, y, 20)) return;
+  const base = sprite(house, hull, false, 0), img = shipArt(ghost ? 'fog' : house, hull, Math.floor(now * 8) % 2, ms);
+  const bob = reduceMotion ? 0 : Math.round(Math.sin(now * 2.2 + x * 0.3) * 0.6 * ms);
+  const x0 = X(x - base.width / 2), y0 = Y(y - base.height / 2) + bob;
+  if (!ghost && ms > 2.2) {   // drive flames
+    const mid = y0 + img.height / 2, n = ms * (2.2 + (reduceMotion ? 0 : Math.sin(now * 31 + x) * 0.6));
+    for (const [m, hgt, col] of [[1, 1.1, HOUSES[house].pal.mid], [0.7, 0.75, HOUSES[house].pal.light], [0.4, 0.4, '#ffffff']]) { C.fillStyle = col; C.globalAlpha = 0.85; C.beginPath(); C.moveTo(x0 + ms * 1.5, mid - hgt * ms); C.lineTo(x0 + ms * 1.5 - n * m, mid); C.lineTo(x0 + ms * 1.5, mid + hgt * ms); C.fill(); }
+    C.globalAlpha = 1;
+  }
   C.drawImage(img, x0, y0);
-  digits(n, x0 + img.width + 1, y0 + 1, ghost ? '#9aa3c9' : HOUSES[house].pal.light);
-  if (selected && Math.floor(now * 3) % 2 === 0) {
-    C.fillStyle = '#ffd166';
-    const l = x0 - 2, t = y0 - 2, r = x0 + img.width + 1, b = y0 + img.height + 1;
-    for (const [cx, cy, dx, dy] of [[l, t, 1, 1], [r, t, -1, 1], [l, b, 1, -1], [r, b, -1, -1]]) { C.fillRect(cx, cy, 2 * dx || 1, 1); C.fillRect(cx, cy, 1, 2 * dy || 1); }
+  badges.push({ n, x: x0 + img.width + 1, y: y0 + img.height / 2, col: ghost ? '#9aa3c9' : HOUSES[house].pal.light });
+  if (selected && Math.floor(now * 3) % 2 === 0) corners(x0 - 3, y0 - 3, x0 + img.width + 3, y0 + img.height + 3, '#ffd166');
+}
+function drawRocks(s) {   // an asteroid field: three rocks for each load left
+  const t = s.field.res === 'fuel' ? '#7fd4ff' : '#ffd166';
+  for (let k = 0; k < s.field.left; k++) for (let j = 0; j < 3; j++) {
+    const h = q => hash3(s.id, k * 3 + j, q), x = X(s.x - 11 + k * 4.6 + h(1) * 3.4), y = Y(s.y + 10.5 + h(2) * 4), r = Math.max(1, (0.6 + h(3) * 0.85) * ms), n = 7;
+    const blob = (dx, dy, m) => { C.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + h(4) * 6, q = r * m * (0.75 + hash3(s.id + i, k * 3 + j, 7) * 0.4); C.lineTo(x + dx + Math.cos(a) * q, y + dy + Math.sin(a) * q); } C.fill(); };
+    C.fillStyle = OUTLINE; blob(0, 0, 1.45); C.fillStyle = '#75624a'; blob(0, 0, 1); C.fillStyle = '#cdb48c'; blob(-r * 0.2, -r * 0.24, 0.6);
+    if (j === 1) { C.fillStyle = t; C.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(ms * 0.4)), Math.max(1, Math.round(ms * 0.4))); }
   }
 }
-function drawText(text, x, y, col, align) {
-  C.font = '8px Silkscreen, monospace'; C.textBaseline = 'top'; C.textAlign = align || 'center';
-  C.fillStyle = '#050713';
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) C.fillText(text, Math.round(x) + dx, Math.round(y) + dy);
-  C.fillStyle = col; C.fillText(text, Math.round(x), Math.round(y));
+function paintPirates() {   // a black flag beside the gate they lurk at
+  const l = game.lanes[game.pirates.gate], s = sysAt(l.via != null ? l.via : l.a), x = s.x + 10, y = s.y - 4;
+  flag(x, y, 9.5, 6.5, { mid: '#12131f', light: '#2b2d42' });
+  const u = ms * 0.5, cx = X(x + 5.4), cy = Y(y - 10.4) + (reduceMotion ? 0 : Math.round(Math.sin(now * 4 - 2.5 + x) * ms * 0.17));
+  C.strokeStyle = '#ff4a6a'; C.lineWidth = 1; C.fillStyle = '#ffffff';
+  C.beginPath(); C.arc(cx, cy - u * 0.5, u * 3, 0, 6.2832); C.fill(); C.fillRect(Math.round(cx - u * 1.7), Math.round(cy + u * 1.4), Math.max(2, Math.round(u * 3.4)), Math.max(1, Math.round(u * 2)));
+  C.fillStyle = '#ff4a6a'; for (const d of [-1, 1]) C.fillRect(Math.round(cx + d * u * 1.25 - u * 0.5), Math.round(cy - u * 0.9), Math.max(1, Math.round(u * 1.1)), Math.max(1, Math.round(u * 1.2)));
+}
+let mapBg = null, clusterLabels = null;
+function regionNames() {   // under everything else, so planets and lanes stay in front
+  // region names, faint, placed outside each cluster
+  if (!clusterLabels || clusterLabels.seed !== game.seed) {
+    clusterLabels = { seed: game.seed, pos: [] };
+    for (let c = 0; c < 7; c++) {   // (the Crown is the ring itself: it needs no label of its own)
+      const ss = game.systems.filter(s => s.cluster === c);
+      if (!ss.length) continue;
+      const mx = ss.reduce((a, s) => a + s.x, 0) / ss.length, my = ss.reduce((a, s) => a + s.y, 0) / ss.length;
+      const dx = mx - W / 2, dy = my - H / 2, dl = Math.hypot(dx, dy) || 1;
+      clusterLabels.pos.push({ c, x: Math.max(50, Math.min(W - 50, mx - dx / dl * 40)), y: Math.max(3, Math.min(H - 12, my - dy / dl * 32 - 4)) });
+    }
+  }
+  if (mapLo.width < 500 && view.z < 1.5) return;   // no room on a phone until you zoom in
+  C.save(); C.letterSpacing = '2px'; C.textAlign = 'center'; C.textBaseline = 'top';
+  C.font = `${Math.round(Math.min(26, 15 + view.z * 2.6) * Math.max(0.7, Math.min(1, mapLo.width / 820)))}px "Jersey 20", "Chakra Petch", sans-serif`;
+  for (const p of clusterLabels.pos) {
+    const cf = game.effects.ceasefire === p.c;
+    C.fillStyle = cf ? '#e8b04a' : '#5262ae'; C.fillText(CLUSTER_NAMES[p.c].toUpperCase() + (cf ? ' · CEASEFIRE' : ''), X(p.x), Y(p.y));
+  }
+  C.restore();
 }
 function drawMap(dt) {
-  C = mapCtx;
-  if (!game) { C.fillStyle = '#050816'; C.fillRect(0, 0, W, H); return; }
-  C.drawImage(mapBg, 0, 0);
-  for (const t of twinkles) { const v = Math.sin(now * t.s + t.p); if (v > 0.4) px(t.x, t.y, v > 0.9 ? '#ffffff' : '#9fb0e0'); }
-  const V = vis();
-  // territory
-  C.globalAlpha = 0.75;
-  for (const s of game.systems) if (s.owner) { const h = haloSprite(s.owner); C.drawImage(h, s.x - 13, s.y - 13); }
+  C = mapCtx; sizeMap(); badges = [];
+  if (!game) { C.fillStyle = '#050816'; C.fillRect(0, 0, mapLo.width, mapLo.height); return; }
+  C.imageSmoothingEnabled = true;
+  C.drawImage(mapBg.c, view.x / 2, view.y / 2, W / view.z / 2, H / view.z / 2, 0, 0, mapLo.width, mapLo.height);
+  for (const s of mapBg.stars) {   // dim, single dots: a backdrop, never mistaken for something on the map
+    if (s.far && view.z < 1.8) continue;
+    const tw = !reduceMotion && s.b > 0.9 ? 0.75 + 0.25 * Math.sin(now * s.s + s.p) : 1;
+    C.globalAlpha = tw * (s.b > 0.95 ? 0.8 : s.b > 0.7 ? 0.42 : 0.24); C.fillStyle = '#b9c6f2'; C.fillRect(X(s.x), Y(s.y), 1, 1);
+  }
   C.globalAlpha = 1;
+  const V = vis(), run = reduceMotion ? 0 : now, wide = Math.max(1, Math.min(3, ms * 0.5));
+  // territory
+  for (const s of game.systems) if (s.owner && onMap(s.x, s.y, 16)) C.drawImage(haloSprite(s.owner), (s.x - 14 - view.x) * ms, (s.y - 14 - view.y) * ms, 28 * ms, 28 * ms);
+  C.imageSmoothingEnabled = false;
+  regionNames();
   // lanes
   for (const l of game.lanes) {
     if (l.spur != null) continue; // a station sits on its gate lane, which is drawn whole
     const a = sysAt(l.a), b = sysAt(l.b);
-    if (!l.gate) dline(a.x, a.y, b.x, b.y, '#2c3a72', 3, 0);
-    else if (!l.lit) dline(a.x, a.y, b.x, b.y, '#3a2030', 5, 0);
-    else if (failing().includes(l.id)) dline(a.x, a.y, b.x, b.y, Math.sin(now * 6) > 0 ? '#ffb03a' : '#a8641c', 2, reduceMotion ? 0 : now * 12);
-    else dline(a.x, a.y, b.x, b.y, '#5a6cc0', 2, reduceMotion ? 0 : now * 6);
+    if (!l.gate) mapLine(a, b, '#3a4888', Math.max(1, wide * 0.7));
+    else if (!l.lit) mapLine(a, b, '#5a3245', wide, [3, 9]);
+    else if (failing().includes(l.id)) { mapLine(a, b, 'rgba(255,140,40,.28)', wide * 3); mapLine(a, b, Math.sin(run * 6) > 0 ? '#ffc05a' : '#d97a22', wide, [7, 5], run * 26); }
+    else { mapLine(a, b, 'rgba(90,130,240,.2)', wide * 3); mapLine(a, b, '#7f9bf5', wide, [5, 5], run * 12); }
   }
   // treaty links between houses (treaties are public)
   if (ui.showTreaties) for (const tr of game.treaties) {
     const pa = housePos(tr.a), pb = housePos(tr.b);
-    if (!pa || !pb) continue;
-    dline(pa.x, pa.y, pb.x, pb.y, tr.terms.nap ? '#7fe0a0' : tr.terms.trade ? '#e8b33c' : '#b9a6ff', 4, reduceMotion ? 0 : now * 4);
+    if (pa && pb) C.globalAlpha = 0.7, mapLine(pa, pb, tr.terms.nap ? '#7fe0a0' : tr.terms.trade ? '#e8b33c' : '#b9a6ff', wide, [2, 8], run * 8);
   }
+  C.globalAlpha = 1;
   // orders: move arrows
   for (const a of ui.orders.actions) if (a.type === 'move') {
     const f = game.fleets.find(x => x.id === a.fleet); if (!f) continue;
-    const s0 = sysAt(f.sys), s1 = sysAt(a.to), mid = a.via != null ? sysAt(a.via) : null, leg = (p, q, gap) => dline(p.x, p.y, q.x, q.y, '#ffd166', gap, reduceMotion ? 0 : now * 20);
-    if (mid) { leg(s0, mid, 2); leg(mid, s1, 2); } else leg(s0, s1, canMove(game, f, a.to).kind === 'warp' ? 5 : 2);
-    C.fillStyle = '#ffd166'; C.fillRect(s1.x - 1, s1.y - sysR(s1) - 4, 3, 1); C.fillRect(s1.x, s1.y - sysR(s1) - 3, 1, 1);
+    const s0 = sysAt(f.sys), s1 = sysAt(a.to), mid = a.via != null ? sysAt(a.via) : null, leg = (p, q, d) => { mapLine(p, q, '#2a1c05', wide + 3); mapLine(p, q, '#ffd166', wide + 1, d, run * 40); };
+    if (mid) { leg(s0, mid, [8, 4]); leg(mid, s1, [8, 4]); } else leg(s0, s1, canMove(game, f, a.to).kind === 'warp' ? [3, 9] : [8, 4]);
+    const tx = X(s1.x), ty = Y(s1.y - sysR(s1) - 2), n = Math.max(3, Math.round(ms * 1.5));
+    C.fillStyle = '#ffd166'; C.beginPath(); C.moveTo(tx - n, ty - n * 1.3); C.lineTo(tx + n, ty - n * 1.3); C.lineTo(tx, ty); C.fill();
   }
   // gates
   for (const l of game.lanes) if (l.gate) drawGateRing(l);
-  // asteroid fields: a scatter of rocks, one cluster for each load left
-  for (const s of game.systems) if (s.field) for (let k = 0; k < s.field.left; k++) {
-    const x = s.x - 11 + k * 4, y = s.y + 11 + (k % 2);
-    px(x, y, '#c9b08a'); px(x + 1, y, '#8f7a5a'); px(x, y + 1, '#6b5a42'); px(x + 2, y + 1, s.field.res === 'fuel' ? '#4a9ad8' : '#e8b33c');
-  }
-  // pirates: a black flag beside the gate they lurk at
-  if (game.pirates) {
-    const l = game.lanes[game.pirates.gate], s = sysAt(l.via != null ? l.via : l.a), x = s.x + 10, y = s.y - 15, wave = reduceMotion ? 0 : Math.floor(now * 3) % 2;
-    C.fillStyle = '#c3cbe0'; C.fillRect(x, y, 1, 10); C.fillStyle = '#ff4a6a'; C.fillRect(x + 1, y - 1 + wave, 9, 7); C.fillStyle = '#0a0c18'; C.fillRect(x + 1, y + wave, 8, 5);
-    C.fillStyle = '#ffffff'; C.fillRect(x + 3, y + 1 + wave, 4, 2); C.fillRect(x + 4, y + 3 + wave, 2, 1); C.fillStyle = '#0a0c18'; C.fillRect(x + 4, y + 1 + wave, 1, 1); C.fillRect(x + 6, y + 1 + wave, 1, 1);
-  }
+  for (const s of game.systems) if (s.field && onMap(s.x, s.y, 20)) drawRocks(s);
+  if (game.pirates) paintPirates();
   // move targets
   if (ui.mode === 'move' && ui.selFleet) {
     const f = game.fleets.find(x => x.id === ui.selFleet);
     if (f) for (const { id, mc } of moveOptions(f)) {   // solid: one step; dotted: farther; blue: a gate warp; red: you can't afford it
-      const s = sysAt(id), rr = sysR(s) + 4 + (Math.floor(now * 4) % 2);
-      pellipse(s.x, s.y, rr, rr, !mc.afford ? '#ff6b6b' : mc.kind === 'warp' ? '#7fd4ff' : '#7fe0a0', mc.kind === 'step' ? 1 : 3);
+      const s = sysAt(id), rr = sysR(s) + 4 + (reduceMotion ? 0 : Math.sin(now * 5) * 0.6);
+      circle(s.x, s.y, rr, !mc.afford ? '#ff6b6b' : mc.kind === 'warp' ? '#7fd4ff' : '#7fe0a0', wide + 0.5, mc.kind === 'step' ? null : [4, 4]);
     }
   }
   // systems
   for (const s of game.systems) {
-    const r = sysR(s), seen = V.has(s.id);
-    if (s.capital) { pellipse(s.x, s.y + 1, r + 6, 3, '#8a5a14', 1); }
-    if (s.station == null) C.drawImage(planetSprite(sysKind(s), r, !seen), s.x - r - 1, s.y - r - 1); // a station is drawn as its gate ring
-    if (s.capital) { C.fillStyle = '#e8b33c'; for (let k = -r - 6; k <= r + 6; k++) if (Math.abs(k) > r) C.fillRect(s.x + k, s.y + 1, 1, 1); }
-    if (s.owner) {
-      const pal = HOUSES[s.owner].pal;
-      C.fillStyle = OUTLINE; C.fillRect(s.x - 1, s.y - r - 6, 1, 5); C.fillRect(s.x, s.y - r - 7, 5, 4);
-      C.fillStyle = pal.mid; C.fillRect(s.x, s.y - r - 6, 4, 2); C.fillStyle = pal.light; C.fillRect(s.x, s.y - r - 6, 4, 1);
-      if (s.homeOf !== undefined && s.owner && HOUSE_KEYS.indexOf(s.owner) === s.homeOf) pellipse(s.x, s.y, r + 2, r + 2, pal.light, 2);
+    if (!onMap(s.x, s.y, 24)) continue;
+    const r = sysR(s), seen = V.has(s.id), pal = s.owner && HOUSES[s.owner].pal, x = X(s.x), y = Y(s.y);
+    if (s.station == null) {   // a station is drawn as its gate ring
+      const R = Math.max(3, Math.round(r * ms)), im = planetSprite(sysKind(s), R, !seen, s.id), o = (im.width - 1) / 2;
+      const ring = half => { for (const [m, col] of [[1.95, '#8a5a14'], [1.75, '#f0c25a'], [1.55, '#b07a22']]) { C.strokeStyle = col; C.lineWidth = Math.max(1, ms * 0.5); C.beginPath(); C.ellipse(x + 0.5, y + 0.5, R * m, R * m * 0.3, -0.16, half ? 0 : Math.PI, half ? Math.PI : 6.2832); C.stroke(); } };
+      if (s.capital) ring(0);
+      C.drawImage(im, x - o, y - o);
+      if (s.capital) ring(1);
     }
-    if (ui.sel === s.id && Math.floor(now * 3) % 2 === 0) {
-      C.fillStyle = '#ffd166'; const d = r + 4;
-      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { C.fillRect(s.x + sx * d - (sx > 0 ? 2 : 0), s.y + sy * d, 3, 1); C.fillRect(s.x + sx * d, s.y + sy * d - (sy > 0 ? 2 : 0), 1, 3); }
+    if (pal) {
+      if (s.homeOf !== undefined && HOUSE_KEYS.indexOf(s.owner) === s.homeOf) { circle(s.x, s.y, r + 2.4, OUTLINE, wide + 2); circle(s.x, s.y, r + 2.4, pal.light, wide); }
+      flag(s.x - 0.5, s.y - (s.station == null ? r + 0.4 : 7.6), 5, 3, pal);   // clear of a gate's own ring
     }
+    if (ui.sel === s.id && Math.floor(now * 3) % 2 === 0) { const d = Math.round((r + 4) * ms); corners(x - d, y - d, x + d, y + d, '#ffd166'); }
   }
   // fleets
   const A = ui.anim, t = A ? Math.min(1, A.t) : 1, e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const moving = new Set(A && A.t < 1 ? A.moves.map(m => m.fleet) : []);
-  for (const s of game.systems) {
-    const list = fleetSlots(s.id).filter(f => !moving.has(f.id));
-    list.forEach((f, k) => {
-      const p = fleetPos(s, Math.min(k, 4));
-      const known = f.house === human() || human() === 'nyx';
-      drawFleetIcon(f.house, fleetIconHull(f), squads(f), p.x, p.y, f.id === ui.selFleet, false);
-      if (!known && k === 0) { /* rivals: size only */ }
-    });
-  }
+  for (const s of game.systems) fleetSlots(s.id).filter(f => !moving.has(f.id)).forEach((f, k) => { const p = fleetPos(s, Math.min(k, 4)); drawFleetIcon(f.house, fleetIconHull(f), squads(f), p.x, p.y, f.id === ui.selFleet, false); });
   if (A && A.t < 1) for (const m of A.moves) {
     const mid = m.via != null ? sysAt(m.via) : null, first = e < 0.5, a = mid && !first ? mid : sysAt(m.from), b = mid && first ? mid : sysAt(m.to), q = mid ? (first ? e * 2 : e * 2 - 1) : e;
     if (m.warp && e > 0.12 && e < 0.88) continue;   // a warping fleet vanishes at one gate and appears at the other
@@ -4889,18 +5316,18 @@ function drawMap(dt) {
   // effects after movement: battles and dark gates
   if (A && A.t >= 1 && !A.boomed) {
     A.boomed = true;
-    for (const sid of A.battles) for (let i = 0; i < 40; i++) { const s = sysAt(sid), a = Math.random() * 6.28, sp = 10 + Math.random() * 40; mapFx.push({ x: s.x, y: s.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.6, max: 1.1, kind: 'fire' }); }
+    for (const sid of A.battles) for (let i = 0; i < 70; i++) { const s = sysAt(sid), a = Math.random() * 6.28, sp = 10 + Math.random() * 40; mapFx.push({ x: s.x, y: s.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.6, max: 1.1, kind: 'fire', r: 0.5 + Math.random() }); }
     for (const id of A.dark) { const l = game.lanes[id], a = sysAt(l.a), b = sysAt(l.b); mapFx.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: 0, vy: 0, life: 0.8, max: 0.8, kind: 'ring', r: 14 }); }
   }
   for (const p of mapFx) {
     p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - dt * 2; p.vy *= 1 - dt * 2;
-    const a = 1 - p.life / p.max;
-    if (p.kind === 'fire') { C.fillStyle = FIRE[Math.min(FIRE.length - 1, Math.floor(a * FIRE.length))]; C.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
-    else pellipse(p.x, p.y, p.r * (0.3 + a), p.r * (0.3 + a), a < 0.5 ? '#ffffff' : '#ff4a6a', 1);
+    const a = Math.min(1, 1 - p.life / p.max);
+    if (p.kind === 'fire') box(p.x, p.y, p.r, p.r, FIRE[Math.min(FIRE.length - 1, Math.floor(a * FIRE.length))]);
+    else circle(p.x, p.y, p.r * (0.3 + a), a < 0.5 ? '#ffffff' : '#ff4a6a', wide + 1);
   }
   for (let i = mapFx.length - 1; i >= 0; i--) if (mapFx[i].life <= 0) mapFx.splice(i, 1);
 }
-// Copy the pixel-art map to the screen at the current zoom, then draw labels at full resolution.
+// Copy the map to the screen, then draw the labels at full resolution.
 function clampView() {
   view.z = Math.max(ZMIN, Math.min(ZMAX, view.z));
   view.x = Math.max(0, Math.min(W - W / view.z, view.x)); view.y = Math.max(0, Math.min(H - H / view.z, view.y));
@@ -4917,14 +5344,12 @@ function centreOn(sid) {
   if (s.x > view.x + vw * 0.15 && s.x < view.x + vw * 0.85 && s.y > view.y + vh * 0.15 && s.y < view.y + vh * 0.85) return; // already in view
   view.x = s.x - vw / 2; view.y = s.y - vh / 2; clampView();
 }
-let clusterLabels = null;
 function presentMap() {
   const r = mapCv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  const cw = Math.max(1, Math.round(r.width * dpr)), ch = Math.max(1, Math.round(r.height * dpr));
-  if (mapCv.width !== cw || mapCv.height !== ch) { mapCv.width = cw; mapCv.height = ch; }
+  const cw = mapCv.width;
   const V = viewCtx;
   V.imageSmoothingEnabled = false;
-  V.drawImage(mapLo, view.x, view.y, W / view.z, H / view.z, 0, 0, cw, ch);
+  V.drawImage(mapLo, 0, 0, mapLo.width * mpx, mapLo.height * mpx);
   if (!game) return;
   const k = cw / (W / view.z), sx = x => (x - view.x) * k, sy = y => (y - view.y) * k;
   const fit = Math.max(0.62, Math.min(1, r.width / 820));   // smaller labels on a phone-sized map
@@ -4934,31 +5359,20 @@ function presentMap() {
     if (outline) { V.lineWidth = 4 * dpr; V.strokeStyle = 'rgba(5, 7, 19, .92)'; V.strokeText(text, x, y); }
     V.fillStyle = col; V.fillText(text, x, y);
   };
-  // region names, faint, placed outside each cluster
-  if (!clusterLabels || clusterLabels.seed !== game.seed) {
-    clusterLabels = { seed: game.seed, pos: [] };
-    for (let c = 0; c < 7; c++) {   // (the Crown is the ring itself: it needs no label of its own)
-      const ss = game.systems.filter(s => s.cluster === c);
-      if (!ss.length) continue;
-      const mx = ss.reduce((a, s) => a + s.x, 0) / ss.length, my = ss.reduce((a, s) => a + s.y, 0) / ss.length;
-      const dx = mx - W / 2, dy = my - H / 2, dl = Math.hypot(dx, dy) || 1;
-      clusterLabels.pos.push({ c, x: Math.max(50, Math.min(W - 50, mx - dx / dl * 40)), y: Math.max(3, Math.min(H - 12, my - dy / dl * 32 - 4)) });
-    }
-  }
-  V.save(); V.letterSpacing = '2px';
-  for (const p of clusterLabels.pos) {
-    V.font = `${Math.round(Math.min(13, 9 + view.z * 1.5) * fit * dpr)}px Silkscreen, monospace`; V.textAlign = 'center'; V.textBaseline = 'top';
-    const cf = game.effects.ceasefire === p.c;
-    V.fillStyle = cf ? '#e8b04a' : '#4a5aa0'; V.fillText(CLUSTER_NAMES[p.c].toUpperCase() + (cf ? ' · CEASEFIRE' : ''), sx(p.x), sy(p.y));
-  }
-  V.restore();
   // system names: all of them once zoomed in, otherwise the one under the pointer and the selected one
   const names = view.z >= 1.5 ? game.systems.map(s => s.id) : [ui.sel, ui.hover].filter(x => x != null);
   for (const id of new Set(names)) {
-    const s = sysAt(id), hot = id === ui.sel || id === ui.hover;
+    const s = sysAt(id), hot = id === ui.sel || id === ui.hover, under = s.station != null ? (s.field && s.field.left ? 16 : 9.5) : s.field && s.field.left ? 16 : sysR(s) + (s.homeOf !== undefined ? 4 : 2);   // clear of docks, rocks, and home rings
     const col = hot ? '#ffffff' : s.owner === human() ? HOUSES[human()].pal.light : '#c4cbea';
-    label(s.name, sx(s.x), sy(s.y + sysR(s) + 2), (hot ? 14 : 12) * fit, col, true);
-    if (view.z >= ZSYSTEM - 0.5 && !s.capital) label(paysText(s) || 'pays nothing', sx(s.x), sy(s.y + sysR(s) + 2) + 17 * fit * dpr, 11 * fit, '#9aa6d6', true);
+    label(s.name, sx(s.x), sy(s.y + under), (hot ? 14 : 12) * fit, col, true);
+    if (view.z >= ZSYSTEM - 0.5 && !s.capital) label(paysText(s) || 'pays nothing', sx(s.x), sy(s.y + under) + 17 * fit * dpr, 11 * fit, '#9aa6d6', true);
+  }
+  // how many squadrons each fleet has
+  for (const b of badges) {
+    const size = Math.round(Math.max(10, Math.min(15, 9.5 + view.z * 1.5) * fit) * dpr), y = Math.round(b.y * mpx - size * 0.62), x = Math.round(b.x * mpx);
+    V.font = `700 ${size}px "Chakra Petch", "Segoe UI", sans-serif`; V.textAlign = 'left'; V.textBaseline = 'top';
+    const w = V.measureText(b.n).width; V.fillStyle = 'rgba(5, 7, 19, .88)'; V.fillRect(x, y, Math.ceil(w + 6 * dpr), Math.round(size * 1.24));
+    V.fillStyle = b.col; V.fillText(b.n, x + 3 * dpr, y + size * 0.14);
   }
   // each house's name above its home (or another system it holds), so it's clear who is where
   for (const h of houseKeys(game)) {
@@ -4967,24 +5381,24 @@ function presentMap() {
     label(HOUSES[h].short + (h === human() ? ' (you)' : ''), sx(p.x), sy(p.y - sysR(p) - 8) - size * dpr - 2 * dpr, size, HOUSES[h].pal.light, true);
   }
   // the failing gates
-  for (const fl of failing().map(id => game.lanes[id])) if (fl.lit) { const a = sysAt(fl.a), b = sysAt(fl.b); label('FAILING', sx((a.x + b.x) / 2), sy((a.y + b.y) / 2 + (fl.via != null ? -20 : 6)), 11 * fit, '#ffb03a', true); }
+  for (const fl of failing().map(id => game.lanes[id])) if (fl.lit) { const a = sysAt(fl.a), b = sysAt(fl.b); label('FAILING', sx((a.x + b.x) / 2), sy((a.y + b.y) / 2 - (fl.via != null && sysAt(fl.via).owner ? 14.6 : 8.8)) - 14 * fit * dpr, 11 * fit, '#ffb03a', true); }
 }
 const mapFx = [];
 function housePos(h) { const home = sysAt(game.houses[h].home); if (home.owner === h) return home; return game.systems.find(s => s.owner === h) || null; }
 function drawGateRing(l) {
   const a = sysAt(l.a), b = sysAt(l.b), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-  if (l.via != null) { const st = sysAt(l.via); C.fillStyle = '#0b1028'; C.fillRect(mx - 6, my - 6, 13, 13); pellipse(mx, my, 7, 7, st.owner ? HOUSES[st.owner].pal.mid : '#33407a', 1); } // the station's dock, edged in its holder's colour
-  if (!l.lit) { for (let i = 0; i < 10; i += 2) { const an = i / 10 * 6.2832 + 0.3; px(mx + Math.cos(an) * 4, my + Math.sin(an) * 4, '#5a3a4a'); } return; }
-  const dims = failing(), isDim = dims.includes(l.id), spin = reduceMotion ? 0 : now * (isDim ? 2.5 : 0.8);
-  C.fillStyle = OUTLINE; C.fillRect(mx - 1, my - 1, 3, 3);
-  for (let i = 0; i < 10; i++) {
-    const an = i / 10 * 6.2832 + spin;
-    const col = isDim ? (Math.sin(now * 9 + i * 1.7) > 0 ? '#ffb03a' : '#ff5a3a') : ((i % 3) ? '#7fd4ff' : '#3b6fd0');
-    px(mx + Math.cos(an) * 4, my + Math.sin(an) * 4, col);
+  if (!onMap(mx, my, 14)) return;
+  const x = X(mx), y = Y(my), isDim = failing().includes(l.id), wide = Math.max(1, ms * 0.5);
+  if (l.via != null) {   // the station's dock, edged in its holder's colour
+    const st = sysAt(l.via), col = st.owner ? HOUSES[st.owner].pal.mid : '#5265a8', r = 7.6 * ms;
+    C.fillStyle = 'rgba(7, 9, 18, .82)'; C.beginPath(); C.arc(x + 0.5, y + 0.5, r, 0, 6.2832); C.fill();
+    circle(mx, my, 7.6, col, wide + 0.5);
+    for (let i = 0; i < 4; i++) { const q = i * Math.PI / 2 + Math.PI / 4, n = Math.max(2, Math.round(ms * 1.5)); C.fillStyle = OUTLINE; C.fillRect(Math.round(x + Math.cos(q) * r - n / 2) - 1, Math.round(y + Math.sin(q) * r - n / 2) - 1, n + 2, n + 2); C.fillStyle = st.owner ? HOUSES[st.owner].pal.light : '#8fa0dc'; C.fillRect(Math.round(x + Math.cos(q) * r - n / 2), Math.round(y + Math.sin(q) * r - n / 2), n, n); }
   }
-  px(mx, my, isDim ? (Math.sin(now * 15) > 0 ? '#ffffff' : '#ffb03a') : '#c8f0ff');
-  if (human() === 'solenne' && failingSoon().includes(l.id)) { C.fillStyle = '#ffb03a'; C.fillRect(mx - 1, my - 8, 3, 2); }
-  if (game.effects.closed === l.id) { pellipse(mx, my, 6, 6, '#ff4a6a', 1); C.fillStyle = '#ff4a6a'; C.fillRect(mx - 1, my - 1, 3, 3); }
+  const im = gateSprite(!l.lit ? 'dark' : isDim ? 'failing' : 'lit', Math.max(4, Math.round(5 * ms)), !l.lit || reduceMotion ? 0 : Math.floor(now * (isDim ? 26 : 10)) % 24), o = (im.width - 1) / 2;
+  C.drawImage(im, x - o, y - o);
+  if (l.lit && human() === 'solenne' && failingSoon().includes(l.id)) box(mx - 1.5, my - 10.5, 3, 2, '#ffb03a');
+  if (game.effects.closed === l.id) { circle(mx, my, 6.2, '#ff4a6a', wide + 1); box(mx - 4, my - 1, 8, 2, '#ff4a6a'); }
 }
 
 // ---------- Battle replay ----------
@@ -5306,7 +5720,7 @@ function dockHtml(f, here, canBuild, tail = '') {
 function harvestRow(f) {
   if (!squads(f)) return '';
   const mv = moveOrderFor(f.id), to = mv ? mv.to : f.sys, s = sysAt(to), ho = harvestOrderFor(f.id), can = !harvestWhy(game, human(), to), threat = pirateThreat(game, { ...f, grid: mergedGrid(f) }, to);
-  return `${can || ho ? `<div class="row"><button class="btn small" data-harvest="${f.id}" aria-pressed="${!!ho}">${ho ? 'Don’t harvest' : `Harvest asteroids: +${harvestLoad(game, human(), s)} ${s.field.res}`}</button><span class="muted">${ho && !can ? 'It won’t be at a field, so this order would do nothing.' : `${s.field.left} load${s.field.left > 1 ? 's' : ''} left at ${esc(s.name)}. Uses an order; ${Math.round(RULES.HARVEST.risk * 100)}% chance of losing the fleet’s smallest ship.`}</span></div>` : ''}
+  return `${can || ho ? `<div class="row"><button class="btn small" data-harvest="${f.id}" aria-pressed="${!!ho}">${ho ? 'Don’t harvest' : `Harvest asteroids: +${harvestLoad(game, human(), s)} ${s.field.res}`}</button><span class="muted">${ho && !can ? 'It won’t be at a field, so this order would do nothing.' : `${s.field.left} load${s.field.left > 1 ? 's' : ''} left at ${esc(s.name)}. Uses an order; ${harvestRisk(s) ? `${Math.round(harvestRisk(s) * 100)}% chance of losing the fleet’s smallest ship` : 'it’s safe here'}.`}</span></div>` : ''}
     ${threat ? `<span class="warnline">${threat === 'escorted' ? 'Pirates lurk here, but this fleet has enough escorts to drive them off.' : `Pirates lurk here and want its largest ship. ${RULES.PIRATES.escorts} or more small ships (costing ${RULES.PIRATES.small} or less) would drive them off.`}</span>` : ''}`;
 }
 const pirateText = () => { const p = game.pirates; return p ? `<b>Pirates</b> lurk at ${esc(game.lanes[p.gate].name)} this round, hunting large ships of ${orList(p.prey.map(k => k === human() ? 'your house' : HOUSES[k].short))} there or beside it. ${RULES.PIRATES.escorts} small escorts drive them off.` : ''; };
@@ -5371,7 +5785,7 @@ function fleetsHtml() {
       <li>A build order covers any number of ships at one system. At the Concord it costs ${RULES.CAPITAL_FEE} credits extra.</li>
       <li>A move order takes one fleet one step for free, or two steps for ${farCost(game, h) || 'no'} fuel. Passing through a rival's system without a non-aggression treaty costs ${RULES.PASSAGE} more, and a hostile fleet waiting there stops you.</li>
       <li><b>Gate warp:</b> from a lit gate's station to any other lit gate, for ${warpCost(game, h)} fuel.</li>
-      <li><b>Asteroids:</b> a fleet that ends the round at a gate station with an asteroid field can use an order to harvest it: ${RULES.HARVEST.credits} credits or ${RULES.HARVEST.fuel} fuel, unless a hostile fleet is there.</li>
+      <li><b>Asteroids:</b> a fleet that ends the round at an asteroid field can use an order to harvest it. The two at your own inner worlds are safe, and bring ${RULES.HARVEST.home.credits} credits or ${RULES.HARVEST.home.fuel} fuel a load. Those at gates bring ${RULES.HARVEST.credits} credits or ${RULES.HARVEST.fuel} fuel, but can cost you a ship, and a hostile fleet stops you.</li>
       <li>Rearranging ships uses no order: click or drag a ship to any place in a fleet, or into another fleet at the same system.</li>
       <li>New ships are built before fleets move, so they go wherever their fleet goes. A fleet of only new ships moves from the next round.</li>
       <li>Toughness and firepower are out of 10. Toughness includes your house's bonuses.</li></ul></details>
@@ -5451,7 +5865,7 @@ function renderSel() {
       ${s.safe ? `<dt>${s.inner ? 'Inner world' : 'Home'}</dt><dd>${s.inner ? `Only ${hname(s.safe)} can enter, so it can never be taken` : `Can never be taken. ${game.houses[s.safe].blockaded ? `<b style="color:var(--bad)">Blockaded by ${hname(game.houses[s.safe].blockaded)}: its house's systems pay half</b>` : 'A rival fleet left alone here blockades it, which halves its house\'s income from systems'}`}</dd>` : ''}
       ${s.owner && !s.capital && !s.safe ? `<dt>Militia</dt><dd>${militiaNeed(game, s.owner)}+ squadrons to take it${s.owner !== h ? (hasClaim(game, h, s.owner) || s.prev === h ? ' (you have a claim)' : ' (no claim: costs you 1 mandate)') : ''}</dd>` : ''}
       ${s.owner && s.owner !== h && hostile(game, h, s.owner) && attackWarnings(game, h, s.owner).length ? `<dt>Allies</dt><dd style="color:var(--gold)">${attackWarnings(game, h, s.owner).map(esc).join(' ')}</dd>` : ''}
-      ${s.field ? `<dt>Asteroids</dt><dd>${s.field.left ? `${s.field.left} of ${RULES.HARVEST.loads} loads left, ${harvestLoad(game, h, s)} ${s.field.res} each for you: a fleet here can harvest` : 'Mined out'}</dd>` : ''}
+      ${s.field ? `<dt>Asteroids</dt><dd>${s.field.left ? `${s.field.left} of ${RULES.HARVEST.loads} loads left, ${harvestLoad(game, h, s)} ${s.field.res} each for you${harvestRisk(s) ? '' : ', with no risk to ships'}: a fleet here can harvest` : 'Mined out'}</dd>` : ''}
       ${game.pirates && pirateRange(game, game.pirates.gate).includes(s.id) ? `<dt>Pirates</dt><dd style="color:var(--bad)">${pirateText()}</dd>` : ''}
       ${s.station != null ? '<dt>Toll</dt><dd>Fleets entering pay its holder a fuel toll</dd>' : ''}
       ${swayRivals(s).length ? `<dt>Courted</dt><dd>${listOf(swayRivals(s).map(k => `${k === h ? 'You have' : hname(k) + ' has'} ${supportText(s, k)}`))}</dd>` : ''}
@@ -5612,33 +6026,391 @@ function goalsHtml() {
     ${list.length ? '<span class="muted">Rivals can’t see any of these. When you fulfil an ambition, everyone hears of it.</span>' : ''}</div>`;
 }
 // ---------- Achievements ----------
-const TROPHY_N = Object.keys(TROPHIES).length;
+const TROPHY_N = Object.keys(TROPHIES).length, TIER_N = TIERS.map((_, i) => Object.values(TROPHIES).filter(T => T.tier === i).length);
+const TIER_ART = [null,
+  ['.........', '.........', '...###...', '..#####..', '.##o####.', '.#######.', '.####o##.', '..#####..', '.........'],
+  ['...###...', '..##.....', '.##......', '.##......', '.##......', '.###...#.', '..#####..', '...###...', '.........'],
+  ['.........', '...###..o', '..#####oo', '.#####oo.', '.###oo##.', '.oo#####.', 'oo#####..', 'o..###...', '.........'],
+  ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..#####..', '.##...##.', '.#.....#.'],
+  ['#...#...#', '.#..#..#.', '..#.o.#..', '...ooo...', '##ooooo##', '...ooo...', '..#.o.#..', '.#..#..#.', '#...#...#']];
+const rewardLine = T => 'Reward: ' + T.reward + (/[.!?…]$/.test(T.reward) ? '' : '.');
+const tierIcon = n => `<svg class="tiericon" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">${TIER_ART[n].map((r, y) => [...r].map((c, x) => c === '.' ? '' : `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'o' ? '#fff' : TIERS[n].col}"/>`).join('')).join('')}</svg>`;
 // Rivals' secret ones stay out of sight until the game is over (online, the server never sends them)
 const mayKnow = (k, id) => TROPHIES[id] && (k === human() || game.over || !TROPHIES[id].secret);
 const trophiesOf = k => (game.houses[k].trophies || []).filter(t => mayKnow(k, t[0]));
-function openTrophies(k) { ui.trophyOf = k || human(); renderTrophies(); if (!$('trophies').open) $('trophies').showModal(); }
+function openTrophies(k) { ui.trophyOf = k || human(); ui.trophyPage = 0; ui.trophyPick = null; if (!$('trophies').open) $('trophies').showModal(); renderTrophies(); }
 function renderTrophies() {
-  const h = human(), k = ui.trophyOf, mine = k === h, list = trophiesOf(k).slice().reverse(), wear = ui.orders.title !== undefined ? ui.orders.title : me().title;
+  const h = human(), k = ui.trophyOf, mine = k === h, wear = ui.orders.title !== undefined ? ui.orders.title : me().title, all = trophiesOf(k), had = new Set(all.map(t => t[0]));
+  const list = all.slice().reverse(); if (ui.trophySort === 'rare') list.sort((a, b) => TROPHIES[b[0]].tier - TROPHIES[a[0]].tier);
   const hs = houseKeys(game).sort((a, b) => trophiesOf(b).length - trophiesOf(a).length);
-  $('trophiesBody').innerHTML = `<div class="row between"><h2 id="h-trophies">Trophy room</h2><button class="btn small" data-tclose="1">Close</button></div>
-    <p class="muted">Achievements are worth no prestige whatsoever. There are ${TROPHY_N}, and everyone earns at least one a round. ${game.over ? 'The game is over, so everyone’s secret ones are on show.' : 'Purple ones would give something away, so rivals see them only when the game is over.'}</p>
-    <div class="row" role="group" aria-label="House">${hs.map(x => `<button class="btn small" data-tview="${x}" aria-pressed="${x === k}">${swatch(x)} ${HOUSES[x].short} · ${trophiesOf(x).length}</button>`).join('')}</div>
-    <h3>${swatch(k)} ${HOUSES[k].name}${titleOf(game, k) ? `, <i>${esc(titleOf(game, k))}</i>` : ''}</h3>
-    ${mine && !game.over ? `<span class="muted">Pick any achievement rivals can see as your title. It appears beside your name on the leaderboard from next round; otherwise your latest one does.${wear ? ' <button class="btn small" data-wear="">Use my latest</button>' : ''}</span>` : ''}
-    ${list.length ? `<ul class="trophylist">${list.map(([id, r]) => { const T = TROPHIES[id]; return `<li class="${T.secret ? 'secret' : ''}"><b>${esc(T.name)}</b><span class="muted">${esc(T.text)} · round ${r}</span>${mine && !T.secret && !game.over ? wear === id ? '<b class="met">Your title</b>' : `<button class="btn small" data-wear="${id}">Wear it</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="muted">Nothing yet. The first ones arrive when round 1 resolves.</p>'}`;
+  if (!list.some(t => t[0] === ui.trophyPick)) ui.trophyPick = list.length ? list[0][0] : null;
+  $('trophiesBody').innerHTML = `<div class="row between"><h2 id="h-trophies">Trophy room</h2><span class="row"><button class="btn small" data-tsort="1">${ui.trophySort === 'rare' ? 'Show newest first' : 'Show rarest first'}</button><button class="btn small" data-tclose="1">Close</button></span></div>
+    <p class="muted trules">Achievements are worth no prestige whatsoever, but each has its own reward. ${game.over ? 'The game is over, so everyone’s secret ones are on show.' : 'Rivals can’t see the ones that would give something away until the game is over.'}${mine && !game.over ? ' Wear one as your title and it appears beside your name; otherwise your latest does.' : ''}</p>
+    <div class="row" role="group" aria-label="House">${hs.map(x => `<button class="btn small" data-tview="${x}" aria-pressed="${x === k}" aria-label="${HOUSES[x].short}, ${trophiesOf(x).length}">${swatch(x)} <span class="hn">${HOUSES[x].short} · </span>${trophiesOf(x).length}</button>`).join('')}</div>
+    <div class="tiers"><span>${mine ? 'You have' : HOUSES[k].short + ' has'} ${list.length} of ${TROPHY_N}</span>${TIERS.map((T, i) => T ? `<span style="color:${T.col}" title="${T.text}">${tierIcon(i)} <span class="tn">${T.name} </span>${[...had].filter(id => TROPHIES[id].tier === i).length}/${TIER_N[i]}</span>` : '').join('')}</div>
+    <div class="tgrid"></div><div class="row between tpager"></div><div class="tshow"></div>`;
+  // as many as there is room for, then pages
+  const grid = $('trophiesBody').querySelector('.tgrid'), cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length, pagerH = 40;
+  const rows = room => Math.max(1, Math.floor((room + 6) / 54));
+  let per = cols * rows(grid.clientHeight); if (list.length > per) per = cols * rows(grid.clientHeight - pagerH);
+  const pages = Math.max(1, Math.ceil(list.length / per)), p = ui.trophyPage = Math.max(0, Math.min(pages - 1, ui.trophyPage || 0));
+  grid.innerHTML = list.slice(p * per, (p + 1) * per).map(([id]) => `<button type="button" style="--tier:${TIERS[TROPHIES[id].tier].col}" data-tpick="${id}" aria-pressed="${id === ui.trophyPick}">${tierIcon(TROPHIES[id].tier)}<span>${esc(TROPHIES[id].name)}</span></button>`).join('') || '<p class="muted">Nothing yet. The first ones arrive when round 1 resolves.</p>';
+  $('trophiesBody').querySelector('.tpager').innerHTML = pages > 1 ? `<button class="btn small" data-tpage="-1"${p ? '' : ' disabled'}>Previous</button><span class="muted">Page ${p + 1} of ${pages}</span><button class="btn small" data-tpage="1"${p < pages - 1 ? '' : ' disabled'}>Next</button>` : '';
+  const show = $('trophiesBody').querySelector('.tshow'), id = ui.trophyPick, T = TROPHIES[id];
+  if (!T) { show.hidden = true; return; }
+  show.style.setProperty('--tier', TIERS[T.tier].col);
+  show.innerHTML = `<b>${tierIcon(T.tier)} ${esc(T.name)}</b><span>${esc(T.text)} <span class="muted">(${TIERS[T.tier].name}: ${TIERS[T.tier].text})</span></span><span class="reward">${esc(rewardLine(T))}</span>
+    <div class="row">${mine ? `<button class="btn small" data-cheer="${id}">Celebrate</button>` : ''}${mine && !T.secret && !game.over ? wear === id ? `<b class="met">Your title</b><button class="btn small" data-wear="">Use my latest instead</button>` : `<button class="btn small" data-wear="${id}">Wear it as my title</button>` : ''}<span class="muted">Earned in round ${all.find(x => x[0] === id)[1]}${T.secret && !game.over ? '. Rivals can’t see it yet' : ''}</span></div>`;
 }
+window.addEventListener('resize', () => { if ($('trophies').open) renderTrophies(); });
 $('trophyBtn').addEventListener('click', () => openTrophies());
 $('trophies').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.tclose) { $('trophies').close(); return; }
-  if (t.dataset.tview) { ui.trophyOf = t.dataset.tview; Sfx.play('select'); renderTrophies(); }
+  if (t.dataset.cheer) { Fanfare.play([t.dataset.cheer]); return; }
+  const again = sel => { renderTrophies(); const b = $('trophiesBody').querySelector(sel); if (b && !b.disabled) b.focus(); };   // drawn afresh, so put the keyboard back
+  if (t.dataset.tpick) { ui.trophyPick = t.dataset.tpick; Sfx.play('select'); again(`[data-tpick="${t.dataset.tpick}"]`); return; }
+  if (t.dataset.tpage) { ui.trophyPage += +t.dataset.tpage; ui.trophyPick = null; Sfx.play('select'); again(`[data-tpage="${t.dataset.tpage}"]`); return; }
+  if (t.dataset.tsort) { ui.trophySort = ui.trophySort === 'rare' ? '' : 'rare'; ui.trophyPage = 0; ui.trophyPick = null; Sfx.play('select'); again('[data-tsort]'); return; }
+  if (t.dataset.tview) { ui.trophyOf = t.dataset.tview; ui.trophyPage = 0; ui.trophyPick = null; Sfx.play('select'); renderTrophies(); }
   if (t.dataset.wear !== undefined) { ui.orders.title = t.dataset.wear || null; Sfx.play('place'); save(); renderTrophies(); renderAll(); }
 });
+// ---------- The fanfare ----------
+// Every achievement gets a wildly disproportionate celebration before the round report opens. It is for show only: nothing
+// here touches the game. With reduced motion switched on, the words and the confetti are there but nothing moves.
+const FF_NEWS = ['{h} achieves “{n}”; crowds weep, faint, and ask what it means', 'Economists confirm: still worth 0 prestige', 'Statue of {h} commissioned, funded, and already leaning', 'Jump gate briefly renamed in honour of {h}', 'Rival houses “not jealous”, say rival houses, jealously',
+  'Local whale unimpressed', 'Concord declares a holiday, then remembers there is a war on', 'Confetti shortage enters its third day', '{h} thanks parents, crew, and the snack machine', 'Scientists detect applause from beyond the galaxy', 'Trumpeters’ union demands overtime', 'Cleaning crews request reinforcements',
+  'Asked for comment, the admirals saluted, sobbed, and saluted again', 'Commemorative plates sell out in every port', 'Trophy too big for airlock; airlock to be replaced', 'Poet Laureate runs out of adjectives'];
+const Fanfare = (() => {
+  const box = $('fanfare'), cv = $('ffcv'), stage = $('ffStage'), C = cv.getContext('2d');
+  const COLS = ['#ff4d6d', '#ffcf3f', '#4de1ff', '#7dff8a', '#c58bff', '#ff9a3c', '#ffffff'], G = 0.62, MAX = 900;
+  const CUP = ['..gggggggggg..', 'gg.gwgggggdggg', 'g..gwgggggdg.g', 'g..gwgggggdg.g', 'gg.gwggggddggg', '.ggggggggdggg.', '....ggggdd....', '.....gggd.....', '......gd......', '......gd......', '.....gggd.....', '...ggggggdd...', '...rrrrrrrr...', '..rrrrrrrrrr..'];
+  let st = null, W = 0, H = 0, floor = 0, pile = null, heap = null;
+  const rnd = (a, b) => a + Math.random() * (b - a), any = a => a[Math.floor(Math.random() * a.length)];
+  function size() {   // drawn at half size and scaled up, so that the confetti is as chunky as everything else
+    W = cv.width = Math.max(1, Math.round(box.clientWidth / 2)); H = cv.height = Math.max(1, Math.round(box.clientHeight / 2)); floor = H - 17;
+    C.imageSmoothingEnabled = false;   // (setting the size switches it back on)
+    pile = document.createElement('canvas'); pile.width = W; pile.height = H; heap = new Float32Array(Math.ceil(W / 4) + 1);
+  }
+  const piece = (x, y, vx, vy) => { if (st.bits.length < MAX) st.bits.push({ x, y, vx, vy, w: rnd(2, 5), h: rnd(2, 4), c: any(COLS), a: rnd(0, 6), va: rnd(5, 14), s: rnd(0, 6) }); };
+  function cannons(n) {
+    for (let i = 0; i < n; i++) { const L = i % 2, a = rnd(0.12, 0.75), v = H * rnd(0.7, 2.1); piece(L ? 0 : W, floor - 4, (L ? 1 : -1) * Math.sin(a) * v * Math.max(0.6, Math.min(1.3, W / H)), -Math.cos(a) * v); }
+    Sfx.play('cannon', -0.8); Sfx.play('cannon', 0.8);
+  }
+  function firework(px, py) {
+    const x = px != null ? px : rnd(0.1, 0.9) * W, y = py != null ? py : rnd(0.12, 0.5) * H, c = any(COLS), n = 46;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, v = H * (i % 2 ? 0.42 : 0.26) * rnd(0.9, 1.1); st.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 2 ? c : '#fff', t: 0, life: rnd(0.7, 1.3) }); }
+    Sfx.play('boom', (x / W - 0.5) * 1.4, 0.8);
+  }
+  function parade() {   // your own ships fly past in formation, throwing confetti
+    const h = human(), hulls = ['corvette', 'frigate', 'cruiser', 'frigate', 'corvette'];
+    st.ships = hulls.map((hull, i) => ({ hull, x: -40 - Math.abs(i - 2) * 26, y: H * 0.2 + (i - 2) * Math.min(26, H * 0.07) })); st.shipHouse = h;
+  }
+  const cupPal = n => ({ g: ['', '#b08d62', '#aeb8dc', '#35bfe0', '#e8b33c', '#f060c4'][n], w: ['', '#e6d2ae', '#f4f6ff', '#c8f6ff', '#fff3c0', '#ffd6f2'][n], d: ['', '#75593a', '#6d78a6', '#1c7a9c', '#a8701c', '#9a2f8a'][n], r: '#6e1a26' });   // in the colour of its tier
+  function cup(n) {
+    const c = document.createElement('canvas'), k = cupPal(n); c.width = 14; c.height = 14; c.className = 'ffcup';
+    const g = c.getContext('2d'); CUP.forEach((r, y) => [...r].forEach((ch, x) => { if (k[ch]) { g.fillStyle = k[ch]; g.fillRect(x, y, 1, 1); } }));
+    return c;
+  }
+  // ---- The cast: two heralds every time, and one special act for each achievement ----
+  const HERALD = ['....lhh.........', '...hhhhh........', '..hhhhhhh.......', '...sssss......gg', '...ssbss....gggg', '...ssssggggggggg', '....sss.llll.ggg', '...hhhhsllll...g', '..hhhhhhlhhl....', '..hlhhh.lhhl....', '..hlhhh..ll.....', '..hlhhh.........', '...hhhh.........', '...dddd.........', '...d..d.........', '...d..d.........', '..bb.bb.........'];
+  const WHALE = ['......bbbbbbbbb.........b.b.', '....bbbbbbbbbbbbb.......bbb.', '..bbbbbbbbbbbbbbbbb......bb..', '.bbbbbbbbbbbbbbbbbbbb...bb..', '.bbbkbbbbbbbbbbbbbbbbbbbbb..', 'bbbbbbbbbbbbbbbbbbbbbbbbb...', 'kkkkkbbbbbbbbbbbbbbbbbb.....', '.wwwwwkbbbbbbbbbbbbb........', '..wwwwwwwbddbbbbb...........', '....wwwwwwdd................', '..........ddd...............'];
+  const JUDGE = ['..nnnnn..', '.nnnnnnn.', '.nsssssn.', '..sbsbs..', '..sssss..', '..skkks..', '.rrrrrrr.', 'rrrwwwrrr', 'rrrrwrrrr', 'rrrrwrrrr'];
+  const CARDS = ['10', '11', '9¾', '12', '∞', 'YES', 'A+', '10½', '7?', 'WOW'];
+  const COW = ['..........w.w', '..........www', '.wwwwwwwwwkww', 'wwkkwwwwwwwwp', 'w.wkkwwkkw.pp', 'w.wwwwwkkw...', '..w.w..w.w...', '..k.k..k.k...'];
+  const UFO = ['.......ccccc.......', '......cwccccc......', '.....ccccccccc.....', '..mmmmmmmmmmmmmmm..', 'mmymmmymmmymmmymmmm', '.ddddddddddddddddd.', '....ddddddddddd....'];
+  const DUCK = ['....yyyyy......', '...yyyyyyy.....', '...ykyyyyy.....', 'ooooyyyyyy.....', '.oooyyyyyy....y', '....yyyyy....yy', '...yyyyyyyyyyyy', '..yyyyddddyyyyy', '..yyyyydddyyyyy', '..yyyyyyyyyyyy.', '...yyyyyyyyyy..'];
+  const PIANO = ['kkkkkkkkkkkkkk', 'kbbbbbbbbbbbbk', 'kbbbbbbbbbbbbk', 'kbbbbbbbbbbbbk', 'kkkkkkkkkkkkkkkk', 'kwkwwkwkwwkwkwwk', 'kwwwwwwwwwwwwwwk', 'kkkkkkkkkkkkkkkk', '.kk..........kk.', '.kk..........kk.', '.kk..........kk.'];
+  const DIPLOMAT = ['..hhhhh..', '..hhhhh..', '.hhhhhhh.', '..sssss..', '..sbsbs..', '..sssss..', '..skkks..', '.lllhlll.', 'llllhllll', 's.llhll.s', '..llhll..', '..dd.dd..', '..dd.dd..'];
+  const BANNERS = ['WELL DONE, PROBABLY', 'YOUR AD HERE', 'HAPPY BIRTHDAY, WHOEVER', 'SEND SNACKS', 'THIS COST NINE CREDITS', 'MARRY ME, ADMIRAL', 'WE ARE ALSO SURPRISED'];
+  const paint = {};
+  function figure(name, rows, pal) {   // a little picture with a dark outline
+    const key = name + human();
+    if (paint[key]) return paint[key];
+    const w = Math.max(...rows.map(r => r.length)), c = document.createElement('canvas'), g = c.getContext('2d'), on = (x, y) => rows[y] && rows[y][x] && rows[y][x] !== '.'; c.width = w + 2; c.height = rows.length + 2;
+    for (let y = -1; y <= rows.length; y++) for (let x = -1; x <= w; x++) { const ch = on(x, y) ? pal[rows[y][x]] : on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1) ? '#050713' : null; if (ch) { g.fillStyle = ch; g.fillRect(x + 1, y + 1, 1, 1); } }
+    return (paint[key] = c);
+  }
+  const words = (text, x, y, size, col) => { C.font = `${size}px "Jersey 20", sans-serif`; C.textAlign = 'center'; C.textBaseline = 'middle'; C.fillStyle = col; C.fillText(text, x, y); };
+  const lowest = () => { const b = stage.querySelector('.ffbtns'); return b ? (b.getBoundingClientRect().bottom - box.getBoundingClientRect().top) / 2 : H; };   // where the words end
+  function drawCast() {
+    const t = reduceMotion ? 5 : st.t, p = HOUSES[human()].pal, scale = Math.max(2, Math.round(Math.min(H / 150, W / 85))), rise = Math.min(1, t / 0.35), still_ = reduceMotion;
+    // the heralds pop up in the bottom corners and blow until the fanfare ends
+    const him = figure('herald', HERALD, { l: p.light, h: p.mid, d: p.dark, s: '#e9b48a', b: '#1a1020', g: '#ffd45a' }), hw = him.width * scale, hh = him.height * scale;
+    for (const side of [0, 1]) {
+      const blow = t < 3 && !still_ ? Math.round(Math.abs(Math.sin(t * 13 + side)) * 2) : 0, x = side ? W - 6 : 6, y = Math.round(floor - hh * rise + 2 * scale - blow);
+      C.save(); C.translate(x, y); C.scale(side ? -1 : 1, 1); C.drawImage(him, 0, 0, hw, hh); C.restore();
+      if (t < 3 && !still_ && Math.random() < 0.09) st.notes.push({ x: side ? W - 6 - hw : 6 + hw, y: y + 5 * scale, vx: (side ? -1 : 1) * rnd(10, 45), t: 0, c: any(COLS) });
+    }
+    for (const n of st.notes) { C.globalAlpha = Math.max(0, 1 - n.t / 1.8); C.fillStyle = n.c; const x = Math.round(n.x + Math.sin(n.t * 6) * 4), y = Math.round(n.y); C.fillRect(x, y, 4, 3); C.fillRect(x + 3, y - 8, 1, 9); C.fillRect(x + 3, y - 8, 4, 2); }
+    C.globalAlpha = 1;
+    if (ACTS[st.act]) ACTS[st.act](t, scale, still_);
+  }
+  // A speech bubble with its tail at (x, y)
+  function bubble(text, x, y) {
+    C.font = '15px "Jersey 20", sans-serif'; const bw = Math.max(28, Math.ceil(C.measureText(text).width) + 12), bx = Math.max(2, Math.min(W - bw - 2, x - bw / 2)), by = Math.max(2, y - 20);
+    C.fillStyle = '#050713'; C.fillRect(bx - 1, by - 1, bw + 2, 18); C.fillStyle = '#ffffff'; C.fillRect(bx, by, bw, 16); C.fillRect(Math.max(bx + 4, Math.min(bx + bw - 8, x - 2)), by + 16, 4, 4); words(text, bx + bw / 2, by + 8, 15, '#10162f');
+  }
+  // The special acts. Each draws itself at t seconds; low ones need room between the buttons and the floor.
+  const LOW = ['judges', 'conga', 'kraken'];
+  const ACTS = {
+    whale(t, scale, stay) {   // it swims past, tail swishing. It has seen better.
+      const pal = { b: '#4a78b8', d: '#2f5590', w: '#cfe0f5', k: '#10162f' }, k = scale + 1, flap = Math.sin(t * 4.2) > 0;
+      const im = flap ? figure('whale', WHALE, pal) : figure('whale2', [...WHALE.slice(0, 8), '..wwwwwwwwbbbddb...........', '....wwwwwwwwdddd...........', '..............dd...........'], pal);
+      const w = im.width * k, q = stay ? 0.35 : t / 10, x = Math.round(W + 20 - q * (W + w + 60)), y = Math.round(H * 0.12 + (stay ? 0 : Math.sin(t * 2.1) * 4));
+      if (x < -w - 20) return;
+      for (let i = 0; i < im.width; i++) {   // a wave runs down its body and is widest at the flukes
+        const u = i / im.width, dy = Math.sin(t * 4.2 - u * 3.4) * (0.35 + 4.2 * u * u * u) * k, squash = u > 0.76 ? 1 - 0.3 * Math.abs(Math.cos(t * 4.2 - u * 3.4)) : 1, hh = im.height * k * squash;
+        C.drawImage(im, i, 0, 1, im.height, x + i * k, Math.round(y + dy + (im.height * k * 0.3) * (1 - squash)), k, hh);
+      }
+      if (!stay && t < 9 && Math.random() < 0.12) st.bubbles.push({ x: x + 3 * k, y: y + 6 * k, t: 0, r: rnd(1, 3) });
+      if (!stay) at('song', 1.2, () => Sfx.play('whale'));
+      if (stay || (t > 2.6 && t < 7.5)) bubble(st.said, x + 7 * k, y - 4);
+    },
+    judges(t, scale, stay) {   // three impartial experts
+      if (t < 0.9) return;
+      const im = figure('judge', JUDGE, { n: '#d8dcec', s: '#e9b48a', b: '#1a1020', k: '#8a3a3a', r: '#7a2140', w: '#ffffff' }), k = Math.max(2, Math.round(H / 200)), w = im.width * k, up = stay ? 1 : Math.min(1, (t - 0.9) / 0.4);
+      for (let i = 0; i < 3; i++) {
+        const x = Math.round(W / 2 + (i - 1) * w * 1.45 - w / 2), y = Math.round(floor - im.height * k * up + 2), show = stay ? 1 : Math.max(0, Math.min(1, (t - 1.7 - i * 0.45) / 0.15));
+        if (show) { const cw = w * 0.9, ch = 11 * k * 0.8, cy = y - ch * show + 2; C.fillStyle = '#050713'; C.fillRect(x + w * 0.05 - 1, cy - 1, cw + 2, ch + 2); C.fillStyle = '#fff6d8'; C.fillRect(x + w * 0.05, cy, cw, ch); words(st.cards[i], x + w / 2, cy + ch / 2, 7.5 * k, '#a8231f'); }
+        C.drawImage(im, x, y, w, im.height * k);
+        if (!stay) at('card' + i, 1.7 + i * 0.45, () => Sfx.play('place'));
+      }
+    },
+    disco() { /* drawn by drawLights, behind everything */ },
+    ufo(t, scale, stay) {   // somebody has come a long way for this cow
+      const ship = figure('ufo', UFO, { c: '#7fd4ff', w: '#ffffff', m: '#c3cbe6', d: '#6b76a8', y: '#ffd45a' }), cow = figure('cow', COW, { w: '#f5f2ea', k: '#2a2430', p: '#f2a7b5' }), k = scale, u = stay ? 3.4 : t % 13;
+      const home = W * (W < 300 ? 0.72 : 0.83), sx = u < 1.2 ? home + (1.2 - u) * W * 0.5 : u > 7.5 ? home + (u - 7.5) * (u - 7.5) * W * 0.4 : home, sy = H * 0.09 + (stay ? 0 : Math.sin(t * 3) * 3), bottom = sy + ship.height * k, ground = floor - cow.height * k;
+      const lift = Math.max(0, Math.min(1, (u - 2.2) / 4.6));
+      if (u > 1.4 && u < 7.2) { C.globalAlpha = 0.28; C.fillStyle = '#bfffd0'; C.beginPath(); C.moveTo(sx - 5 * k, bottom - k); C.lineTo(sx + 5 * k, bottom - k); C.lineTo(sx + 11 * k, floor); C.lineTo(sx - 11 * k, floor); C.fill(); C.globalAlpha = 1; }
+      if (u < 7) { const s = lift > 0.85 ? 1 - (lift - 0.85) * 5 : 1; C.save(); C.translate(sx, ground + (bottom - ground) * lift + cow.height * k / 2); C.rotate(lift ? Math.sin(t * 2.4) * 0.35 : 0); C.drawImage(cow, -cow.width * k * s / 2, -cow.height * k * s / 2, cow.width * k * s, cow.height * k * s); C.restore(); }
+      C.drawImage(ship, Math.round(sx - ship.width * k / 2), Math.round(sy), ship.width * k, ship.height * k);
+      if (!stay) { at('moo' + Math.floor(t / 13), Math.floor(t / 13) * 13 + 2.4, () => Sfx.play('moo')); }
+      if (u > 2.4 && u < 5) bubble('Moo?', sx - 14 * k, ground + (bottom - ground) * lift);
+    },
+    conga(t, scale, stay) {   // every ambassador in the Concord, friends for four minutes
+      const k = Math.max(2, Math.round(H / 200)), gap = 13 * k, all = 7 * gap, x0 = stay ? W / 2 - all / 2 : -all + ((t * W * 0.13) % (W + all * 2));
+      HOUSE_KEYS.forEach((h, i) => {
+        const p = HOUSES[h].pal, im = figure('dip' + h, DIPLOMAT, { h: p.dark, l: p.mid, d: '#2a2f4d', s: '#e9b48a', b: '#1a1020', k: '#8a3a3a' }), beat = Math.sin(t * 7 + i * 0.7), x = x0 + i * gap;
+        if (x > -20 * k && x < W + 5) { C.save(); C.translate(x + 5 * k, floor + 2); C.rotate(stay ? 0 : beat * 0.13); C.drawImage(im, -im.width * k / 2, -im.height * k - Math.max(0, stay ? 0 : beat) * 3 * k, im.width * k, im.height * k); C.restore(); }
+      });
+    },
+    piano(t, scale, stay) {   // nobody ordered this
+      const im = figure('piano', PIANO, { k: '#171223', b: '#3b2a4d', w: '#ffffff' }), k = scale, x = Math.round(W * 0.23 - im.width * k / 2), land = floor - im.height * k + k, fall = stay ? 1 : (t - 1.4) / 0.55;
+      if (fall < 0) { if (t > 0.5) { C.globalAlpha = Math.min(0.5, t - 0.5); C.fillStyle = '#050713'; C.beginPath(); C.ellipse(x + im.width * k / 2, floor, im.width * k * 0.5 * Math.min(1, t / 1.4), 3 * k, 0, 0, 6.2832); C.fill(); C.globalAlpha = 1; } return; }
+      const after = t - 1.95, hop = !stay && after > 0 && after < 0.35 ? Math.sin(after / 0.35 * Math.PI) * 9 * k : 0, y = fall < 1 ? -im.height * k + (land + im.height * k) * fall * fall : land - hop;
+      C.save(); C.translate(x + im.width * k / 2, y + im.height * k); C.rotate(fall < 1 ? 0.12 : 0.05); C.drawImage(im, -im.width * k / 2, -im.height * k, im.width * k, im.height * k); C.restore();
+      if (!stay) { at('crash', 1.95, () => { Sfx.play('piano', -0.5); for (let i = 0; i < 16; i++) st.notes.push({ x: x + rnd(0, im.width * k), y: land, vx: rnd(-60, 60), t: 0, c: any(COLS) }); stage.classList.remove('ffshake'); void stage.offsetWidth; stage.classList.add('ffshake'); }); }
+      if (stay || (after > 0.8 && after < 4)) bubble('Wrong address', x + im.width * k / 2, land - 4);
+    },
+    kraken(t, scale, stay) {   // it is only here to help hold things up
+      const rise = stay ? 1 : Math.max(0, Math.min(1, (t - 0.6) / 1.2)), out = stay ? 1 : Math.max(0, Math.min(1, (11 - t) / 1.2)), up = rise * rise * (3 - 2 * rise) * out, n = 26, tall = Math.min(H * 0.34, 34 * scale);
+      if (up <= 0) return;
+      [0.17, 0.27, 0.73, 0.83].forEach((q, j) => {
+        let x = W * q, y = floor + 3, a = -Math.PI / 2; const pts = [], dir = j < 2 ? 1 : -1;
+        for (let i = 0; i < n; i++) { const u = i / n; a += dir * (Math.sin(t * 1.9 + j * 1.7 - u * 4) * 0.085 + (u > 0.68 ? 0.12 : 0)); const len = tall * (j % 3 ? 0.8 : 1) / n * up * 1.25; x += Math.cos(a) * len; y += Math.sin(a) * len; pts.push([x, y, Math.max(1.2, (1 - u * 0.85) * 4.4 * scale * 0.8)]); }
+        for (const [grow, col] of [[1.2, '#050713'], [0, '#b0447e']]) { C.fillStyle = col; for (const [px, py, r] of pts) { C.beginPath(); C.arc(px, py, r + grow, 0, 6.2832); C.fill(); } }
+        C.fillStyle = '#ffb3d6'; pts.forEach(([px, py, r], i) => { if (i % 3 === 1 && r > 1.6) C.fillRect(Math.round(px - dir * r * 0.4), Math.round(py), Math.max(1, Math.round(r * 0.45)), Math.max(1, Math.round(r * 0.45))); });
+        const [ex, ey] = pts[n - 1], g = figure('mini' + st.tier, CUP, cupPal(st.tier));
+        if (j % 2) C.drawImage(g, Math.round(ex - g.width / 2), Math.round(ey - g.height * 0.9)); else { C.fillStyle = '#e7eaf8'; C.fillRect(Math.round(ex), Math.round(ey - 14), 1, 15); C.fillStyle = COLS[j]; C.fillRect(Math.round(ex) + 1, Math.round(ey - 14 + Math.sin(t * 6 + j)), 10, 7); }
+      });
+      if (!stay) at('squelch', 0.7, () => Sfx.play('whee', 0));
+    },
+    banner(t, scale, stay) {   // a small ship with a large opinion
+      C.font = `${7 * scale}px "Jersey 20", sans-serif`; const tw = Math.ceil(C.measureText(st.banner).width) + 8 * scale, bh = 9 * scale, im = sprite(human(), 'corvette', false, Math.floor(t * 10) % 2), iw = im.width * scale * 0.6, ih = im.height * scale * 0.6;
+      const span = W + tw + iw + 40, x = stay ? W / 2 + tw / 2 : -20 + ((t * W * 0.14) % span), y = H * 0.11, wave = i => stay ? 0 : Math.sin(t * 5 + i * 0.045) * scale * 1.2;   // x is the tail of the ship
+      C.fillStyle = '#e7eaf8'; for (let i = 0; i < 12; i++) C.fillRect(Math.round(x - i), Math.round(y + wave(x - i)), 1, 1);
+      const off = Math.round(x - 12 - tw);
+      if (!st.flagArt) { const c = st.flagArt = document.createElement('canvas'); c.width = tw; c.height = bh + 2; const g = c.getContext('2d'); g.fillStyle = '#050713'; g.fillRect(0, 0, tw, bh + 2); g.fillStyle = '#fff6d8'; g.fillRect(1, 1, tw - 2, bh); g.font = C.font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#a8231f'; g.fillText(st.banner, tw / 2, bh / 2 + 1); }
+      for (let i = 0; i < tw; i += 2) if (off + i > -3 && off + i < W) C.drawImage(st.flagArt, i, 0, 2, bh + 2, off + i, Math.round(y - bh / 2 + wave(off + i)), 2, bh + 2);
+      C.drawImage(im, Math.round(x), Math.round(y - ih / 2 + wave(x)), iw, ih);
+    },
+    cannonball(t, scale, stay) {   // the ambassador insisted
+      const p = HOUSES[human()].pal, im = figure('dip' + human(), DIPLOMAT, { h: p.dark, l: p.mid, d: '#2a2f4d', s: '#e9b48a', b: '#1a1020', k: '#8a3a3a' }), k = Math.max(2, scale - 1);
+      const n = stay ? 0 : Math.floor((t - 1) / 3.4), u = stay ? 0.5 : ((t - 1) % 3.4) / 2.3; if (t < 1 || n > 2 || u > 1) return;
+      const left = n % 2 === 0, x = left ? W * u * 1.1 - 10 : W * (1.05 - u * 1.1), y = floor - 14 * k - Math.sin(u * Math.PI) * (floor - H * 0.13);
+      C.save(); C.translate(x, y); C.rotate(stay ? 0.4 : (left ? 1 : -1) * t * 5); C.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); C.restore();
+      if (!stay) { at('shot' + n, 1 + n * 3.4, () => { Sfx.play('cannon', left ? -0.8 : 0.8); Sfx.play('whee', left ? -0.5 : 0.5); }); if (Math.random() < 0.5) st.sparks.push({ x, y, vx: rnd(-8, 8), vy: rnd(-8, 8), c: any(COLS), t: 0, life: 0.7 }); }
+      if (u > 0.2 && u < 0.7) bubble(['Wheee!', 'Again!', 'My hat!'][n], x, y - 12 * k);
+    },
+    duck(t, scale, stay) {   // it inflates, and then it leaves
+      const im = figure('duck', DUCK, { y: '#ffd93b', d: '#e8a91c', o: '#ff8a2b', k: '#171223' }), puffs = 5, n = stay ? puffs : Math.min(puffs, Math.max(0, (t - 0.8) / 0.75)), whole = Math.floor(n), k = scale * (0.45 + 0.24 * (whole + Math.min(1, (n - whole) * 4) * (whole < puffs ? 1 : 0)));
+      if (n <= 0) return;
+      const off = stay ? 0 : Math.max(0, t - 6), x = W * (W < 300 ? 0.72 : 0.82) + Math.sin(off * 1.4) * 14, y = floor + 2 - off * off * H * 0.05;
+      if (y < -10) return;
+      C.save(); C.translate(x, y); C.rotate(stay ? 0 : Math.sin(t * 2.6) * 0.08); C.drawImage(im, -im.width * k / 2, -im.height * k, im.width * k, im.height * k); C.restore();
+      if (!stay) for (let i = 0; i < puffs; i++) at('puff' + i, 0.8 + i * 0.75, () => Sfx.play('squeak'));
+      if (stay || (t > 4.8 && t < 7.5)) bubble('Quack.', x - im.width * k * 0.3, y - im.height * k - 2);
+    },
+  };
+  let bag = [];   // every act has its turn before any comes round again
+  function nextAct() {
+    if (!bag.length) bag = Object.keys(ACTS).sort(() => Math.random() - 0.5);
+    const room = lowest() < floor - 23 * Math.max(2, Math.round(H / 200)), clear = a => (room || !LOW.includes(a)) && (W >= 300 || !['conga', 'kraken', 'judges', 'duck', 'piano'].includes(a)), i = bag.findIndex(clear);   // on a phone, only those that keep off the buttons
+    return i < 0 ? 'whale' : bag.splice(i, 1)[0];
+  }
+  function drawLights() {   // disco: slow coloured beams from a mirror ball (slow on purpose: nothing here may flash)
+    if (st.act !== 'disco' || !st.shown) return;
+    const t = reduceMotion ? 1 : st.t, drop = Math.min(1, t / 0.8), x = W * 0.16, y = H * (0.05 + 0.15 * drop), r = Math.max(9, H * 0.05);
+    C.globalAlpha = 0.17;
+    for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832 + t * 0.5; C.fillStyle = COLS[i % 6]; C.beginPath(); C.moveTo(x, y); C.lineTo(x + Math.cos(a - 0.1) * W * 1.5, y + Math.sin(a - 0.1) * W * 1.5); C.lineTo(x + Math.cos(a + 0.1) * W * 1.5, y + Math.sin(a + 0.1) * W * 1.5); C.fill(); }
+    C.globalAlpha = 1; C.fillStyle = '#9aa3c9'; C.fillRect(Math.round(x), 0, 1, Math.round(y));
+    for (let j = -r; j < r; j += 3) for (let i = -r; i < r; i += 3) if (Math.hypot(i + 1.5, j + 1.5) < r) { const v = Math.sin(i * 1.7 + j * 2.3 + t * 2) * 0.5 + 0.5; C.fillStyle = v > 0.8 ? '#ffffff' : v > 0.4 ? '#aab6e6' : '#5d6aa6'; C.fillRect(Math.round(x + i), Math.round(y + j), 2, 2); }
+  }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function fit(h) {   // as large as the window allows
+    let px = Math.min(250, Math.max(56, stage.clientWidth * 0.2));
+    const tooBig = () => [...h.children].some(w => w.offsetWidth > h.clientWidth) || h.offsetHeight > stage.clientHeight * 0.38;
+    h.style.fontSize = px + 'px';
+    while (px > 26 && tooBig()) { px *= 0.93; h.style.fontSize = px + 'px'; }
+    const need = () => [...stage.children].reduce((t, e) => t + e.offsetHeight + 16, parseFloat(getComputedStyle(stage).paddingBottom));
+    stage.classList.remove('snug');   // no scrolling: the name shrinks to two thirds, then the cup goes, then it shrinks some more
+    for (const least = px * 0.66; px > Math.max(40, least) && need() > stage.clientHeight;) { px *= 0.95; h.style.fontSize = px + 'px'; }
+    if (need() > stage.clientHeight) stage.classList.add('snug');
+    while (px > 24 && need() > stage.clientHeight) { px *= 0.93; h.style.fontSize = px + 'px'; }
+    stage.classList.toggle('tall', need() > stage.clientHeight);
+  }
+  function announce() {
+    const T = TROPHIES[st.ids[st.i]], many = st.ids.length > 1, first = st.i === 0;
+    st.t = 0; st.done = {}; st.shown = false; st.ships = []; st.notes = []; st.bubbles = []; st.flagArt = null; st.act = null;
+    stage.textContent = '';
+    const intro = el('h2', 'ffintro', first ? `Hark! ${HOUSES[human()].name} has achieved something…` : T.consolation ? 'And, for want of anything else…' : any(['But wait! There’s more…', 'It gets worse! I mean better…', 'The herald has turned over the page…'])); intro.id = 'h-fanfare';
+    stage.append(intro, buttons(many));
+    st.wait = reduceMotion ? 0 : first ? 3.6 : 2.6;   // long enough to read the announcement
+    if (reduceMotion) reveal(); else Sfx.play('drumroll', 0, st.wait);
+  }
+  function buttons(many) {
+    const row = el('div', 'ffbtns'), last = st.i === st.ids.length - 1;
+    const next = el('button', 'btn primary', !st.shown ? 'Get on with it!' : last ? 'I am magnificent' : `There’s more?! (${st.i + 2} of ${st.ids.length})`); next.dataset.ff = 'next'; next.type = 'button';
+    row.append(next);
+    if (many && !last) { const skip = el('button', 'btn', 'Skip the fuss'); skip.dataset.ff = 'skip'; skip.type = 'button'; row.append(skip); }
+    return row;
+  }
+  function reveal() {
+    const id = st.ids[st.i], T = TROPHIES[id], many = st.ids.length > 1, tier = TIERS[T.tier];
+    st.shown = true; st.tier = T.tier; st.said = any(['Meh.', 'Hm.', 'Fine.', 'Louder.', 'Is it?', 'Seen bigger.', 'Krill?']); st.banner = any(BANNERS);
+    st.cards = CARDS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    const name = el('h2', 'ffname'); name.id = 'h-fanfare'; name.setAttribute('aria-label', T.name);
+    let k = 0; const total = T.name.length;
+    T.name.split(' ').forEach((word, i) => {
+      if (i) name.append(' ');
+      const w = el('span', 'w'); w.setAttribute('aria-hidden', 'true');
+      for (const ch of word) { const l = el('span', 'l', ch); l.style.color = `hsl(${Math.round(k / total * 300)} 100% 68%)`; l.style.animationDelay = `${k * 18}ms, ${1100 + k * 60}ms`; w.append(l); k++; }
+      name.append(w);
+    });
+    const badge = el('div', 'fftier'); badge.innerHTML = tierIcon(T.tier); badge.append(`${tier.name} achievement${many ? ` · ${st.i + 1} of ${st.ids.length}` : ''}`); stage.style.setProperty('--tier', tier.col);
+    const facts = el('div', 'fffacts'), how = el('div', '', T.text); how.prepend(el('small', '', 'How you earned it')); if (T.secret && !game.over) how.append(el('div', 'note', 'Your rivals don’t know yet. Gloat quietly.'));
+    const prize = el('div', 'ffprize'), sum = el('b', '', '0'), claim = el('div', 'claim', 'Reward: '), seal = el('div', 'seal'); claim.append(sum, ' prestige'); prize.append(claim, el('div', 'real', rewardLine(T)), seal); st.sum = sum; st.prize = prize; st.seal = seal; if (reduceMotion) { prize.classList.add('on'); seal.append(stamp()); }
+    facts.append(how, prize);
+    stage.textContent = '';
+    stage.append(cup(T.tier), badge, name, facts, buttons(many));
+    fit(name);
+    st.act = st.force || nextAct();
+    stage.scrollTop = 0;
+    const news = FF_NEWS.slice(); let line = '';
+    for (let i = 0; i < 5; i++) line += (i ? '  ★  ' : 'Breaking news:  ') + news.splice(Math.floor(Math.random() * news.length), 1)[0].replace('{h}', HOUSES[human()].short).replace('{n}', T.name);
+    const tick = el('span', '', line); tick.id = 'ffTicker'; $('ffTicker').replaceWith(tick);   // a new element starts from the right again
+    stage.querySelector('[data-ff="next"]').focus({ preventScroll: true });
+    if (reduceMotion) { still(); Sfx.play('fanfare', 0, st.i); return; }
+    stage.classList.remove('ffshake'); void stage.offsetWidth; stage.classList.add('ffshake');
+    Sfx.play('boom', 0, 2.2);
+    Sfx.play(T.consolation ? 'wahwah' : 'fanfare', 0, st.i);
+    cannons(130 + 55 * T.tier); parade();   // the rarer it is, the more of everything
+  }
+  const stamp = () => el('span', 'ffstamp', any(['Certified pointless', 'Not legal tender', 'No cash value', 'Officially silly', 'Void where useful', 'Frame not included']));
+  function still() {   // reduced motion: confetti that hangs in the air
+    C.clearRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) { const x = Math.random() * W; C.fillStyle = any(COLS); C.fillRect(x, Math.random() * H, rnd(2, 5), rnd(2, 4)); }
+    drawLights(); drawCast();
+  }
+  // Runs its parts in order as the time passes each one
+  const at = (key, t, fn) => { if (st.t >= t && !st.done[key]) { st.done[key] = true; fn(); } };
+  function step(dt) {
+    st.t += dt;
+    if (!st.shown) { if (st.t >= st.wait) { st.t = 0; reveal(); } }
+    else {
+      for (let i = 0; i < 3 + 3 * st.tier; i++) at('fw' + i, 0.7 + i * 0.55, () => firework());
+      at('again', 1.5, () => { cannons(130); Sfx.play('crowd'); });
+      if (st.tier >= 4) at('encore', 5.2, () => { cannons(200); parade(); Sfx.play('crowd'); });
+      if (st.tier >= 5) at('encore2', 8.4, () => { cannons(260); parade(); Sfx.play('fanfare', 0, 2); });
+      // the prize climbs to absurd heights, then remembers what achievements are worth
+      if (st.t < 3) { st.sum.textContent = Math.floor(Math.pow(st.t / 3, 4) * 987654321).toLocaleString('en-US'); if (st.t > 0.4) Sfx.play('tick', 0, st.t / 3); }
+      else at('zero', 3, () => { st.sum.textContent = '0'; st.sum.className = 'zero'; Sfx.play('honk'); });
+      at('reward', 4, () => { st.prize.classList.add('on'); Sfx.play('place'); });
+      at('stamp', 5, () => { st.seal.append(stamp()); Sfx.play('stamp'); });
+      if (Math.random() < dt * (st.t < 6 ? 45 : 9)) piece(rnd(0, W), -5, rnd(-20, 20), rnd(10, 60));
+    }
+    const damp = Math.exp(-1.1 * dt);
+    st.bits = st.bits.filter(b => {
+      b.vy = Math.min(b.vy * damp + G * H * dt, H * 0.3); b.vx *= damp; b.a += b.va * dt;
+      b.x += (b.vx + Math.sin(b.a * 0.6 + b.s) * 14) * dt; b.y += b.vy * dt;
+      if (b.x < -20 || b.x > W + 20) return false;
+      const i = Math.max(0, Math.min(heap.length - 1, Math.floor(b.x / 4)));
+      if (b.vy <= 0 || b.y < floor - heap[i]) return true;
+      const p = pile.getContext('2d'); p.fillStyle = b.c; p.fillRect(Math.round(b.x), Math.round(floor - heap[i] - 2), Math.round(b.w), 3);
+      if (heap[i] < H * 0.1) heap[i] += 0.9;   // it piles up on the floor
+      return false;
+    });
+    st.sparks = st.sparks.filter(s => { s.t += dt; s.vx *= damp; s.vy = s.vy * damp + H * 0.12 * dt; s.x += s.vx * dt; s.y += s.vy * dt; return s.t < s.life; });
+    st.bubbles = st.bubbles.filter(b => { b.t += dt; b.y -= 26 * dt; return b.t < 1.6; });
+    st.notes = st.notes.filter(n => { n.t += dt; n.x += n.vx * dt; n.y -= 34 * dt; return n.t < 1.8; });
+    for (const s of st.ships) { s.x += W * 0.3 * dt; if (s.x > 0 && s.x < W && Math.random() < dt * 14) piece(s.x, s.y, rnd(-30, 0), rnd(-20, 30)); }
+    st.ships = st.ships.filter(s => s.x < W + 60);
+  }
+  function draw() {
+    C.clearRect(0, 0, W, H); drawLights();
+    if (st.shown) drawCast();
+    C.drawImage(pile, 0, 0);
+    for (const s of st.ships) { const im = sprite(st.shipHouse, s.hull, false, Math.floor(st.t * 10) % 2); C.drawImage(im, Math.round(s.x - im.width / 2), Math.round(s.y - im.height / 2)); }
+    for (const b of st.bits) { const h = Math.max(1, Math.abs(Math.cos(b.a)) * b.h); C.fillStyle = b.c; C.fillRect(Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(h)); }
+    C.fillStyle = '#d8f0ff'; for (const b of st.bubbles) { C.globalAlpha = Math.max(0, 0.8 - b.t / 2); C.fillRect(Math.round(b.x + Math.sin(b.t * 7) * 3), Math.round(b.y), Math.round(b.r), Math.round(b.r)); }
+    for (const s of st.sparks) { C.globalAlpha = Math.max(0, 1 - s.t / s.life); C.fillStyle = s.c; C.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); }
+    C.globalAlpha = 1;
+  }
+  function frame(now) {
+    if (!st) return;
+    const dt = Math.min(0.05, Math.max(0, (now - st.last) / 1000)); st.last = now;
+    step(dt); draw();
+    st.raf = requestAnimationFrame(frame);
+  }
+  // Shuts the window. `then` (opening the report) runs only if the player got to the end or skipped, not if a new round interrupted.
+  function end(run) {
+    if (!st) return;
+    const then = st.then; cancelAnimationFrame(st.raf); st = null;
+    if (box.open) box.close();
+    stage.textContent = '';
+    if (run && then) then();
+  }
+  function next() {
+    if (!st.shown) { st.t = 0; reveal(); return; }   // an impatient click cuts the drumroll short
+    if (st.i >= st.ids.length - 1) { end(true); return; }
+    st.i++; announce();
+  }
+  box.addEventListener('click', e => { const t = e.target.closest('[data-ff]'); if (!st) return;
+    if (!t) { if (st.shown && !reduceMotion && !e.target.closest('.dlgsound') && st.sparks.length < 700) { const r = box.getBoundingClientRect(); firework((e.clientX - r.left) / 2, (e.clientY - r.top) / 2); } return; }   // clicking anywhere else sets off a firework
+    if (t.dataset.ff === 'skip') end(true); else next(); });
+  box.addEventListener('cancel', e => { e.preventDefault(); end(true); });
+  box.addEventListener('close', () => { if (!box.open) end(true); });   // however else it was closed (a new one may have opened since)
+  window.addEventListener('resize', () => { if (!st) return; size(); const h = stage.querySelector('.ffname'); if (h) fit(h); if (reduceMotion) still(); });
+  return {
+    play(ids, then, act) {   // act: a particular special act, for trying them out
+      ids = ids.filter(id => TROPHIES[id]);
+      if (st) end(false);
+      if (!ids.length) { if (then) then(); return; }
+      st = { ids, then, force: act, i: 0, t: 0, last: performance.now(), bits: [], sparks: [], ships: [], notes: [], bubbles: [], done: {} };
+      box.style.setProperty('--ray', HOUSES[human()].pal.mid);
+      box.showModal(); size(); announce();
+      if (!reduceMotion) st.raf = requestAnimationFrame(frame);
+    },
+    stop: () => end(false),
+  };
+})();
 // The round's achievements, for the report: yours in full, the others' in brief
+const ownTrophies = last => ((last.trophies || {})[human()] || []).filter(id => TROPHIES[id]);
 function newTrophiesHtml(last) {
-  const T = last.trophies || {}, h = human(), own = (T[h] || []).filter(id => TROPHIES[id]), rest = Object.keys(T).filter(k => k !== h && T[k].some(id => mayKnow(k, id)));
+  const T = last.trophies || {}, h = human(), own = ownTrophies(last), rest = Object.keys(T).filter(k => k !== h && T[k].some(id => mayKnow(k, id)));
   if (!own.length && !rest.length) return '';
-  return `<div class="homebox" style="border-color:var(--gold)"><h3>Achievements</h3><ul class="trophylist">${own.map(id => `<li class="${TROPHIES[id].secret ? 'secret' : ''}"><b>${esc(TROPHIES[id].name)}</b><span class="muted">${esc(TROPHIES[id].text)}${TROPHIES[id].secret ? ' (secret for now)' : ''}</span></li>`).join('')}</ul>
+  return `<div class="homebox" style="border-color:var(--gold)"><h3>Achievements</h3><ul class="trophylist">${own.map(id => `<li style="border-left:4px solid ${TIERS[TROPHIES[id].tier].col}"><b>${tierIcon(TROPHIES[id].tier)} ${esc(TROPHIES[id].name)}</b><span class="muted">${esc(TROPHIES[id].text)}${TROPHIES[id].secret && !game.over ? ' (secret for now)' : ''}</span><span class="reward">${esc(rewardLine(TROPHIES[id]))}</span></li>`).join('')}</ul>${own.length ? '\n    <div class="row"><button class="btn small" id="reportCheer">Celebrate again</button></div>' : ''}
     ${rest.length ? `<details><summary>What the others earned</summary><ul class="plain">${rest.map(k => `<li>${swatch(k)} <b>${HOUSES[k].short}:</b> ${T[k].filter(id => mayKnow(k, id)).map(id => esc(TROPHIES[id].name)).join('; ')}</li>`).join('')}</ul></details>` : ''}</div>`;
 }
 function renderYou() {
@@ -6411,7 +7183,14 @@ function ledgerHtml(last) {
     ${took && inc.held === 2 ? `<span class="muted">You now hold 2 systems, so the Concord's stipend of ${RULES.STIPEND} credits for one-system houses has stopped.</span>` : ''}
     ${inc.restless ? `<span class="muted">${inc.restless === 1 ? '1 of your systems is' : inc.restless + ' of your systems are'} newly conquered and paying nothing yet.</span>` : ''}`;
 }
-function showReport(last, seen, past) {
+// A new round's report. Your achievements are celebrated first, except at the end of the game, where they would give away
+// who won: there the fanfare waits until you close the report.
+function showReport(last, seen, past, note) {
+  const own = past ? [] : ownTrophies(last), open = () => { if (game.last !== last && !past) return; reportNow(last, seen, past); if (note) toast(note); };
+  showReport.cheer = game.over && own.length ? own : null;
+  if (own.length && !game.over) Fanfare.play(own, open); else open();
+}
+function reportNow(last, seen, past) {
   const h = human();
   const evs = last.events.filter(e => seesEvent(e, seen));
   const reps = last.reports;   // everyone can watch every battle once it is over
@@ -6429,6 +7208,7 @@ function showReport(last, seen, past) {
     ${ledgerHtml(last) || (inc ? `<span class="muted">Income: +${inc.c} credits, +${inc.f} fuel, +${inc.i} influence.</span>` : '')}
     ${last.prestige && last.prestige[h] ? `<span><b>Prestige this round:</b> ${sourceRows(last.prestige[h]).map(k => `${signed(last.prestige[h][k])} ${SOURCES[k].toLowerCase()}`).join(', ') || 'none'}.</span>` : inc ? `<span class="muted">Holding ${inc.held} system${inc.held === 1 ? '' : 's'} earned you ${inc.prestige != null ? inc.prestige : inc.held * RULES.P.system} prestige.</span>` : ''}</div>`;
   if (last.trophies) html += newTrophiesHtml(last);
+  showReport.own = ownTrophies(last);
   const replies = evs.filter(e => e.kind === 'reply');
   if (replies.length) html += `<div class="homebox" style="border-color:var(--gold)"><h3>Replies to your envoys</h3>${replies.map(e => `<span>${esc(e.text)}</span>`).join('')}</div>`;
   const rest = evs.filter(e => !homeEv.includes(e) && e.kind !== 'reply');
@@ -6455,11 +7235,12 @@ $('report').addEventListener('click', e => {
   if (t.id === 'replayNext') { const q = showReport.queue, cur = [...document.querySelectorAll('#reportBody .bcard')].findIndex(c => c.classList.contains('playing')); const pos = q.indexOf(cur); if (pos >= 0 && pos < q.length - 1) playBattle(q[pos + 1], true); }
   if (t.id === 'replayStop') { replayToken++; stopReplay(); $('replayBox').hidden = true; }
   if (t.id === 'reportOpen') { ui.showNow(); return; }
+  if (t.id === 'reportCheer') { replayToken++; stopReplay(); if ($('replayBox')) $('replayBox').hidden = true; Fanfare.play(showReport.own); return; }
   if (t.id === 'reportTrophies') { openTrophies(); return; }
   if (t.id === 'reportClose') { stopReplay(); $('report').close(); }
   if (t.id === 'reportNew') { stopReplay(); $('report').close(); openSetup(); }
 });
-$('report').addEventListener('close', () => { replayToken++; stopReplay(); });
+$('report').addEventListener('close', () => { replayToken++; stopReplay(); const own = showReport.cheer; showReport.cheer = null; if (own) Fanfare.play(own); });
 
 mountSfxControl($('sfxCtl'));
 for (const d of document.querySelectorAll('dialog')) {
@@ -6510,7 +7291,7 @@ function begin(g, orders, fresh) {
   const own = game.fleets.find(f => f.house === game.human && f.sys === ui.sel);
   ui.selFleet = own ? own.id : null;
   seatBuilds();
-  mapBg = paintBackground(game.seed % 1000, 120, true);
+  mapBg = paintNebula(game.seed % 1000);
   view.z = 1; view.x = 0; view.y = 0;
   $('setup').close(); $('housesBtn').hidden = false; $('trophyBtn').hidden = false; ui.houseSel = null;
   if (!online) save();
@@ -6677,13 +7458,13 @@ function onlineLoad(d, first) {
 // Browsers keep a freshly opened page silent until its first click, so a battle replay that started by itself would have
 // no sound. When that applies, a short title card asks for the click; otherwise the report opens straight away.
 async function openReport(last, note) {
-  const show = () => { if (game.last !== last) return; showReport(last, () => true); if (note) toast(note); };
-  if (!last.reports.length || await Sfx.wake()) { show(); return; }
+  const show = () => { if (game.last !== last) return; showReport(last, () => true, false, note); };
+  if ((!last.reports.length && !ownTrophies(last).length) || await Sfx.wake()) { show(); return; }
   if (game.last !== last) return;
-  const mine = last.reports.filter(r => r.a.house === human() || r.b.house === human()).length, n = last.reports.length;
+  const mine = last.reports.filter(r => r.a.house === human() || r.b.house === human()).length, n = last.reports.length, won = ownTrophies(last).length;
   $('reportBody').innerHTML = `<h2 id="h-report">Round ${last.round} has resolved</h2>
-    <p class="lead">${mine ? `Your fleets fought ${mine === 1 ? 'a battle' : mine + ' battles'}.` : `Other houses fought ${n === 1 ? 'a battle' : n + ' battles'}.`} The report plays ${n === 1 ? 'it' : 'them'} back.</p>
-    <div class="row"><button class="btn primary" id="reportOpen" autofocus>Watch the report</button></div>`;
+    <p class="lead">${!n ? 'Your report is ready.' : mine ? `Your fleets fought ${mine === 1 ? 'a battle' : mine + ' battles'}.` : `Other houses fought ${n === 1 ? 'a battle' : n + ' battles'}.`}${n ? ` The report plays ${n === 1 ? 'it' : 'them'} back.` : ''}${won ? ' <b>And you have achieved something.</b> There may be trumpets.' : ''}</p>
+    <div class="row"><button class="btn primary" id="reportOpen" autofocus>${n ? 'Watch' : 'Open'} the report</button></div>`;
   ui.showNow = show;
   $('report').showModal();
 }
@@ -6702,6 +7483,7 @@ async function onlinePoll() {
     if (newRound) {
       clearTimeout(online.pushTimer);
       if ($('diplo').open) $('diplo').close();
+      Fanfare.stop(); showReport.cheer = null;
       if ($('report').open) $('report').close();
       onlineLoad(await api('GET', '/api/game'), false);
     } else renderOnline();
