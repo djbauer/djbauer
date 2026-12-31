@@ -331,6 +331,7 @@ dialog::backdrop { background: rgba(4, 6, 16, .78); }
 .events li.battle { border-left-color: var(--bad); }
 .events li.capture { border-left-color: var(--accent-light); }
 .events li.dark { border-left-color: #ff4a6a; }
+.events li.sway { border-left-color: #b9a6ff; }
 .events li.gate { border-left-color: var(--good); }
 .events li.council { border-left-color: var(--gold); }
 .events li.warn { border-left-color: var(--bad); color: #ffc0c0; }
@@ -539,7 +540,7 @@ dialog[open] { display: flex; flex-direction: column; }
       <li>Most <b>prestige</b> after the last round wins.</li>
       <li><b>Ascendancy:</b> from the halfway round, a house with 25% more prestige than every rival wins at once.</li>
       <li>If 5 gates go dark, the empire collapses and <b>everyone loses</b>.</li>
-      <li>Prestige comes from holding systems, winning battles, taking systems, repairing gates, your secret objective (25, at the end), and two secret ambitions (8 each, at once).</li></ul></section>
+      <li>Prestige comes from holding systems, winning battles, taking systems, repairing gates, treaties kept to the end (4 for every 5 rounds), decrees you tabled (4), rivals' systems won over by influence (5), a mandate of 7 or more (1 or 2 a round), your secret objective (25, at the end), and two secret ambitions (8 each, at once). <b>Your house</b> shows where yours came from.</li></ul></section>
     <section><h3>1 · Council</h3><ul>
       <li>Vote yes or no on one decree, or abstain. Spend influence for extra votes. If you don't choose, you abstain.</li>
       <li>Table a motion: the one with the most influence behind it is next round's decree.</li>
@@ -548,25 +549,26 @@ dialog[open] { display: flex; flex-direction: column; }
       <li>Press <b>Talk</b> to make treaties from clauses: peace, mutual defence, trade, shared sight, repairs, votes, tribute.</li>
       <li><b>Allies:</b> if someone attacks a house you have mutual defence with, you gain a claim on the attacker, and any non-aggression between you ends at no cost.</li>
       <li>Your envoy leaves when you end the round. The answer (yes, no, or a counter-offer) is in the round report.</li>
-      <li>Treaties are public and enforced. Keeping them earns <b>honour</b>; betraying one costs dearly.</li>
+      <li>Treaties are public and enforced. Keeping one that includes a promise to its full term earns <b>honour</b> and <b>prestige</b>; betraying one costs dearly. A treaty can also hand over a system.</li>
       <li>Answer envoys before the round ends, or their houses take it as a snub.</li></ul></section>
     <section><h3>3 · At home</h3><ul>
       <li><b>Mandate</b> (0 to 10) is how firmly your people back you.</li>
       <li>Victories, light taxes, and festivals raise it; defeats, heavy taxes, and unjust wars lower it.</li>
       <li><b>Research:</b> one project at a time, in three lanes of four steps. It costs credits and needs enough of the right kind of world. Cheaper gate warps are in the first lane.</li>
       <li>Each round brings one small matter to settle, with two options. Left alone, nothing comes of it.</li>
-      <li>Popular houses gain influence; a house in revolt loses an order and its fresh conquests.</li></ul></section>
+      <li>Popular houses gain influence and prestige every round; a house in revolt loses an order and its fresh conquests.</li></ul></section>
     <section><h3>4 · Orders</h3><ul>
-      <li>Give <b>up to 3 orders</b>. Each of these uses one: building at a system you own (any number of ships), moving a fleet (one step, two steps, or a gate warp), harvesting asteroids, sending a gift, or a festival or proclamation. Nothing in the other steps uses an order, though some of it costs influence, credits, or fuel.</li>
+      <li>Give <b>up to 3 orders</b>. Each of these uses one: building at a system you own (any number of ships), moving a fleet (one step, two steps, or a gate warp), harvesting asteroids, winning over a system, sending a gift, or a festival or proclamation. Nothing in the other steps uses an order, though some of it costs influence, credits, or fuel.</li>
       <li>Open a place to see its fleets. Click a ship type to build it (each shows its toughness and firepower out of 10), then put it, or any other ship there, wherever you like: in any place of any fleet. Rearranging ships uses no order.</li>
       <li>You don't have to use them all. In the first rounds one or two is normal; the panel says when nothing is left to build or move.</li>
       <li>Rival fleets in the same system fight automatically, using the formation and doctrine you set. <b>Fleet tips</b>, at the bottom of the step, say which ships beat which.</li>
-      <li>Be the only fleet in a system at round's end to take it. Owned systems need 2+ squadrons (militia). Homes and inner worlds can never be taken.</li></ul></section>
+      <li>Be the only fleet in a system at round's end to take it. Owned systems need 2+ squadrons (militia). Homes and inner worlds can never be taken.</li>
+      <li><b>Win systems over:</b> or spend up to 3 influence a round to court a neighbouring system. With enough support it joins you, and no shot is fired. Its owner can answer with influence, station a fleet there, or make peace with you.</li></ul></section>
     <section><h3>5 · Review</h3><ul>
       <li>Check every choice, go back to change any of them, then confirm.</li>
       <li>The round report shows what happened, plays back your battles, and accounts for every credit.</li></ul></section>
     <section><h3>What happens when</h3><ol style="margin:0;padding-left:20px;display:grid;gap:3px;font-size:14px">
-      <li>Envoys get your answers; fleets are reorganised.</li><li>Gifts and festivals.</li><li><b>Ships are built.</b></li><li><b>Fleets move</b>, all at once.</li><li><b>Battles</b>, then raids (Kestrel stealing credits), and captures (systems changing hands).</li><li>Asteroids are harvested, and pirates strike.</li><li>The council votes.</li><li>Each failing gate is saved, or goes dark.</li><li>Income arrives.</li><li>Treaties end, and new envoys set out.</li></ol></section>
+      <li>Envoys get your answers; fleets are reorganised.</li><li>Gifts and festivals.</li><li><b>Ships are built.</b></li><li><b>Fleets move</b>, all at once.</li><li><b>Battles</b>, then raids (Kestrel stealing credits), and captures (systems changing hands).</li><li>Systems won over by influence change hands.</li><li>Asteroids are harvested, and pirates strike.</li><li>The council votes.</li><li>Each failing gate is saved, or goes dark.</li><li>Income arrives.</li><li>Treaties end, and new envoys set out.</li></ol></section>
     <section style="grid-column:1/-1"><h3>Doctrines: how a fleet fights</h3><p class="muted">Set one for each fleet in the Orders step, with the button under its ships. Rivals can't see which you chose (except Nyx). No doctrine is best overall; it depends on the ships.</p><ul id="howDocs"></ul>
       <p class="muted"><b>Retreat</b> is the share of its value a fleet may lose before it breaks off. It loses the battle, but the survivors fall back to a neighbouring system. With nowhere to go, they are destroyed.</p></section>
   </div>
@@ -1183,7 +1185,16 @@ const RULES = {
   GARRISON: { base: 2, varkas: 3 },
   // prestige awards and penalties. A saved gate pays a fixed prize, `repair` × the fuel it needed, shared by what each house
   // gave (so fuel beyond the need earns nothing more); a house that gives more than any other also earns `topRepair`.
-  P: { system: 1, win: 5, capture: 2, repair: 1, topRepair: 2, objective: 25, ambition: 8, sabotage: 3, synod: 1, censure: 10, betray: 10, sanction: 5 },
+  P: { system: 1, win: 5, capture: 2, repair: 0.75, topRepair: 1, objective: 25, ambition: 8, sabotage: 3, censure: 10, betray: 10, sanction: 5,
+    treaty: 4,   // each 5 rounds of a binding treaty kept to its full term, up to one such payment per TREATY_LIMIT rounds of the game for each partner
+    decree: 4,   // a decree you tabled passes
+    sway: 5 },   // a system won over by influence from a rival (an unclaimed one pays `capture`, as if a fleet had claimed it)
+  TREATY_LIMIT: 10,
+  PEOPLE: { popular: 1, acclaimed: 2 }, // prestige a round for a house its people love
+  // sway: influence one order can spend (max) or the owner answer with (resist), the support a system takes (need if held,
+  // open if not), what changes that, the extra support a popular house wins (charm), what is lost in a round without a visit
+  // (fade), and the rounds before a system that was won over can be courted again (settle)
+  SWAY: { max: 3, resist: 1, need: 7, open: 4, least: 3, popular: 1, acclaimed: 2, restless: -2, revolt: -3, fleet: 2, conquered: -2, charm: 1, nyx: 1, fade: 1, settle: 3 },
   // gate tolls: fuel paid to whoever holds the gate station (in old saves without stations, the system on the far side)
   TOLL: 1,
   STIPEND: 3,          // credits a round for a house with one system or none
@@ -1192,7 +1203,7 @@ const RULES = {
   // fuel, paid to it, unless a non-aggression treaty allows it. WARP takes a fleet from one lit gate to any other.
   FAR: 1, PASSAGE: 2, WARP: 5,
   // extra systems pay less: from the UPKEEP.from+1st on, each costs 1 credit a round; and beyond PRESTIGE_FULL they earn half
-  UPKEEP: { from: 7 }, PRESTIGE_FULL: 8,
+  UPKEEP: { from: 7 }, PRESTIGE_FULL: 5,
   AMBITIONS: 2,        // secret ambitions each house gets, besides its secret objective
   TROPHIES: 3,         // achievements a house can earn in one round (they pay nothing)
   RELIGHT: { credits: 4, max: 2 }, // the council can relight a dark gate, twice a game at most: credits every house pays
@@ -1219,7 +1230,7 @@ const RULES = {
   DURATIONS: [3, 5, 10],
   MAX: { compact: 3, tribute: 5, gift: 15 },
   // the home front: mandate is how firmly a house's people back its rule (0 to 10, public; levels in MANDATE_LEVELS)
-  MANDATE: { start: 5, max: 10, ashgrove: 6, festival: 4, proclaim: 2, endBonus: 2, nyxMax: 8, solenneMin: 3 },
+  MANDATE: { start: 5, max: 10, ashgrove: 6, festival: 4, proclaim: 2, endBonus: 2, nyxMax: 9, solenneMin: 3 },
   ASCEND: { ratio: 1.25, from: 0.5 }, // from halfway, a house with 25% more prestige than every rival wins at once
   RESTLESS: 3,         // a system taken from another house yields nothing for this many rounds (and breaks away if its new owner is in revolt)
   CLAIM: { attack: 8, decree: 3, crusade: 5 }, // rounds a claim lasts
@@ -1227,7 +1238,7 @@ const RULES = {
   LOANS: [6, 10, 14], LOAN_INTEREST: 0.5,
   FICKLE: 4,           // Kestrel crews grow restless after this many rounds without a raid or a victory
   // house twists that the balance tests tune (sim_houses.js can override any RULES value)
-  TWIST: { commerce: 3, spies: 2, roots: 4, faithEvery: 6, faithPrestigeEvery: 8, raid: 2, solenneRepair: 1.5, solennePrestige: 1, thin: 4, shipyard: 4, armourCost: 2, nyxHonour: 4, nyxSlots: 9, kestrelTaken: 0, yieldRatio: 2.2, pride: 2 },
+  TWIST: { commerce: 4, spies: 4, roots: 4, faithEvery: 9, raid: 2, solenneRepair: 1.5, solennePrestige: 1, thin: 3, shipyard: 4, armourCost: 2, nyxHonour: 4, nyxSlots: 9, kestrelTaken: 0, yieldRatio: 2.2, pride: 2 },
 };
 
 // How the computer players behave: aggression, generosity with gate repairs, and reluctance to betray.
@@ -1235,13 +1246,14 @@ const RULES = {
 // care: how much computer houses give to failing gates, by the number of gates already dark. war: how keen they are on a rival's
 // systems (more is pickier); far: the same, for a target several moves away.
 // research: credits they keep back when starting a project. harvest: how much an asteroid field draws a fleet.
-const AI = { care: [0.95, 0.95, 1, 1.05, 1.35], war: 8, far: 7.5, sabotage: 0.8, allies: 0.8, research: 4, harvest: 3 };
+// sway: how good a system must look before they court it (more is pickier).
+const AI = { care: [0.95, 0.95, 1, 1.12, 1.5], war: 8, far: 7.5, sabotage: 0.8, allies: 0.8, research: 4, harvest: 3, sway: 0.8 };
 const STRAT = {
   varkas:   { aggr: 0.7, gen: 0.42, honest: 0.62 },
-  solenne:  { aggr: 0.45, gen: 0.65, honest: 0.82 },
+  solenne:  { aggr: 0.45, gen: 0.57, honest: 0.78 },
   meridian: { aggr: 0.5, gen: 0.45, honest: 0.7 },
   kestrel:  { aggr: 0.72, gen: 0.38, honest: 0.45 },
-  nyx:      { aggr: 0.55, gen: 0.45, honest: 0.48 },
+  nyx:      { aggr: 0.55, gen: 0.5, honest: 0.6 },
   ashgrove: { aggr: 0.42, gen: 0.55, honest: 0.78 },
   synod:    { aggr: 0.6, gen: 0.6, honest: 0.75 },
 };
@@ -1257,11 +1269,11 @@ const PROFILE = {
     fleets: ['+60% shields, which recharge twice as fast.'],
     diplomacy: ['One extra council vote every round.', "<b>Gatewarden's Writ</b> (2 influence): seal one gate next round: only you and your treaty partners may enter it. Fleets already at the gate can still leave."],
     home: ['<b>Old blood:</b> your mandate never falls below 3, so you are never in revolt.', 'Your gate repairs count 1.5× toward saving the gate, and you see which gate fails next.'],
-    weak: 'Thin economy: −1 credit a round for every 4 systems you hold.' },
+    weak: 'Thin economy: −1 credit a round for every 3 systems you hold.' },
   meridian: { rate: { fleets: 1, diplomacy: 3, home: 2 }, style: 'Wins with money: trade, loans, and bought votes. Avoid fair fights.',
     fleets: ['<b>Shipyards:</b> each build order costs you 4 credits less, so you field more ships. (In a set-piece battle: +2 fleet points.)', 'Hulls are 15% weaker in battle.'],
     diplomacy: ['Spend credits as council votes (2 credits = 1 vote).', 'Up to 3 trade pacts pay you, at +1 credit each.', '<b>Loans:</b> lend 6, 10, or 14 credits in a treaty, repaid with 50% interest over its rounds. A borrower who misses a payment forfeits a system to you.'],
-    home: ['<b>Commerce:</b> +3 credits a round, and you pay no gate tolls.'],
+    home: ['<b>Commerce:</b> +4 credits a round, and you pay no gate tolls.'],
     weak: 'Fragile hulls: your fleets lose fair fights.' },
   kestrel:  { rate: { fleets: 3, diplomacy: 2, home: 1 }, style: 'Fast raiders and smugglers. Wins by striking where rivals are weak.',
     fleets: ['20% faster and harder to hit.', '<b>Raids:</b> a fleet that ends a round in a rival system steals up to 2 credits.'],
@@ -1270,8 +1282,8 @@ const PROFILE = {
     weak: 'Fickle crews: −1 mandate after 4 rounds without a raid or a victory.' },
   nyx:      { rate: { fleets: 2, diplomacy: 3, home: 1 }, style: "Knows everyone's business and stirs up their people. Wins by information and sabotage.",
     fleets: ['You see the make-up of every rival fleet in sight; others see only its size.', 'Destroyers start battles cloaked.'],
-    diplomacy: ['<b>Spy network:</b> +2 influence a round, and you see how every house votes.', '<b>Whisper campaign</b> (2 influence): a house of your choice loses 1 mandate, and never learns who did it.'],
-    home: ['<b>Watchful state:</b> your systems never break away, even in revolt, but your mandate cannot rise above 8.'],
+    diplomacy: ['<b>Spy network:</b> +4 influence a round, and you see how every house votes.', '<b>Whisper campaign</b> (2 influence): a house of your choice loses 1 mandate, and never learns who did it.', '<b>Whisperers:</b> +1 support each time you court a system.'],
+    home: ['<b>Watchful state:</b> your systems never break away, even in revolt, but your mandate cannot rise above 9.'],
     weak: 'Distrusted: you start with honour 4 (others start at 5), so your word counts for less until you earn some trust.' },
   ashgrove: { rate: { fleets: 1, diplomacy: 2, home: 3 }, style: 'Slow start, deep roots. Wins by growing, giving, and outlasting.',
     fleets: ['Ships slowly repair their hulls during battle.'],
@@ -1281,7 +1293,7 @@ const PROFILE = {
   synod:    { rate: { fleets: 2, diplomacy: 1, home: 3 }, style: 'Fanatics with loyal followers. Wins through holy war and pilgrimage.',
     fleets: ['Never retreats, and deals more damage as its ships fall.'],
     diplomacy: ['Censures against you always fail.', '<b>Crusade:</b> only you may table a Crusade motion. If it passes, every house gains a claim on the target, and victories over it earn double prestige next round.'],
-    home: ['<b>Faith:</b> +1 prestige for every eighth gate saved, and +1 mandate for every sixth. Your sermons (proclamations) cost no influence.'],
+    home: ['<b>Faith:</b> +1 mandate for every ninth gate saved. Your sermons (proclamations) cost no influence.'],
     weak: 'Zealots: sealing a treaty costs you 1 more influence.' },
 };
 // How each house's envoys sound when they accept or refuse.
@@ -1562,8 +1574,8 @@ function tradeRoute(g, a, b) {
 // ---------- The home front: mandate, taxes and claims ----------
 // [lowest mandate, key, label, effect]
 const MANDATE_LEVELS = [
-  [9, 'acclaimed', 'Acclaimed', '+2 influence a round, and rivals need 1 more squadron to take your systems.'],
-  [7, 'popular', 'Popular', '+1 influence a round, and rivals need 1 more squadron to take your systems.'],
+  [9, 'acclaimed', 'Acclaimed', '+2 influence and +2 prestige a round, and rivals need 1 more squadron to take your systems.'],
+  [7, 'popular', 'Popular', '+1 influence and +1 prestige a round, and rivals need 1 more squadron to take your systems.'],
   [4, 'steady', 'Steady', 'No effect either way.'],
   [2, 'restless', 'Restless', 'Strikes: −1 credit a round for every 2 systems you hold, and −1 influence a round.'],
   [0, 'revolt', 'In revolt', 'As restless, and also: only 2 orders a round, your militia folds (1 squadron can take your systems), and systems you conquered in the last 3 rounds break away.'],
@@ -1656,7 +1668,7 @@ function aiAnswerUltimatum(g, o, h, sid) {
 function settleUltimatum(g, h, o, sid, accept, log) {
   const s = g.systems[sid];
   if (accept && s.owner === o) {
-    s.owner = h; s.since = g.round; s.restless = null; s.prev = o;
+    s.owner = h; s.since = g.round; s.restless = null; s.prev = o; delete s.sway;
     queueMandate(g, o, -1, 'ceded ' + s.name);
     remember(g, o, h, -2, hname(h) + ' forced us to cede ' + s.name);
     log(hname(o) + ' bows to the ultimatum and cedes ' + s.name + ' to ' + hname(h) + '.', 'all', 'capture', sid);
@@ -1790,6 +1802,7 @@ function termsText(a, b, terms, withGift) {
   if (terms.backing && !terms.fealty) parts.push(hname(terms.backing) + ' backs ' + hname(terms.backing === a ? b : a) + ' in the council');
   if (terms.tribute) parts.push(hname(terms.tribute.from) + ' pays ' + terms.tribute.amt + ' ' + terms.tribute.res + ' a round');
   if (terms.loan) parts.push(hname(terms.loan.from) + ' lends ' + terms.loan.amt + ' credits, repaid at ' + loanPayment(terms.loan.amt, terms.rounds) + ' a round');
+  if (withGift && terms.land) parts.push(hname(terms.land.from) + ' hands over ' + terms.land.name);
   if (withGift && terms.gift) parts.push(hname(terms.gift.from) + ' gives ' + terms.gift.amt + ' ' + terms.gift.res + ' up front');
   return parts.join(', ');
 }
@@ -1803,10 +1816,11 @@ function termsValid(g, a, b, terms) {
   if (terms.tribute && !['credits', 'fuel'].includes(terms.tribute.res)) return { ok: false, why: 'tribute is paid in credits or fuel' };
   if (terms.fealty) {
     if (![a, b].includes(terms.fealty)) return { ok: false, why: 'the vassal must be one of the two houses' };
-    if (terms.compact || terms.tribute || terms.loan || !terms.nap || !terms.defence || terms.backing !== terms.fealty) return { ok: false, why: 'an Accord of Fealty can only add trade and shared sight' };
+    if (terms.compact || terms.tribute || terms.loan || terms.land || !terms.nap || !terms.defence || terms.backing !== terms.fealty) return { ok: false, why: 'an Accord of Fealty can only add trade and shared sight' };
     const why = fealtyWhy(g, terms.fealty, terms.fealty === a ? b : a);
     if (why) return { ok: false, why };
   } else if (!RULES.DURATIONS.includes(terms.rounds)) return { ok: false, why: 'pick a duration' };
+  if (terms.land) { const why = landWhy(g, a, b, terms); if (why) return { ok: false, why }; }
   if (terms.defence && !terms.nap) return { ok: false, why: 'mutual defence needs non-aggression too' };
   if (terms.compact && (!whole(terms.compact) || terms.compact > RULES.MAX.compact)) return { ok: false, why: 'repair compact must be 1 to ' + RULES.MAX.compact + ' fuel' };
   if (terms.backing && terms.backing !== a && terms.backing !== b) return { ok: false, why: 'backing must name one of the two houses' };
@@ -1844,11 +1858,12 @@ function sealTreaty(g, a, b, terms, log) {
   if (terms.loan) { const L = terms.loan, to = L.from === a ? b : a; g.houses[L.from].credits -= L.amt; g.houses[to].credits += L.amt; }
   if (terms.tribute) queueMandate(g, terms.tribute.from, -1, 'agreed to pay tribute');
   const t = { id: g.nextTreaty++, a, b, terms: clone(terms), start: g.round, end: terms.fealty ? g.maxRounds + 99 : g.round + terms.rounds - 1 };
-  delete t.terms.gift;
+  delete t.terms.gift; delete t.terms.land;
   g.treaties.push(t);
   remember(g, a, b, 1, null); remember(g, b, a, 1, null);
   g.houses[a].stats.treaties++; g.houses[b].stats.treaties++;
   log(hname(a) + ' and ' + hname(b) + ' seal a treaty: ' + termsText(a, b, terms) + ', ' + (terms.fealty ? 'until it ends the accord' : termsLength(terms)) + '.' + (old ? ' It replaces the one they had (' + termsText(a, b, old.terms) + ').' : ''), 'all', 'treaty');
+  if (terms.land) handOver(g, terms.land.from, terms.land.from === a ? b : a, terms.land.sys, log);
   if (terms.gift) log(hname(terms.gift.from) + ' paid ' + terms.gift.amt + ' ' + terms.gift.res + ' to seal the deal (private).', [a, b], 'treaty');
   dnoteBoth(g, a, b, 'Treaty sealed: ' + termsText(a, b, terms, true) + ', ' + termsLength(terms) + '.');
   return t;
@@ -1870,7 +1885,7 @@ function betray(g, h, o, log) {
   g.treaties = g.treaties.filter(x => x !== t);
   logTreatyEnd(g, t, 'betrayed');
   const me = g.houses[h];
-  me.honour = Math.max(0, me.honour + RULES.HONOUR.betray); me.prestige -= RULES.P.betray; me.stats.betrayals++;
+  me.honour = Math.max(0, me.honour + RULES.HONOUR.betray); score(g, h, -RULES.P.betray, 'lost'); me.stats.betrayals++;
   remember(g, o, h, -8, hname(h) + ' betrayed our treaty');
   rel(g, o, h).grievance = g.round + RULES.GRIEVANCE - 1;
   for (const k of houseKeys(g)) if (k !== h && k !== o) remember(g, k, h, -2, hname(h) + ' betrayed ' + hname(o));
@@ -1952,6 +1967,11 @@ function aiValue(g, x, y, terms) {
       v += per; (per > 0 ? pros : cons).push(per > 0 ? 'we can put the credits to use' : 'the interest is too steep');
     }
   }
+  if (terms.land && g.systems[terms.land.sys]) {
+    const w = landValue(g, g.systems[terms.land.sys]);
+    if (terms.land.from === x) { v -= w; cons.push('we do not give up our worlds lightly'); } else { v += w * trust; pros.push(g.systems[terms.land.sys].name + ' would serve us well'); }
+  }
+  if (binding(terms) && g.round + terms.rounds - 1 <= g.maxRounds) v += treatyWorth(g, x, y, terms.rounds) * 0.4;   // a promise kept pays
   if (terms.gift) {
     const w = terms.gift.res === 'fuel' ? 1.5 : terms.gift.res === 'influence' ? 2 : 1;
     v += (terms.gift.from === y ? 1 : -1) * terms.gift.amt * w;
@@ -2090,6 +2110,8 @@ function aiPropose(g, x, r) {
     if (g.darkCount >= 2 && st.gen > 0.5 && g.houses[y].honour >= 5) opts.push({ y, s: 1.5 + g.darkCount * 0.5 + base, terms: { compact: 1, trade: route, rounds: 5 }, text: 'proposes a repair compact to keep the gates alight' + (route ? ', with a trade pact' : '') + '.' });
     if (L.h !== x && L.h !== y && L.margin > 20) opts.push({ y, s: 2.5 + base, terms: { nap: true, defence: true, sight: true, rounds: 5 }, text: 'proposes an alliance against ' + hname(L.h) + ', who is pulling ahead: peace, mutual defence, and shared sight.' });
     if (foe && y !== foe && hostile(g, y, foe)) opts.push({ y, s: 2.8 + base, terms: { nap: true, defence: true, rounds: 5 }, text: 'proposes an alliance: peace and mutual defence, with ' + hname(foe) + ' in mind.' });
+    // land for peace: a system on the border, offered to a much stronger enemy
+    if (y === foe && ratio < 0.5) { const s = landOpen(g, x).filter(z => besideRealm(g, y, z.id)).sort((p, q) => landValue(g, p) - landValue(g, q))[0]; if (s && systemsOf(g, x).length > 4) opts.push({ y, s: 2.6 + base, terms: { nap: true, land: landTerm(g, x, s.id), rounds: 5 }, text: 'offers you ' + s.name + ' in return for peace.' }); }
     if (x !== L.h && systemsOf(g, x).length <= 6 && g.round >= g.maxRounds * 0.4 && !fealtyWhy(g, x, y)) opts.push({ y, s: 3 + base, terms: fealtyTerms(x), text: 'offers to swear fealty to you: it would follow your vote and pay you a quarter of its credits, and you would defend it.' });
     // loans: Meridian lends to houses short of credits, and houses short of credits ask Meridian
     const lender = x === 'meridian' ? x : y === 'meridian' ? y : null, borrower = lender === x ? y : x;
@@ -2105,7 +2127,7 @@ function aiPropose(g, x, r) {
       while (o.terms.tribute.amt < RULES.MAX.tribute && aiValue(g, x, o.y, o.terms).v <= 0) o.terms.tribute.amt++;
       o.text = 'demands tribute: ' + o.terms.tribute.amt + ' credits a round for 5 rounds, in return for peace. Refusing may be unwise.';
     }
-    if (aiValue(g, x, o.y, o.terms).v > 0 && termsValid(g, x, o.y, o.terms).ok) return { to: o.y, terms: o.terms, text: hname(x) + ' ' + o.text };
+    if ((o.terms.land || aiValue(g, x, o.y, o.terms).v > 0) && termsValid(g, x, o.y, o.terms).ok) return { to: o.y, terms: o.terms, text: hname(x) + ' ' + o.text };
   }
   return null;
 }
@@ -2119,9 +2141,9 @@ function aiDiplomacy(g, log, opening) {
     const care = !g.houses[x].ai;
     const u = opening || (care && standingOf(g, x).stance !== 'war') ? null : aiUltimatum(g, x, r);
     if (u) deliverUltimatum(g, x, u.o, u.sid, log);
-    if (r() > (care && ['pacts', 'honour'].includes((stewardGoal(g, x) || {}).k) ? 0.8 : 0.3)) continue;
+    if (r() > (care && ['pacts', 'honour'].includes((stewardGoal(g, x) || {}).k) ? 0.8 : 0.05 + 0.15 * PROFILE[x].rate.diplomacy)) continue;   // good diplomats talk more
     const p = aiPropose(g, x, r);
-    if (!p || (care && (p.terms.tribute || p.terms.fealty))) continue; // stewards never demand tribute or swear fealty
+    if (!p || (care && (p.terms.tribute || p.terms.fealty || p.terms.land))) continue; // stewards never demand tribute, swear fealty, or give up land
     if (g.houses[p.to].ai) {
       if (opening) continue;
       const ans = aiEvaluate(g, p.to, x, p.terms);
@@ -2142,6 +2164,7 @@ function threatenedAtHome(g, h) {
 function aiHome(g, h) {
   const me = g.houses[h], m = me.mandate;
   let taxes = 'normal';
+  if (m < 7 && me.credits >= 10 && g.maxRounds - g.round > 4) taxes = 'light';   // a loved house earns prestige every round
   if (m <= 3 || (m <= 4 && me.credits >= 14)) taxes = 'light';
   else if ((m >= 7 && m >= mandateCap(h) - 1) || (m >= 6 && me.credits < 5 && threatenedAtHome(g, h))) taxes = 'heavy';
   let govern = null;
@@ -2365,9 +2388,12 @@ function caretakerOrders(g, h) {
   if (build) actions.push(build);
   const repair = Math.min(careRepair(g, h), me.fuel - set.f);
   actions.push(...stewardMoves(g, h, gentle && so.stance === 'war' ? 'expand' : so.stance, me.fuel - set.f - repair, ordersFor(g, h) - actions.length));
+  // the steward answers rivals who court the house's people, and courts others if it runs the house's diplomacy
+  const resist = aiResist(g, h, Math.max(0, me.influence - set.i));
+  if (!gentle && so.envoys === 'judge' && ['expand', 'war'].includes(so.stance) && actions.length < ordersFor(g, h)) { const c = aiSway(g, h, me.influence - set.i - Object.values(resist).reduce((a, n) => a + n, 0) - 1, r); if (c) actions.push(c); }
   addHarvests(g, h, actions, ordersFor(g, h) - actions.length);
   // the council
-  const o = { actions, repair, spread: true, vote: { yes: false, inf: 0, cr: 0 }, majority: true, diplo: [], motion: null, steward: true, taxes, event, research };
+  const o = { actions, repair, spread: true, vote: { yes: false, inf: 0, cr: 0 }, majority: true, diplo: [], motion: null, steward: true, taxes, event, research, resist };
   if (so.council !== 'majority') {
     const d = g.decree;
     o.majority = false; o.vote = aiVote(g, h);
@@ -2393,12 +2419,12 @@ function stewardEnvoys(g, h, say) {
     g.inbox = g.inbox.filter(x => x !== e);
     if (e.ultimatum != null) { settleUltimatum(g, e.from, h, e.ultimatum, false, say); say('Your steward refused ' + hname(e.from) + "'s ultimatum: stewards never give up territory.", [h], 'care'); continue; }
     if (overtaken(g, e.from, h, e.over)) { if (!g.houses[e.from].ai) say('Your envoy to ' + hname(h) + ' turned back: ' + LAPSED + '.', [e.from], 'reply'); continue; }
-    const tm = e.terms, demand = !!(tm.tribute && tm.tribute.from === h);
-    const peaceful = !demand && tm.backing !== h && !(tm.gift && tm.gift.from === h) && (tm.compact || 0) <= 1
+    const tm = e.terms, demand = !!(tm.tribute && tm.tribute.from === h), losing = !!(tm.land && tm.land.from === h);   // stewards never give up territory
+    const peaceful = !demand && !losing && tm.backing !== h && !(tm.gift && tm.gift.from === h) && (tm.compact || 0) <= 1
       && ongoingClauses(tm).every(c => ['nap', 'defence', 'trade', 'sight', 'compact'].includes(c));
     const renewal = (g.history || []).some(x => x.how === 'completed' && ((x.a === h && x.b === e.from) || (x.b === h && x.a === e.from)));
     const attacker = (me.awayAggressors || []).includes(e.from);
-    const judged = !demand && !tm.fealty && tm.backing !== h && (aiEvaluate(g, h, e.from, tm).accept || (peaceful && !!goal && goal.k === 'pacts'));
+    const judged = !demand && !losing && !tm.fealty && tm.backing !== h && (aiEvaluate(g, h, e.from, tm).accept || (peaceful && !!goal && goal.k === 'pacts'));
     // from a house that attacked us while we were away, only a peace offer is worth taking
     const wanted = attacker ? peaceful && !!tm.nap : so.envoys === 'judge' ? judged : so.envoys === 'peace' ? peaceful : peaceful && renewal;
     const yes = so.envoys !== 'decline' && wanted && termsValid(g, e.from, h, tm).ok;
@@ -2418,7 +2444,7 @@ function stewardRenewals(g, list, say) {
   for (const rn of list) {
     if (treatyBetween(g, rn.from, rn.to) || standingOf(g, rn.from).envoys === 'decline') continue;
     if ((g.houses[rn.from].awayAggressors || []).includes(rn.to)) { say('Your steward did not renew the treaty with ' + hname(rn.to) + ', which attacked you while you were away.', [rn.from], 'care'); continue; }
-    const terms = clone(rn.terms); delete terms.gift;
+    const terms = clone(rn.terms); delete terms.gift; delete terms.land;
     const v = termsValid(g, rn.from, rn.to, terms);
     if (!v.ok) { say('Your steward could not renew the treaty with ' + hname(rn.to) + ': ' + v.why + '.', [rn.from], 'care'); continue; }
     if (g.houses[rn.to].ai) {
@@ -2491,7 +2517,7 @@ function startGrid(h) {
   return grid;
 }
 function newGame(opts) {
-  const g = { v: 6, pirates: null, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || (opts.players && opts.players[0]) || null, learn: !!opts.learn, over: false, result: null,
+  const g = { v: 7, pirates: null, seed: opts.seed, round: 1, maxRounds: opts.rounds || 30, human: opts.human || (opts.players && opts.players[0]) || null, learn: !!opts.learn, over: false, result: null,
     systems: [], lanes: [], houses: {}, fleets: [], nextFleet: 1, effects: {}, log: [], last: null, decree: null, dims: [], dimsNext: [], need: 0, darkCount: 0,
     treaties: [], nextTreaty: 1, inbox: [], nextEnvoy: 1, counters: {}, pendingEv: [], autoMotions: [], agenda: null, dlog: [], history: [], mandateQ: [] };
   const r = mulberry32(hashStr('setup' + opts.seed));
@@ -2508,7 +2534,7 @@ function newGame(opts) {
       honour: k === 'nyx' ? RULES.TWIST.nyxHonour : RULES.HONOUR.start, mandate: k === 'ashgrove' ? RULES.MANDATE.ashgrove : RULES.MANDATE.start, taxes: 'normal', claims: {}, lastLoot: 1, usedGambit: 0,
       home: home.id, rel: {}, stats: { wins: 0, repaired: 0, captures: 0, treaties: 0, completed: 0, betrayals: 0, breaches: 0, governed: 0 }, objective: null,
       standing: { ...STEWARDS[k] }, missed: 0, awayStart: null, awayAggressors: [], blockaded: null, lostAt: [], relief: 0,
-      ambitions: [], event: null, seenEvents: [], trophies: [], title: null, struck: {}, giftsTo: [], tech: { fleets: 0, court: 0, home: 0 }, project: null };
+      ambitions: [], event: null, seenEvents: [], trophies: [], title: null, struck: {}, giftsTo: [], tech: { fleets: 0, court: 0, home: 0 }, project: null, earned: {}, kept: {} };
     g.fleets.push({ id: g.nextFleet++, house: k, sys: home.id, name: 'First Fleet', grid: startGrid(k), doctrine: 'advance', retreat: k === 'synod' ? 1 : 0.5 });
   }
   for (const k of keys) giveGoals(g, k, r);
@@ -2665,14 +2691,18 @@ function aiSabotage(g, h, r, fuel) {
 // Keeps a computer house's (or steward's) plans within its influence: gambits and the matter at home first, then votes, then its motion
 function withinInfluence(g, h, o) {
   let left = g.houses[h].influence - (o.event != null ? eventCost(g.houses[h].event, o.event).i : 0);
+  for (const a of o.actions) if (a.type === 'sway') { a.inf = Math.min(a.inf, Math.max(0, left)); left -= a.inf; }
+  o.actions = o.actions.filter(a => a.type !== 'sway' || a.inf > 0);
   for (const a of o.actions) if (a.type === 'govern' && a.kind === 'proclaim' && h !== 'synod') left -= RULES.MANDATE.proclaim;
   for (const k of ['whisper', 'writ']) if (o[k] != null) { if (left >= RULES.GAMBIT[k]) left -= RULES.GAMBIT[k]; else o[k] = null; }
+  if (o.resist) for (const k of Object.keys(o.resist)) { o.resist[k] = Math.max(0, Math.min(o.resist[k], left)); left -= o.resist[k]; if (!o.resist[k]) delete o.resist[k]; }
   if (o.vote && o.vote.inf) { o.vote.inf = Math.max(0, Math.min(o.vote.inf, left)); left -= o.vote.inf; }
   if (o.vote && o.vote.cr) {   // Meridian buys votes only with credits nothing else has claimed
     let c = g.houses[h].credits - (o.event != null ? eventCost(g.houses[h].event, o.event).c : 0) - (o.research ? techCost(g, h, o.research) : 0) - ((o.diplo || []).some(d => d.type === 'free') ? freedomPrice(g, h) : 0);
     for (const a of o.actions) c -= a.type === 'build' ? buildCost(h, a.hulls, a.sys, g) : a.type === 'send' && a.res === 'credits' ? a.amt : a.type === 'govern' && a.kind === 'festival' ? RULES.MANDATE.festival : 0;
     o.vote.cr = Math.max(0, Math.min(o.vote.cr, c)) & ~1;
   }
+  if (o.motion && motionWhy(g, h, o.motion)) o.motion = null;   // such as a house the council is already debating
   if (o.motion) { o.motion.inf = Math.min(o.motion.inf, left); if (o.motion.inf < 1) o.motion = null; }
   return o;
 }
@@ -2707,6 +2737,11 @@ function aiOrders(g, h) {
   const budget = me.credits - set.c - freeing - (home.govern === 'festival' ? RULES.MANDATE.festival : 0) - (relief ? relief.amt : 0);
   const research = learnOn(g, 'home') ? aiResearch(g, h, budget, r) : null, forShips = budget - (research ? techCost(g, h, research) : 0);
   if (forShips >= 5) { const b = aiBuild(g, h, r, forShips); if (b) { actions.push(b); left--; } }
+  // courting a system: good diplomats plan for it, others only with an order to spare
+  const resist = aiResist(g, h, Math.max(0, me.influence - set.i));
+  const spare = me.influence - set.i - (home.govern === 'proclaim' && h !== 'synod' ? RULES.MANDATE.proclaim : 0) - Object.values(resist).reduce((a, n) => a + n, 0) - 1;
+  const court = PROFILE[h].rate.diplomacy >= 2 && left > 1 ? aiSway(g, h, spare, r) : null;
+  if (court) { actions.push(court); left--; }
   let fuel = me.fuel - set.f;
   const taken = new Set(); // where this house's fleets are already going
   const mine = g.fleets.filter(f => f.house === h && squads(f) > 0).sort((a, b) => fleetPts(b) - fleetPts(a));
@@ -2753,6 +2788,7 @@ function aiOrders(g, h) {
     }
     if (go) { actions.push({ type: 'move', fleet: f.id, to: go.to, via: go.via }); left--; fuel -= go.toll; taken.add(go.aim != null ? go.aim : go.to); }
   }
+  if (!court && actions.length < ordersFor(g, h)) { const c = aiSway(g, h, spare, r); if (c) { actions.push(c); left--; } }
   addHarvests(g, h, actions, left);
   const nH = houseKeys(g).length;
   let base = g.need * g.dims.length / nH * (0.45 + st.gen); // computer houses chip in a little less than their share, so gates do fail
@@ -2760,7 +2796,7 @@ function aiOrders(g, h) {
   const repair = Math.max(0, Math.min(fuel - 1, Math.round(base + (r() - 0.3))));
   const sab = aiSabotage(g, h, r, fuel - repair), gates = Object.fromEntries(spreadRepair(g, h, repair));
   if (sab && !gates[sab.id]) gates[sab.id] = -sab.n;
-  return withinInfluence(g, h, { actions, repair, gates, vote: aiVote(g, h), diplo, motion: aiMotion(g, h, r), taxes: home.taxes, event, research, whisper: aiWhisper(g, h, r), writ: aiWrit(g, h) });
+  return withinInfluence(g, h, { actions, repair, gates, resist, vote: aiVote(g, h), diplo, motion: aiMotion(g, h, r), taxes: home.taxes, event, research, whisper: aiWhisper(g, h, r), writ: aiWrit(g, h) });
 }
 
 // ---------- Battles ----------
@@ -2821,7 +2857,7 @@ function fightAt(g, sid, say, reports) {
     const grudge = rel(g, Wf.house, Lf.house).grievance >= g.round;
     const holy = g.effects.crusade === Lf.house;
     const award = RULES.P.win * (g.effects.bounty ? 2 : 1) * (grudge ? 2 : 1) * (holy ? 2 : 1);
-    g.houses[Wf.house].prestige += award; g.houses[Wf.house].stats.wins++;
+    score(g, Wf.house, award, 'war'); g.houses[Wf.house].stats.wins++;
     remember(g, Lf.house, Wf.house, -1.5, hname(Wf.house) + ' beat us at ' + sys.name);
     noteAggressor(g, A.house, B.house); noteAggressor(g, B.house, A.house);
     say('Battle at ' + sys.name + ': ' + hname(Wf.house) + ' defeats ' + hname(Lf.house) + ' (+' + award + ' prestige' + (grudge ? ', avenging a betrayal' : '') + (holy ? ', on crusade' : '') + ').', vis, 'battle', sid);
@@ -2871,7 +2907,7 @@ function resolveRound(g, humanOrders) {
   // Tallies for achievements and ambitions: `tally` holds this round's, house.stats the whole game's
   const tally = {}, was = {}, attacks = [];
   const count = (h, k, n = 1) => { if (!tally[h] || !n) return; tally[h][k] = (tally[h][k] || 0) + n; const st = g.houses[h].stats; st[k] = (st[k] || 0) + n; };
-  hs.slice().sort((a, b) => g.houses[b].prestige - g.houses[a].prestige).forEach((h, i) => { const x = g.houses[h]; tally[h] = {}; was[h] = { rank: hs.filter(k => g.houses[k].prestige > x.prestige).length + 1, prestige: x.prestige, mandate: x.mandate, missed: x.missed || 0, treaties: x.stats.treaties, completed: x.stats.completed, betrayals: x.stats.betrayals, lostLast: x.lostLast === round - 1 }; });
+  hs.slice().sort((a, b) => g.houses[b].prestige - g.houses[a].prestige).forEach((h, i) => { const x = g.houses[h]; tally[h] = {}; was[h] = { rank: hs.filter(k => g.houses[k].prestige > x.prestige).length + 1, prestige: x.prestige, earned: { ...x.earned }, mandate: x.mandate, missed: x.missed || 0, treaties: x.stats.treaties, completed: x.stats.completed, betrayals: x.stats.betrayals, lostLast: x.lostLast === round - 1 }; });
   const attack = (a, v) => { if (a !== v) attacks.push([a, v]); };
   // The ledger: every change to each house's credits, fuel and influence this round, with the reason. tick(why) records
   // whatever has changed since the last tick, so the entries always add up to the new balances.
@@ -3033,13 +3069,10 @@ function resolveRound(g, humanOrders) {
       s.owner = h; s.since = round;
       s.restless = prev && !liberated ? round + RULES.RESTLESS - 1 : null;
       s.prev = prev;
-      if (bully) bullies.add(h); else g.houses[h].prestige += RULES.P.capture;
+      if (bully) bullies.add(h); else score(g, h, RULES.P.capture, 'war');
       g.houses[h].stats.captures++; count(h, prev ? 'taken' : 'claimed');
-      if (s.find) {
-        g.houses[h][s.find.res] += s.find.amt;
-        say('Your explorers at ' + s.name + ' find ' + { credits: 'the wreck of an imperial treasure ship', fuel: 'a forgotten fuel depot', influence: 'the lost archives of the old court' }[s.find.res] + ': +' + s.find.amt + ' ' + s.find.res + '.', [h], 'capture', s.id);
-        delete s.find;
-      }
+      delete s.sway;
+      takeFind(g, h, s, say);
       if (prev) {
         count(prev, 'lost'); g.houses[prev].lostLast = round; attack(h, prev);
         const lord = patronOf(g, prev);   // a patron is meant to prevent this
@@ -3055,7 +3088,8 @@ function resolveRound(g, humanOrders) {
       say(hname(h) + ' takes ' + s.name + (prev ? ' from ' + hname(prev) + (just ? '' : ' (with no claim on it: ' + hname(prev) + "'s people rally)") : '') + '.', 'all', 'capture', s.id);
     }
   }
-  tick('explorers’ finds and Kestrel raids');
+  runSways(g, orders, say, bump, count);
+  tick('explorers’ finds, Kestrel raids, and winning over systems');
   runHarvests(g, orders, say, count);
   tick('asteroid harvests');
   const raid = runPirates(g, say, count);
@@ -3111,6 +3145,7 @@ function resolveRound(g, humanOrders) {
   if (passed && d.type === 'censure' && d.target === 'synod') { passed = false; say('The Ember Synod invokes its sanctity: the censure fails.', 'all', 'council'); }
   say('Decree "' + decreeTitle(g) + '" ' + (passed ? 'passes' : 'fails') + ', ' + yes + ' votes to ' + no + (abstained ? ' (' + abstained + (abstained === 1 ? ' house' : ' houses') + ' abstained)' : '') + '.', 'all', 'council');
   for (const h of hs) if (yes !== no) count(h, votes[h].yes == null ? 'abstained' : votes[h].yes === passed ? 'votesWon' : 'votesLost');
+  if (passed && d.by && g.houses[d.by]) { score(g, d.by, RULES.P.decree, 'council'); count(d.by, 'decrees'); say(hname(d.by) + ' tabled it, and gains ' + RULES.P.decree + ' prestige.', 'all', 'council'); }
   if (passed) {
     if (d.type === 'embargo') pending.embargo = d.target;
     if (d.type === 'markets') pending.markets = true;
@@ -3130,8 +3165,8 @@ function resolveRound(g, humanOrders) {
     if (d.type === 'bounty') pending.bounty = true;
     if (d.type === 'openLanes') pending.openLanes = true;
     if (d.type === 'levy') { for (const h of hs) g.houses[h].credits -= Math.min(2, g.houses[h].credits); pending.needCut = RULES.LEVY; }
-    if (d.type === 'censure') g.houses[d.target].prestige -= RULES.P.censure;
-    if (d.type === 'sanction') { pending.embargo = d.target; pending.noTrade = d.target; g.houses[d.target].prestige -= RULES.P.sanction; }
+    if (d.type === 'censure') score(g, d.target, -RULES.P.censure, 'lost');
+    if (d.type === 'sanction') { pending.embargo = d.target; pending.noTrade = d.target; score(g, d.target, -RULES.P.sanction, 'lost'); }
     if (d.type === 'crusade') pending.crusade = d.target;
   }
   if (passed && AIMED.includes(d.type) && g.houses[d.target]) {
@@ -3199,21 +3234,21 @@ function resolveRound(g, humanOrders) {
     if (G.saved) {
       say(gate.name + ' holds: repairs met the ' + needed + ' fuel needed' + extra + '.', 'all', 'gate');
       // shared by fuel actually given (Solenne's 1.5× helps save the gate, not win a bigger share)
-      const top = Math.max(...givers.map(h => contrib[h][G.id])), prize = RULES.P.repair * G.need, given = givers.reduce((x, h) => x + contrib[h][G.id], 0);
+      const top = Math.max(...givers.map(h => contrib[h][G.id])), prize = Math.round(RULES.P.repair * G.need), given = givers.reduce((x, h) => x + contrib[h][G.id], 0);
       for (const h of givers) {
         const n = contrib[h][G.id], share = Math.round(prize * n / given * (h === 'solenne' ? RULES.TWIST.solennePrestige : 1)), most = n === top && givers.filter(x => contrib[x][G.id] === top).length === 1 ? RULES.P.topRepair : 0;
-        g.houses[h].prestige += share + most; if (most) count(h, 'topRepairs');
+        score(g, h, share + most, 'gates'); if (most) count(h, 'topRepairs');
         say('Your repairs to ' + gate.name + ' earn ' + (share + most) + ' prestige: ' + share + ' as your share of the ' + prize + '-prestige prize' + (most ? ', and ' + most + ' for giving the most' : '') + '.', [h], 'repair');
       }
       for (const h of agents) say('Your sabotage of ' + gate.name + ' failed: it held, and your fuel is lost.', [h], 'repair');
-      // Synod faith: prestige and mandate for saved gates (TWIST.faithPrestigeEvery, faithEvery)
-      if (g.houses.synod) { const S = g.houses.synod; S.faith = (S.faith || 0) + 1; if ((S.faith - 1) % RULES.TWIST.faithPrestigeEvery === 0) S.prestige += RULES.P.synod; if (S.faith % RULES.TWIST.faithEvery === 0) bump('synod', 1, 'pilgrims at ' + gate.name); }
+      // Synod faith: mandate for saved gates (TWIST.faithEvery)
+      if (g.houses.synod) { const S = g.houses.synod; S.faith = (S.faith || 0) + 1; if (S.faith % RULES.TWIST.faithEvery === 0) bump('synod', 1, 'pilgrims at ' + gate.name); }
     } else {
       gate.lit = false; gate.darkRound = round; g.darkCount++;
       for (const o of new Set([g.systems[gate.a].owner, g.systems[gate.b].owner, gate.via != null ? g.systems[gate.via].owner : null])) if (o) bump(o, -1, gate.name + ' went dark');
       say(gate.name + ' goes dark: only ' + (Math.round(G.total * 10) / 10) + ' of ' + needed + ' fuel arrived' + extra + '. ' + g.darkCount + ' of ' + RULES.DARK_LIMIT + ' gates are dark.', 'all', 'dark');
       // saboteurs earn P.sabotage prestige for each fuel they spent, up to the prize the repairers would have shared
-      for (const h of agents) { const n = Math.round(Math.min(RULES.P.sabotage, RULES.P.repair * G.need / G.sab) * sabbed[h][G.id]); g.houses[h].prestige += n; count(h, 'gatesKilled'); say('Your saboteurs put out ' + gate.name + ': +' + n + ' prestige.', [h], 'repair'); }
+      for (const h of agents) { const n = Math.round(Math.min(RULES.P.sabotage, RULES.P.repair * G.need / G.sab) * sabbed[h][G.id]); score(g, h, n, 'gates'); count(h, 'gatesKilled'); say('Your saboteurs put out ' + gate.name + ': +' + n + ' prestige.', [h], 'repair'); }
     }
   }
   // 8. Income, trade, tribute and prestige for holdings
@@ -3225,9 +3260,9 @@ function resolveRound(g, humanOrders) {
     if (me.taxes === 'heavy') bump(h, -1, 'heavy taxes'); else if (me.taxes === 'light') bump(h, 1, 'light taxes');
     me.credits += c; me.fuel += f; me.influence += i;
     for (const p of parts) { ledger[h].items.push({ ...p, income: true }); bal[h][p.res] += p.amt; }
-    const held = holdingPrestige(owned.length) + (hasTech(g, h, 'home', 4) ? 2 : 0);
-    me.prestige += held;
-    income[h] = { c, f, i, held: owned.length, prestige: held, trade: 0, tax, restless, level: lv };
+    const golden = hasTech(g, h, 'home', 4) ? 2 : 0, loved = peoplePrestige(g, h), held = holdingPrestige(owned.length) + golden + loved;
+    score(g, h, holdingPrestige(owned.length), 'systems'); score(g, h, golden, 'other'); score(g, h, loved, 'people');
+    income[h] = { c, f, i, held: owned.length, prestige: held, loved, trade: 0, tax, restless, level: lv };
   }
   // Fealty: the patron takes its share of what its vassal earned
   for (const t of g.treaties) if (t.terms.fealty) {
@@ -3267,7 +3302,7 @@ function resolveRound(g, humanOrders) {
     const near = s => neighbours(g, s.id).some(n => zone.has(n)) ? 0 : 1, val = s => s.yields.c + s.yields.f + s.yields.i;
     const s = systemsOf(g, debtor).filter(x => !x.safe && x.id !== g.houses[debtor].home).sort((p, q) => near(p) - near(q) || val(p) - val(q))[0];
     if (s) {
-      s.owner = lender; s.since = round; s.restless = null; s.prev = debtor;
+      s.owner = lender; s.since = round; s.restless = null; s.prev = debtor; delete s.sway;
       bump(debtor, -1, 'lost ' + s.name + ' to its creditors');
       say(hname(debtor) + ' defaults on its loan, and ' + s.name + ' passes to ' + hname(lender) + ' as collateral.', 'all', 'capture', s.id);
     }
@@ -3286,15 +3321,15 @@ function resolveRound(g, humanOrders) {
       g.treaties = g.treaties.filter(x => x !== t);
       logTreatyEnd(g, t, 'completed');
       for (const [p, q] of [[t.a, t.b], [t.b, t.a]]) if (!g.houses[p].ai && g.houses[p].missed >= 2 && !g.absence) renewals.push({ from: p, to: q, terms: t.terms });
-      const earns = binding(t.terms) && t.terms.rounds >= RULES.HONOUR.minRounds;
+      const earns = binding(t.terms) && t.terms.rounds >= RULES.HONOUR.minRounds, paid = {};
       for (const [p, q] of [[t.a, t.b], [t.b, t.a]]) {
         if (earns) g.houses[p].honour = Math.min(RULES.HONOUR.max, g.houses[p].honour + RULES.HONOUR.complete);
-        if (earns) g.houses[p].influence += 1;
+        if (earns) { g.houses[p].influence += 1; paid[p] = payTreaty(g, p, q, t.terms.rounds); }
         g.houses[p].stats.completed++;
         remember(g, p, q, 2, hname(q) + ' kept our treaty to the end');
       }
-      say('The treaty between ' + hname(t.a) + ' and ' + hname(t.b) + ' ran its full term.' + (earns ? ' Both gain 1 honour and 1 influence.' : ''), 'all', 'treaty');
-      dnoteBoth(g, t.a, t.b, 'Our treaty ran its full term' + (earns ? ' (+1 honour and 1 influence each).' : '.'));
+      say('The treaty between ' + hname(t.a) + ' and ' + hname(t.b) + ' ran its full term.' + (earns ? ' Both gain 1 honour and 1 influence' + (paid[t.a] === paid[t.b] ? (paid[t.a] ? ', and ' + paid[t.a] + ' prestige' : '') : ', ' + hname(t.a) + ' gains ' + paid[t.a] + ' prestige, and ' + hname(t.b) + ' gains ' + paid[t.b]) + '.' : ''), 'all', 'treaty');
+      dnoteBoth(g, t.a, t.b, 'Our treaty ran its full term' + (earns ? ' (+1 honour and 1 influence each, and prestige: ' + hname(t.a) + ' ' + paid[t.a] + ', ' + hname(t.b) + ' ' + paid[t.b] + ').' : '.'));
     }
   }
   // Whisper campaigns (Nyx): a house loses 1 mandate and never learns who did it
@@ -3327,7 +3362,7 @@ function resolveRound(g, humanOrders) {
   // A vassal scores a share of what its patron earned this round; then ambitions pay
   for (const t of g.treaties) if (t.terms.fealty) {
     const v = t.terms.fealty, p = t.a === v ? t.b : t.a, n = Math.floor(Math.max(0, g.houses[p].prestige - was[p].prestige) * RULES.FEALTY.share);
-    if (n) { g.houses[v].prestige += n; say(hname(v) + ' shares in the glory of ' + hname(p) + ': +' + n + ' prestige.', [v, p], 'treaty'); }
+    if (n) { score(g, v, n, 'other'); say(hname(v) + ' shares in the glory of ' + hname(p) + ': +' + n + ' prestige.', [v, p], 'treaty'); }
   }
   finishResearch(g, say, count);
   payAmbitions(g, say, count);
@@ -3341,12 +3376,12 @@ function resolveRound(g, humanOrders) {
   } else if (round >= g.maxRounds || ascendant(g)) {
     const asc = ascendant(g), ascP = asc ? g.houses[asc].prestige : 0;
     for (const h of hs) {
-      const H_ = g.houses[h], b = (H_.honour - RULES.HONOUR.start) * RULES.HONOUR.endBonus, mb = (H_.mandate - RULES.MANDATE.start) * RULES.MANDATE.endBonus;
-      H_.prestige += b + mb; H_.honourBonus = b; H_.mandateBonus = mb;
+      const H_ = g.houses[h], { honour: b, mandate: mb } = endBonus(g, h);
+      score(g, h, b + mb, 'end'); H_.honourBonus = b; H_.mandateBonus = mb;
     }
     const done = {};
     for (const h of hs) { const o = g.houses[h].objective; done[h] = OBJECTIVES[o.k].prog(g, h, o) >= OBJECTIVES[o.k].goal(o); }
-    for (const h of hs) if (done[h]) g.houses[h].prestige += RULES.P.objective;
+    for (const h of hs) if (done[h]) score(g, h, RULES.P.objective, 'goals');
     const ranking = hs.map(h => ({ h, prestige: g.houses[h].prestige, objective: OBJECTIVES[g.houses[h].objective.k].text(g.houses[h].objective), done: done[h], honour: g.houses[h].honour, honourBonus: g.houses[h].honourBonus, mandate: g.houses[h].mandate, mandateBonus: g.houses[h].mandateBonus,
       ambitions: g.houses[h].ambitions.map(x => ({ text: AMBITIONS[x.k].text(x), done: x.done || 0 })) }))
       .sort((a, b) => b.prestige - a.prestige);
@@ -3375,6 +3410,8 @@ function resolveRound(g, humanOrders) {
     aiDiplomacy(g, say);
     tick('treaties sealed (fees and up-front payments)');
   }
+  // where this round's prestige came from, for the report
+  g.last.prestige = Object.fromEntries(hs.map(h => { const now = g.houses[h].earned || {}, then = was[h].earned; return [h, Object.fromEntries(Object.keys(now).map(k => [k, now[k] - (then[k] || 0)]).filter(x => x[1]))]; }));
   for (const h of hs) ledger[h].end = { ...bal[h] };
   for (const h of hs) {
     const x = g.houses[h], T = tally[h], o = orders[h];
@@ -3400,6 +3437,173 @@ function ascendant(g) {
   return g.houses[top].prestige >= ascendTarget(g, top) ? top : null;
 }
 function ordinal(n) { return ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'][n - 1] || n + 'th'; }
+// ==== SWAY: prestige, and winning systems over by influence. engine/build.js puts this file at the end of the GAME block, before tech.js. ====
+
+// ---------- Prestige ----------
+// Every change to a house's prestige goes through score(), which also keeps count of where it came from (house.earned), so a
+// player can see what is working. Rivals don't see it until the game is over.
+const SOURCES = { systems: 'Holding systems', war: 'Battles and captures', gates: 'Failing gates', treaties: 'Treaties kept', council: 'Council decrees', people: 'Popular at home', sway: 'Systems won over', goals: 'Secret goals', end: 'Honour and mandate at the end', other: 'Everything else', lost: 'Penalties' };
+function score(g, h, n, src) {
+  const me = g.houses[h], e = me.earned || (me.earned = {}), k = n < 0 && src !== 'end' ? 'lost' : src;
+  me.prestige += n;
+  if (n) e[k] = (e[k] || 0) + n;
+}
+// What a house p earns for keeping a treaty with q to the end of its term: P.treaty for every 5 rounds, up to a limit for each
+// partner, so that two houses can't live off swapping treaties. `kept[q]` is what p has already earned that way.
+const treatyLimit = g => RULES.P.treaty * Math.ceil(g.maxRounds / RULES.TREATY_LIMIT);
+const treatyWorth = (g, p, q, rounds) => Math.max(0, Math.min(RULES.P.treaty * Math.floor(rounds / RULES.HONOUR.minRounds), treatyLimit(g) - ((g.houses[p].kept || {})[q] || 0)));
+function payTreaty(g, p, q, rounds) {
+  const n = treatyWorth(g, p, q, rounds), kept = g.houses[p].kept || (g.houses[p].kept = {});
+  kept[q] = (kept[q] || 0) + n; score(g, p, n, 'treaties');
+  return n;
+}
+// What a house's mandate earns each round, and what its honour and mandate would add if the game ended now
+const peoplePrestige = (g, h) => learnOn(g, 'home') ? RULES.PEOPLE[mlevel(g, h)] || 0 : 0;
+function endBonus(g, h) {
+  const m = g.houses[h];
+  return { honour: (m.honour - RULES.HONOUR.start) * RULES.HONOUR.endBonus, mandate: (m.mandate - RULES.MANDATE.start) * RULES.MANDATE.endBonus };
+}
+
+// ---------- Sway ----------
+// An order ({ type: 'sway', sys, inf }) spends influence to win over a system next to yours. Support builds from round to round
+// (system.sway: { of: its owner, by: { house: support } }) and the system changes hands once it reaches swayNeed. Everyone
+// sees it. The owner can answer with influence of its own (orders.resist: { system: influence }), which costs no order.
+const swayOf = (s, h) => s.sway && s.sway.of === s.owner ? s.sway.by[h] || 0 : 0;
+const swayRivals = s => s.sway && s.sway.of === s.owner ? Object.keys(s.sway.by) : [];
+// Whether a system is next to one house h holds. A lit gate counts as next door, although fleets need two moves to cross it.
+function besideRealm(g, h, sid) {
+  const mine = id => g.systems[id].owner === h;
+  return neighbours(g, sid).some(mine) || g.lanes.some(l => l.gate && l.lit && l.via != null && (l.a === sid ? mine(l.b) : l.b === sid && mine(l.a)));
+}
+// Why house h can't try to win over a system now (null if it can)
+function swayWhy(g, h, sid) {
+  const s = g.systems[sid];
+  if (!s) return 'there is no such system';
+  if (!learnOn(g, 'diplomacy')) return 'it starts in round ' + LEARN.diplomacy + ' of this learning game';
+  if (s.owner === h) return 'it is already yours';
+  if (s.capital) return 'the Concord belongs to nobody';
+  if (s.station != null) return 'a gate station has no people to win over';
+  if (s.safe) return 'homes and inner worlds stay loyal';
+  if (s.owner && !hostile(g, h, s.owner)) return 'your non-aggression with ' + hname(s.owner) + ' forbids it';
+  if (s.chose != null && g.round <= s.chose + RULES.SWAY.settle) return 'its people chose their ruler only recently (you can court them from round ' + (s.chose + RULES.SWAY.settle + 1) + ')';
+  if (g.effects.ceasefire != null && g.effects.ceasefire === s.cluster) return 'nothing in a region under ceasefire can change hands this round';
+  return besideRealm(g, h, sid) ? null : 'it is not next to a system of yours';
+}
+// The support it takes, and why, for the page: [[amount, reason], ...]
+function swayParts(g, s) {
+  const S = RULES.SWAY;
+  if (!s.owner) return [[S.open, 'nobody holds it']];
+  const lv = mlevel(g, s.owner), out = [[S.need, 'held by ' + hname(s.owner)]];
+  if (S[lv]) out.push([S[lv], hname(s.owner) + ' is ' + mandateLevel(g.houses[s.owner].mandate)[2].toLowerCase()]);
+  if (g.fleets.some(f => f.sys === s.id && f.house === s.owner && squads(f) > 0)) out.push([S.fleet, 'its owner’s fleet is there']);
+  if (isRestless(g, s)) out.push([S.conquered, 'it was conquered recently']);
+  return out;
+}
+const swayNeed = (g, s) => Math.max(RULES.SWAY.least, swayParts(g, s).reduce((a, p) => a + p[0], 0));
+// A popular house wins people over faster, and so do Nyx's agents
+const swayCharm = (g, h) => (['popular', 'acclaimed'].includes(mlevel(g, h)) ? RULES.SWAY.charm : 0) + (h === 'nyx' ? RULES.SWAY.nyx : 0);
+// A first visitor's reward, for whoever takes or wins over a system
+function takeFind(g, h, s, say) {
+  if (!s.find) return;
+  g.houses[h][s.find.res] += s.find.amt;
+  say('Your explorers at ' + s.name + ' find ' + { credits: 'the wreck of an imperial treasure ship', fuel: 'a forgotten fuel depot', influence: 'the lost archives of the old court' }[s.find.res] + ': +' + s.find.amt + ' ' + s.find.res + '.', [h], 'capture', s.id);
+  delete s.find;
+}
+function runSways(g, orders, say, bump, count) {
+  const S = RULES.SWAY, push = {}, hs = houseKeys(g);
+  for (const h of hs) {
+    const a = orders[h].actions.find(x => x.type === 'sway'), me = g.houses[h];
+    if (!a) continue;
+    const s = g.systems[a.sys], why = swayWhy(g, h, a.sys), n = Math.min(S.max, a.inf | 0, me.influence);
+    if (why || n < 1) { say('Your envoys could not court ' + (s ? s.name : 'that system') + ': ' + (why || 'there was no influence left to spend') + '.', [h], 'warn', s ? s.id : null); continue; }
+    me.influence -= n; count(h, 'swayTries');
+    (push[a.sys] || (push[a.sys] = {}))[h] = n + swayCharm(g, h);
+  }
+  for (const s of g.systems) {
+    const old = s.sway && s.sway.of === s.owner ? s.sway.by : {}, now = push[s.id] || {}, o = s.owner;
+    if (!Object.keys(old).length && !Object.keys(now).length) { delete s.sway; continue; }
+    let held = 0;
+    if (o) {
+      const n = Math.min(S.resist, ((orders[o].resist || {})[s.id] | 0), g.houses[o].influence);
+      if (n > 0) { held = n; g.houses[o].influence -= n; count(o, 'swayResisted'); }
+    }
+    const by = {}, need = swayNeed(g, s);
+    for (const h of new Set([...Object.keys(old), ...Object.keys(now)])) {
+      if (o && !hostile(g, h, o)) continue;       // peace was made
+      const n = (old[h] || 0) + (now[h] || -S.fade) - held;
+      if (n > 0) by[h] = n;
+      if (now[h]) {
+        if (o) remember(g, o, h, -0.7, hname(h) + ' courted our people at ' + s.name);
+        if (n < need) say(hname(h) + ' courts the people of ' + s.name + (o ? ', held by ' + hname(o) : '') + ': ' + Math.max(0, n) + ' of the ' + need + ' support it needs' + (held ? ', after ' + hname(o) + ' answered with ' + held + ' influence' : '') + '.', 'all', 'sway', s.id);
+      }
+    }
+    if (Object.keys(by).length) s.sway = { of: o, by }; else delete s.sway;
+    const best = Object.keys(by).sort((a, b) => by[b] - by[a]);
+    if (!best.length || by[best[0]] < need) continue;
+    if (best.length > 1 && by[best[0]] === by[best[1]]) { say('The people of ' + s.name + ' are torn between ' + hname(best[0]) + ' and ' + hname(best[1]) + '.', 'all', 'sway', s.id); continue; }
+    winOver(g, best[0], s, say, bump, count);
+  }
+}
+function winOver(g, h, s, say, bump, count) {
+  const o = s.owner, bully = !!o && outmatched(g, h, o), pay = o ? RULES.P.sway : RULES.P.capture;
+  s.owner = h; s.since = g.round; s.restless = null; s.prev = null; s.chose = g.round; delete s.sway;   // they chose this: no unrest, and no claim to take it back
+  if (!bully) score(g, h, pay, 'sway');
+  count(h, 'swayed'); takeFind(g, h, s, say);
+  if (o) {
+    count(o, 'swayLost'); bump(o, -1, s.name + ' went over to ' + hname(h)); remember(g, o, h, -2, hname(h) + ' won over ' + s.name);
+    for (const f of g.fleets) if (f.sys === s.id && f.house === o) { const to = retreatTarget(g, f, s.id); if (to >= 0) f.sys = to; }
+  }
+  say('The people of ' + s.name + (o ? ' leave ' + hname(o) + ' and' : '') + ' choose ' + hname(h) + '. No shot is fired' + (bully ? '' : ' (+' + pay + ' prestige)') + '.', 'all', 'capture', s.id);
+  if (bully) { bump(h, -1, 'preying on a much smaller house'); say('Winning systems from a house with half as many as yours, or fewer, earns no prestige and costs you 1 mandate.', [h], 'home'); }
+}
+// What a computer house or steward courts: `spare` is the influence it can put in. Keeps at a system it has started on.
+function aiSway(g, h, spare, r) {
+  const S = RULES.SWAY;
+  if (spare < 2 || !learnOn(g, 'diplomacy')) return null;
+  let best = AI.sway, pick_ = null;
+  for (const s of g.systems) {
+    if (swayWhy(g, h, s.id) || (s.owner && (treatyBetween(g, h, s.owner) || rel(g, h, s.owner).att >= 2 || outmatched(g, h, s.owner)))) continue;
+    const lack = swayNeed(g, s) - swayOf(s, h), n = Math.min(S.max, spare), turns = Math.ceil(lack / (n + swayCharm(g, h)));
+    if (turns > 4 || g.round + turns > g.maxRounds) continue;
+    if (!s.owner && g.fleets.some(f => f.house === h && squads(f) > 0 && neighbours(g, f.sys).includes(s.id))) continue;   // a fleet will do
+    const sc = s.yields.c + s.yields.f + s.yields.i + (s.owner ? 1.5 : 0) + (swayOf(s, h) > 0 ? 2 : 0) - turns * 1.2 + r();
+    if (sc > best) { best = sc; pick_ = { type: 'sway', sys: s.id, inf: Math.max(1, Math.min(n, lack - swayCharm(g, h))) }; }
+  }
+  return pick_;
+}
+// Influence a computer house or steward spends to keep the systems rivals are courting
+function aiResist(g, h, left) {
+  const out = {};
+  for (const s of systemsOf(g, h)) {
+    const near = Math.max(0, ...swayRivals(s).map(k => swayOf(s, k)));
+    if (!near || near + RULES.SWAY.max + 1 < swayNeed(g, s)) continue;
+    const n = Math.min(RULES.SWAY.resist, left);
+    if (n > 0) { out[s.id] = n; left -= n; }
+  }
+  return out;
+}
+
+// ---------- Systems in treaties ----------
+// terms.land: { from, sys }: one house hands the other a system when the treaty is sealed. It needs non-aggression, and costs
+// the house that gives it up 1 mandate.
+const landTerm = (g, from, sys) => ({ from, sys, name: g.systems[sys].name });
+const landOpen = (g, h) => systemsOf(g, h).filter(s => !s.safe && !s.capital && s.id !== g.houses[h].home);
+function landWhy(g, a, b, terms) {
+  const L = terms.land;
+  if (!L || ![a, b].includes(L.from) || !Number.isInteger(L.sys) || !g.systems[L.sys]) return 'the system to hand over is not valid';
+  if (!terms.nap) return 'handing over a system needs non-aggression too';
+  const s = g.systems[L.sys];
+  if (s.owner !== L.from) return hname(L.from) + ' does not hold ' + s.name;
+  return landOpen(g, L.from).includes(s) ? null : 'homes and inner worlds can’t be handed over';
+}
+function handOver(g, from, to, sid, log) {
+  const s = g.systems[sid];
+  s.owner = to; s.since = g.round; s.restless = null; s.prev = null; delete s.sway;
+  queueMandate(g, from, -1, 'gave up ' + s.name);
+  log(hname(from) + ' hands ' + s.name + ' to ' + hname(to) + ' by treaty.', 'all', 'capture', sid);
+}
+// What a system is worth to a computer house, in rough credits
+function landValue(g, s) { return 3 + (s.yields.c + s.yields.f * 1.5 + s.yields.i * 1.5 + 1) * Math.min(6, g.maxRounds - g.round + 1) * 0.7; }
 // ==== TECH: research, asteroid harvesting and pirates. engine/build.js puts this file at the end of the GAME block, before goals.js. ====
 
 // ---------- Research ----------
@@ -3576,6 +3780,7 @@ const OBJECTIVES = {
   border:  { fam: 'land', text: () => 'Hold both frontier systems of your own region at the end', prog: (g, h) => heldBy(g, h, s => isFrontier(g, h, s)), goal: () => 2 },
   treasury: { fam: 'purse', text: () => 'Finish with 40 credits in the treasury', prog: (g, h) => g.houses[h].credits, goal: () => 40 },
   scholar: { fam: 'tech', text: () => 'Complete 7 research projects', prog: (g, h) => stat(g, h, 'techs'), goal: () => 7 },
+  beloved: { fam: 'sway', text: () => 'Win over 3 systems by influence', prog: (g, h) => stat(g, h, 'swayed'), goal: () => 3 },
   keeper:  { fam: 'treaty', text: () => 'Keep 5 treaties to the end of their full term', prog: (g, h) => stat(g, h, 'completed'), goal: () => 5 },
 };
 const AMBITIONS = {
@@ -3603,6 +3808,8 @@ const AMBITIONS = {
   trade:    { fam: 'trade', text: () => 'Earn 25 credits from trade pacts', prog: (g, h) => stat(g, h, 'trade'), goal: () => 25 },
   tech:     { fam: 'tech', text: () => 'Complete 4 research projects', prog: (g, h) => stat(g, h, 'techs'), goal: () => 4 },
   harvest:  { fam: 'travel', text: () => 'Harvest asteroids 3 times', prog: (g, h) => stat(g, h, 'harvests'), goal: () => 3 },
+  decree:   { fam: 'council', text: () => 'See a decree you tabled pass', prog: (g, h) => stat(g, h, 'decrees'), goal: () => 1 },
+  sway:     { fam: 'sway', text: () => 'Win over a system by influence', prog: (g, h) => stat(g, h, 'swayed'), goal: () => 1 },
   votes:    { fam: 'council', text: () => 'Vote on the winning side 8 times in the council', prog: (g, h) => stat(g, h, 'votesWon'), goal: () => 8 },
 };
 function giveGoals(g, h, r) {
@@ -3626,7 +3833,7 @@ function ambitionStatus(g, h) {
 function payAmbitions(g, say, count) {
   if (!learnOn(g, 'council')) return;
   for (const h of houseKeys(g)) for (const o of g.houses[h].ambitions || []) if (!o.done && goalMet(AMBITIONS, g, h, o)) {
-    o.done = g.round; g.houses[h].prestige += RULES.P.ambition; count(h, 'ambitions');
+    o.done = g.round; score(g, h, RULES.P.ambition, 'goals'); count(h, 'ambitions');
     say(hname(h) + ' fulfils a secret ambition (+' + RULES.P.ambition + ' prestige): ' + AMBITIONS[o.k].text(o).toLowerCase() + '.', 'all', 'ambition');
   }
 }
@@ -3760,6 +3967,10 @@ const LADDERS = [
   ['breaches', 0, 'Fall short on {n} promise(s)', [[1, 'The Cheque Is in the Post'], [3, 'The Post Has Been Lost'], [6, 'There Is No Post']]],
   ['motions', 0, 'Table {n} motion(s)', [[1, 'Point of Order!'], [3, 'Point of Disorder!'], [6, 'Has Opinions, Will Travel'], [10, 'Motion Sickness'], [16, 'Filibuster Incarnate']]],
   ['motionsWon', 0, 'Have {n} motion(s) chosen as the decree', [[1, 'Somebody Listened'], [3, 'Agenda? I Hardly Know Her'], [6, 'The Council Is a Hand Puppet'], [10, 'Whose Hand? Mine']]],
+  ['decrees', 0, 'Have {n} of your own motions pass into law', [[1, 'Democracy Works When I Win'], [3, 'Basically a Legislature'], [6, 'Rule of Me']]],
+  ['swayed', 0, 'Win over {n} system(s) by influence', [[1, 'Won Hearts, Minds, and Parking Spaces'], [2, 'Influencer, Literally'], [4, 'Everyone Just Moves In With Me'], [7, 'Cult? What Cult?']]],
+  ['swayLost', 0, 'Lose {n} system(s) to a rival’s influence', [[1, 'They Said They Needed Space'], [3, 'It’s Not Them, It’s Me']]],
+  ['swayResisted', 0, 'Answer rivals courting your people {n} time(s)', [[1, 'Please Stay, We Have Snacks'], [4, 'Couples Counselling, Planetary']]],
   ['targeted', 0, 'Have {n} decree(s) passed against you', [[1, 'Teacher’s Least Favourite'], [2, 'Detention'], [4, 'Known to the Authorities'], [7, 'The Law Is Mostly About Me']]],
   ['allied', 0, 'Join {n} war(s) for an ally', [[1, 'You and Whose Army? This Army'], [2, 'Friendship Is Magic and Also Artillery'], [4, 'Emotional Support Armada']]],
   ['patron', 0, 'Spend {n} round(s) as somebody’s patron', [[1, 'My First Vassal'], [4, 'Mentor, Landlord, Same Thing'], [8, 'Collects Houses, Mint in Box']]],
@@ -4197,7 +4408,7 @@ function mountSfxControl(el) {
 const $ = id => document.getElementById(id);
 const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 fx.noShake = true;
-const SAVE_KEY = 'r4-gatekeepers-starmap-v3';
+const SAVE_KEY = 'r5-gatekeepers-starmap-v3';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // Online mode: a link with #k=SECRET&s=SERVER opens one seat of a multiplayer game (see "Online (multiplayer) mode").
 const online = (() => {
@@ -4399,13 +4610,13 @@ const LESSONS = {
   gates: { title: 'New this round: the Dimming', step: 'council', items: () => [
     'Each round one jump gate starts to fail, then two at a time, and three in the second half of the game. They flash amber on the map, marked <b>FAILING</b>.',
     `All houses together must send enough fuel, in secret, or it goes dark for good: its lane closes and the houses beside it lose heart. If ${RULES.DARK_LIMIT} gates go dark, <b>everyone loses</b>.`,
-    `A saved gate pays a prize of ${RULES.P.repair} prestige for each fuel it needed, shared by what each house gave, and a house that gives more than any other gets ${RULES.P.topRepair} more.`,
+    `A saved gate pays a prestige prize, shared by what each house gave, and a house that gives more than any other gets ${RULES.P.topRepair} more.`,
     `<b>Asteroid fields</b> beside the gates between regions can now be harvested, and <b>pirates</b> start hunting the leaders’ big ships near a gate. The map shows both.`,
     `You can also <b>sabotage</b> a gate in secret: it then needs more, and pays you if it goes dark.`,
     'That is the tension of the game: keeping the gates open helps everyone, but only one house wins, so each house hopes the others will pay.',
     'You’ll find it in a new first step, <b>Gates</b>.'] },
   diplomacy: { title: 'New this round: diplomacy and influence', step: 'diplomacy', items: () => [
-    'You can now make treaties: <b>peace</b> (your fleets won’t fight), <b>trade</b> (credits every round), shared sight, gate repair pacts, and more.',
+    'You can now make treaties: <b>peace</b> (your fleets won’t fight), <b>trade</b> (credits every round), shared sight, gate repair pacts, and more. Keeping a promise to its full term earns prestige. You can also use an order and influence to <b>win over</b> a neighbouring system.',
     'Sealing a treaty costs <b>influence</b> (from purple planets). The computer houses will start sending you envoys too.',
     '<b>Honour</b> (0 to 10) is your reputation. Keep treaties and it rises; break one and it falls hard, and everyone sees it.',
     'Why fight at all? Taking systems is the quickest road to prestige, so peace is a choice you make with each house, not a given.',
@@ -4432,12 +4643,12 @@ function lessonHtml(k, withButton) {
   const L = LESSONS[k];
   return `<div class="learn"><h3>${L.title}</h3><ul>${L.items().map(x => `<li>${x}</li>`).join('')}</ul>${withButton ? `<div class="row"><button class="btn small" data-learnok="1">Got it</button></div>` : ''}</div>`;
 }
-const blankDraft = () => ({ nap: false, defence: false, trade: false, sight: false, compact: 0, backing: 'none', tribute: 'none', tribRes: 'credits', tribAmt: 2, gift: 'none', giftRes: 'credits', giftAmt: 3, loan: 0, rounds: 5 });
+const blankDraft = () => ({ nap: false, defence: false, trade: false, sight: false, compact: 0, backing: 'none', tribute: 'none', tribRes: 'credits', tribAmt: 2, gift: 'none', giftRes: 'credits', giftAmt: 3, land: 'none', landSys: null, loan: 0, rounds: 5 });
 const DECREE_LABEL = { embargo: 'Embargo a house', censure: 'Censure a house', sanction: 'Sanction a house', bounty: 'War bounty', ceasefire: 'Ceasefire in a region', levy: 'Joint gate fund', relight: 'Relight a dark gate', aid: 'Relief for the weakest house', markets: 'Free markets', openLanes: 'Open borders', crusade: 'Crusade against a house' };
 const CLAUSE_SHORT = { nap: 'Peace', defence: 'Alliance', fealty: 'Fealty', trade: 'Trade', sight: 'Sight', compact: 'Compact', backing: 'Backing', tribute: 'Tribute', loan: 'Loan' };
 // taxes: null keeps the current policy; whisper (Nyx) and writ (Solenne) are free gambits that cost influence
 const NBSP = '\u00a0';
-const blankOrders = () => ({ actions: [], repair: 0, gates: {}, vote: { yes: null, inf: 0, cr: 0 }, diplo: [], motion: null, taxes: null, event: null, research: null, whisper: null, writ: null, proposals: [], ultimatum: null });
+const blankOrders = () => ({ actions: [], repair: 0, gates: {}, vote: { yes: null, inf: 0, cr: 0 }, diplo: [], motion: null, taxes: null, event: null, research: null, whisper: null, writ: null, proposals: [], ultimatum: null, resist: {} });
 // What each council motion does, why you might want it, and what happens if it passes
 const DECREE_HELP = {
   embargo: { what: 'The target may not use jump gates next round. Fleets can still travel lanes without gates.', why: 'Stop a house that is about to attack you or grab a system across a gate, or cut a leader off from its fleets for a round.', pass: 'Its fleets are stuck behind gates for a round, its mandate drops 1, and every other house gains a claim on it (a just war) for 3 rounds.' },
@@ -4516,6 +4727,8 @@ function proj() {
   for (const a of ui.orders.actions) if (a.type === 'govern') { if (a.kind === 'festival') c -= RULES.MANDATE.festival; else if (human() !== 'synod') i -= RULES.MANDATE.proclaim; }
   f -= Object.values(ui.orders.gates || {}).reduce((x, n) => x + Math.abs(n), 0); i -= ui.orders.vote.inf; c -= ui.orders.vote.cr;
   if (ui.orders.motion) i -= ui.orders.motion.inf;
+  for (const a of ui.orders.actions) if (a.type === 'sway') i -= a.inf;
+  i -= Object.values(ui.orders.resist || {}).reduce((x, n) => x + n, 0);
   if (ui.orders.event != null && m.event) { const x = eventCost(m.event, ui.orders.event); c -= x.c; f -= x.f; i -= x.i; }
   if (ui.orders.diplo.some(d => d.type === 'free')) c -= freedomPrice(game, human());
   if (ui.orders.research) c -= techCost(game, human(), ui.orders.research);
@@ -4985,7 +5198,7 @@ function councilHtml() {
   }).join('')}
       ${gateChosen() ? '' : '<div class="row"><button class="btn small" data-act="nofuel">Send none</button></div>'}
       ${pact ? `<span class="muted">Your repair compact sends at least ${pact} fuel automatically.</span>` : ''}`,
-      `<span class="muted"><b>Repairing:</b> a gate that holds pays a prize of ${RULES.P.repair * game.need} prestige, shared by what each house gave, plus ${RULES.P.topRepair} if you gave more than anyone else. Fuel beyond what it needs only buys a bigger share. <b>Sabotage:</b> each fuel raises what the gate needs by 1. If it goes dark you earn up to ${RULES.P.sabotage} prestige for each fuel you spent; if it holds, your fuel is lost. Everyone learns that a gate was sabotaged, but never by whom. If ${RULES.DARK_LIMIT} gates go dark, <b>everyone loses</b>, saboteurs too. You also need fuel to move fast.</span>`));
+      `<span class="muted"><b>Repairing:</b> a gate that holds pays a prize of ${Math.round(RULES.P.repair * game.need)} prestige, shared by what each house gave, plus ${RULES.P.topRepair} if you gave more than anyone else. Fuel beyond what it needs only buys a bigger share. <b>Sabotage:</b> each fuel raises what the gate needs by 1. If it goes dark you earn up to ${RULES.P.sabotage} prestige for each fuel you spent; if it holds, your fuel is lost. Everyone learns that a gate was sabotaged, but never by whom. If ${RULES.DARK_LIMIT} gates go dark, <b>everyone loses</b>, saboteurs too. You also need fuel to move fast.</span>`));
   if (d) cards.push(decHtml('Vote on the decree', bound ? `With ${HOUSES[bound].short}` : !voteChosen() ? 'Not decided' : v.yes === null ? 'Abstaining' : `Voting ${v.yes ? 'yes' : 'no'} · ${voteWeight(game, h, v)} vote${voteWeight(game, h, v) === 1 ? '' : 's'}`, voteChosen() ? '' : 'todo', `<b>${esc(decreeTitle(game))}</b>
       <span class="muted">${esc(decreeText(game))}</span>
       ${bound ? `<span class="muted">Your votes go with <b style="color:var(--fg)">${hname(bound)}</b> this round, under your council backing.</span>` : `
@@ -5144,12 +5357,12 @@ function syncPlace() {
 function fleetsHtml() {
   const h = human(), home = me().home, all = game.systems.map(s => s.id).sort((a, b) => (b === home) - (a === home) || a - b);
   const places = all.filter(id => fleetsHere(id).length || buildOrderAt(id) || (id === ui.place && canBuildAt(game, h, id))), yards = all.filter(id => canBuildAt(game, h, id) && !places.includes(id));
-  const kinds = [['fleets', 'Build, and move'], ...(on('diplomacy') ? [['gift', 'Gift']] : []), ...(on('home') ? [['govern', 'Govern']] : [])];
-  const kind = kinds.some(k => k[0] === ui.kind) ? ui.kind : 'fleets', count = { fleets: 0, gift: 0, govern: 0 };
-  for (const a of ui.orders.actions) count[a.type === 'send' ? 'gift' : a.type === 'govern' ? 'govern' : 'fleets']++;
+  const kinds = [['fleets', 'Build and move'], ...(on('diplomacy') ? [['sway', 'Win over'], ['gift', 'Gift']] : []), ...(on('home') ? [['govern', 'Govern']] : [])];
+  const kind = kinds.some(k => k[0] === ui.kind) ? ui.kind : 'fleets', count = { fleets: 0, sway: 0, gift: 0, govern: 0 };
+  for (const a of ui.orders.actions) count[a.type === 'send' ? 'gift' : ['govern', 'sway'].includes(a.type) ? a.type : 'fleets']++;
   return `${ordersHtml()}
     ${kinds.length > 1 ? `<div class="kinds" role="group" aria-label="Kind of order">${kinds.map(([k, l]) => `<button data-kind="${k}" aria-pressed="${k === kind}">${l}${count[k] ? ` (${count[k]})` : ''}</button>`).join('')}</div>` : ''}
-    ${kind === 'gift' ? giftHtml() : kind === 'govern' ? governHtml() : `
+    ${kind === 'sway' ? swayHtml() : kind === 'gift' ? giftHtml() : kind === 'govern' ? governHtml() : `
     ${game.effects.ceasefire != null ? `<p class="warnline">A council ceasefire holds in <b>${CLUSTER_NAMES[game.effects.ceasefire]}</b> this round: no battles, no system there can change hands, and Kestrel can't raid it for credits.</p>` : ''}
     ${game.pirates ? `<p class="warnline">${pirateText()}</p>` : ''}
     <div class="places">${places.map(placeHtml).join('') || '<p class="muted">You have no fleets. Pick a system below to build one.</p>'}</div>
@@ -5163,6 +5376,33 @@ function fleetsHtml() {
       <li>New ships are built before fleets move, so they go wherever their fleet goes. A fleet of only new ships moves from the next round.</li>
       <li>Toughness and firepower are out of 10. Toughness includes your house's bonuses.</li></ul></details>
     ${FLEET_TIPS}`}`;
+}
+// ---------- Winning systems over ----------
+const swayOrder = () => ui.orders.actions.find(a => a.type === 'sway');
+const courted = () => systemsOf(game, human()).filter(s => swayRivals(s).length);
+const supportText = (s, h) => `${swayOf(s, h)} of ${swayNeed(game, s)} support`;
+function swayHtml() {
+  const h = human(), S = RULES.SWAY, so = swayOrder(), charm = swayCharm(game, h);
+  const list = game.systems.filter(s => !swayWhy(game, h, s.id)).sort((a, b) => swayOf(b, h) - swayOf(a, h) || (swayNeed(game, a) - swayOf(a, h)) - (swayNeed(game, b) - swayOf(b, h)) || a.id - b.id);
+  const why = s => swayParts(game, s).map(([n, w]) => `${signed(n)} ${w}`).join(', ');
+  const row = s => { const mineNow = so && so.sys === s.id, others = swayRivals(s).filter(k => k !== h);
+    return `<div class="box"><div class="row between"><h3>${esc(s.name)}</h3><span class="who">${s.owner ? swatch(s.owner) + hname(s.owner) : 'Unclaimed'}</span></div>
+      <span class="muted">Pays ${paysText(s) || 'nothing'}. You have <b>${supportText(s, h)}</b> (${esc(why(s))}).${others.length ? ` ${listOf(others.map(k => `${hname(k)} has ${swayOf(s, k)}`))}.` : ''}${s.owner && outmatched(game, h, s.owner) ? ` <b style="color:var(--gold)">${hname(s.owner)} is much smaller than you: winning this earns no prestige and costs 1 mandate.</b>` : ''}</span>
+      ${mineNow ? `<div class="row">${stepper('sway', so.inf)}<span class="muted">influence: +${so.inf + charm} support</span><button class="btn small" data-act="unsway">Cancel</button></div>`
+        : `<div class="row"><button class="btn small" data-sway="${s.id}" ${!so && ordersLeft() <= 0 ? 'disabled' : ''}>${so ? 'Court this one instead' : 'Court its people'}</button></div>`}</div>`; };
+  return `<p class="muted">Spend 1 order and up to ${S.max} influence a round to win a system over without a fight: +${RULES.P.sway} prestige when a rival’s system joins you, or +${RULES.P.capture} for an unclaimed one. Everyone can see it. ${charm ? `You gain +${charm} support a round on top${h === 'nyx' ? ' from your whisperers' + (charm > S.nyx ? ' and your popularity' : '') : ' because your people love you'}.` : `With a mandate of 7 or more you would gain +${S.charm} support a round on top.`}</p>
+    ${list.length ? list.map(row).join('') : '<p class="muted">No system can be courted now. It must be next to one of yours (a lit gate counts as next door), and not a home, an inner world, a gate station, or held by a house you have non-aggression with.</p>'}
+    <details><summary>How winning systems over works</summary><ul class="plain">
+      <li>Support adds up from round to round. When it reaches what the system needs, the system joins you.</li>
+      <li>An unclaimed system needs ${S.open}. A held one needs ${S.need}, plus ${S.fleet} if its owner has a fleet there, and plus ${S.popular} or ${S.acclaimed} if its owner is popular or acclaimed. Unrest at home and recent conquest make it easier.</li>
+      <li>Its owner can answer with up to ${S.resist} influence a round, which takes away that much support. In a round without a visit from you, you lose ${S.fade}.</li>
+      <li>It costs the old owner 1 mandate. The system pays you at once, and the old owner gains no claim on you. Nobody can court it again for ${S.settle} rounds.</li></ul></details>`;
+}
+// Rivals courting your systems: answering costs influence but no order (shown in the At home step)
+function resistHtml() {
+  const list = courted(), R = ui.orders.resist || {}; if (!list.length) return '';
+  return decHtml('Rivals are courting your people', `${list.length} system${list.length > 1 ? 's' : ''}`, '', `${list.map(s => `<div class="row between"><span><b>${esc(s.name)}</b>: ${listOf(swayRivals(s).map(k => `${hname(k)} has ${supportText(s, k)}`))}</span><button class="btn small" data-resist="${s.id}" aria-pressed="${!!R[s.id]}">${R[s.id] ? 'Don’t answer' : `Answer (${RULES.SWAY.resist} influence)`}</button></div>`).join('')}
+    <span class="muted">Answering takes ${RULES.SWAY.resist} support away from every rival there. A fleet stationed in the system, or a higher mandate, makes it harder to win over. So does a non-aggression treaty with the rival: that ends it.</span>`);
 }
 // The other two things an order can buy: a gift to another house, and a festival or proclamation at home
 function giftHtml() {
@@ -5214,6 +5454,8 @@ function renderSel() {
       ${s.field ? `<dt>Asteroids</dt><dd>${s.field.left ? `${s.field.left} of ${RULES.HARVEST.loads} loads left, ${harvestLoad(game, h, s)} ${s.field.res} each for you: a fleet here can harvest` : 'Mined out'}</dd>` : ''}
       ${game.pirates && pirateRange(game, game.pirates.gate).includes(s.id) ? `<dt>Pirates</dt><dd style="color:var(--bad)">${pirateText()}</dd>` : ''}
       ${s.station != null ? '<dt>Toll</dt><dd>Fleets entering pay its holder a fuel toll</dd>' : ''}
+      ${swayRivals(s).length ? `<dt>Courted</dt><dd>${listOf(swayRivals(s).map(k => `${k === h ? 'You have' : hname(k) + ' has'} ${supportText(s, k)}`))}</dd>` : ''}
+      ${!swayWhy(game, h, s.id) && !game.over ? `<dt>Influence</dt><dd>${supportText(s, h)}. <button class="btn small" data-act="gotosway">Win it over…</button></dd>` : ''}
       ${ceasefireAt(s.id) ? '<dt>Ceasefire</dt><dd>No battles this round, and nobody can take or raid this system</dd>' : ''}
       ${isRestless(game, s) ? `<dt>Restless</dt><dd>Recently conquered: pays nothing until round ${s.restless + 1}</dd>` : ''}
       <dt>Next to</dt><dd>${neighbours(game, s.id).map(n => esc(sysAt(n).name)).join(', ')}</dd></dl>`;
@@ -5229,6 +5471,7 @@ function actionText(a) {
   if (a.type === 'move') { const f = game.fleets.find(x => x.id === a.fleet), mv = canMove(game, f, a.to, a.via); return `${mv.kind === 'warp' ? 'Warp' : 'Move'} ${esc(f.name)} to ${esc(sysAt(a.to).name)}${mv.via != null ? ', through ' + esc(sysAt(mv.via).name) : ''}${mv.toll ? ` (${costText(mv)})` : ''}`; }
   if (a.type === 'build') return `Build at ${esc(sysAt(a.sys).name)}: ${a.hulls.map(h => HULLS[h].name).join(', ')} (${buildCost(human(), a.hulls, a.sys, game)} cr${sysAt(a.sys).capital ? `, with the Concord's fee of ${RULES.CAPITAL_FEE}` : ''}${human() === 'meridian' ? ' after your shipyard discount' : human() === 'varkas' ? ' with your armour surcharge' : ''})${a.hulls.length ? `<br><small class="muted">${[...new Set(a.slots.map(p => p.f))].map(id => { const f = fleetById(id), mv = moveOrderFor(id), n = a.slots.filter(p => p.f === id).length; return `${n} in ${f ? esc(f.name) : 'a new fleet'}${mv ? ', leaving for ' + esc(sysAt(mv.to).name) : ''}`; }).join('; ')}</small>` : ''}`;
   if (a.type === 'harvest') { const f = game.fleets.find(x => x.id === a.fleet), mv = moveOrderFor(a.fleet), s = sysAt(mv ? mv.to : f.sys); return `${esc(f.name)} harvests asteroids at ${esc(s.name)}${s.field ? ` (+${harvestLoad(game, human(), s)} ${s.field.res})` : ''}`; }
+  if (a.type === 'sway') return `Court the people of ${esc(sysAt(a.sys).name)} with ${a.inf} influence (${supportText(sysAt(a.sys), human())} so far)`;
   if (a.type === 'send') return `Send ${a.amt} ${a.res} to ${hname(a.to)}`;
   if (a.type === 'govern') return a.kind === 'festival' ? `Hold a festival (${RULES.MANDATE.festival} credits, +1 mandate)` : human() === 'synod' ? 'Preach sermons (+1 mandate)' : `Make a proclamation (${RULES.MANDATE.proclaim} influence, +1 mandate)`;
 }
@@ -5240,6 +5483,7 @@ function orderIdeas() {
   const yards = game.systems.filter(y => !y.capital && canBuildAt(game, h, y.id) && !buildOrderAt(y.id) && cheapest <= p.c);
   const extras = [];
   if (on('home') && !ui.orders.actions.some(a => a.type === 'govern') && (p.c >= RULES.MANDATE.festival || p.i >= (h === 'synod' ? 0 : RULES.MANDATE.proclaim))) extras.push('govern at home');
+  if (on('diplomacy') && !swayOrder() && p.i > 0 && game.systems.some(s => !swayWhy(game, h, s.id))) extras.push('win over a system');
   if (on('diplomacy') && (p.c > 0 || p.f > 0 || p.i > 0)) extras.push('send a gift');
   if (mine.some(f => !harvestOrderFor(f.id) && !harvestWhy(game, h, moveOrderFor(f.id) ? moveOrderFor(f.id).to : f.sys))) extras.push('harvest asteroids');
   if (mine.some(f => squads(f) > 1)) extras.push('split a fleet (no order needed) and move the new half');
@@ -5251,14 +5495,14 @@ function ideasText(x) {
   return `<b>Nothing is left to build or move:</b> every fleet and shipyard has its orders, or can't act this round. You don't need to use ${x.left === 1 ? 'the last order' : 'the other ' + x.left + ' orders'}.${x.extras.length ? ' If you want to, you could still ' + orList(x.extras) + '.' : ''}`;
 }
 // Orders in the order they resolve, each with its place in the list they are stored in
-const RESOLVES = ['send', 'govern', 'build', 'move', 'harvest'];
+const RESOLVES = ['send', 'govern', 'build', 'move', 'sway', 'harvest'];
 const inOrder = list => list.map((a, i) => [a, i]).sort((x, y) => RESOLVES.indexOf(x[0].type) - RESOLVES.indexOf(y[0].type) || x[1] - y[1]);
 function ordersHtml() {
   const items = inOrder(ui.orders.actions).map(([a, i], n) => `<li><span class="n">${n + 1}</span><span>${actionText(a)}</span><button class="btn small" data-rm="${i}" aria-label="Remove order">✕</button></li>`);
   const x = orderIdeas();
   const max = ordersFor(game, human()), used = ui.orders.actions.length;
   return `${mlevel(game, human()) === 'revolt' ? '<p class="muted" style="color:var(--bad)">Your house is in revolt: you have only 2 orders this round.</p>' : ''}
-    <div class="slots" title="Building at a system, moving a fleet, sending a gift, and governing use one order each">${Array.from({ length: max }, (_, i) => `<i class="${i < used ? 'on' : ''}"></i>`).join('')}<span><b style="color:var(--fg)">${used} of up to ${max} orders used.</b> ${used < max ? '' : 'Remove one to change your mind.'}</span></div>
+    <div class="slots" title="Building at a system, moving a fleet, winning over a system, sending a gift, and governing use one order each">${Array.from({ length: max }, (_, i) => `<i class="${i < used ? 'on' : ''}"></i>`).join('')}<span><b style="color:var(--fg)">${used} of up to ${max} orders used.</b> ${used < max ? '' : 'Remove one to change your mind.'}</span></div>
     ${items.length ? `<ol class="orders">${items.join('')}</ol>` : ''}${x.left > 0 ? `<p class="${x.done ? 'goodnote' : 'muted'}">${ideasText(x)}</p>` : ''}`;
 }
 // What a move costs, in words: the extra step, gate tolls, a toll for passing through a rival's system, or a warp
@@ -5335,14 +5579,30 @@ function renderBoard() {
     const H_ = game.houses[k], tg = ascendTarget(game, k), pct = Math.min(100, Math.round(100 * H_.prestige / tg));
     return `<tr class="${k === h ? 'mine' : ''}"><td>${i + 1}</td><td style="text-align:left"><span class="who">${swatch(k)}${HOUSES[k].short}${k === h ? ' <span class="tag you">You</span>' : ''}${H_.missed >= 2 ? ' <span class="tag away">Steward</span>' : ''}${seatName(k) && k !== h ? ` <small class="muted">${esc(seatName(k))}</small>` : ''}</span>${titleOf(game, k) ? `<span class="epithet">${esc(titleOf(game, k))}</span>` : ''}
       <span class="bar" title="${H_.prestige} of the ${tg} prestige ${HOUSES[k].short} needs for ascendancy"><i class="${i === 0 ? 'lead' : ''}" style="width:${pct}%"></i></span></td>
-      <td><b>${H_.prestige}</b></td><td>${systemsOf(game, k).length}</td>${on('diplomacy') ? `<td title="${honourLabel(H_.honour)}">${H_.honour}</td>` : ''}${on('home') ? `<td title="${mandateLevel(H_.mandate)[2]}" style="color:${mcolor(H_.mandate)}">${H_.mandate}</td>` : ''}</tr>`;
+      <td><b>${H_.prestige}</b></td>${on('diplomacy') && !game.over ? `<td class="muted" title="If the game ended now: ${signed(endBonus(game, k).honour)} for honour, ${signed(endBonus(game, k).mandate)} for mandate">${signed(endBonus(game, k).honour + endBonus(game, k).mandate)}</td>` : ''}<td>${systemsOf(game, k).length}</td>${on('diplomacy') ? `<td title="${honourLabel(H_.honour)}">${H_.honour}</td>` : ''}${on('home') ? `<td title="${mandateLevel(H_.mandate)[2]}" style="color:${mcolor(H_.mandate)}">${H_.mandate}</td>` : ''}</tr>`;
   }).join('');
   const asc = game.over ? '' : game.round < from
     ? `<b>Ascendancy</b> from round ${from}: a house with ${pc}% more prestige than every rival wins at the end of that round. The bars show how close each house is.`
     : `<b>Ascendancy is live:</b> a house with ${pc}% more prestige than every rival wins at the end of the round. ${lead === h ? `You lead: reach <b>${ascendTarget(game, h)}</b> prestige to win now.` : `${HOUSES[lead].short} needs ${ascendTarget(game, lead)}; you need ${ascendTarget(game, h)}.`}`;
-  $('boardCard').innerHTML = `<table class="board"><thead><tr><th>#</th><th style="text-align:left">House</th><th>Prestige</th><th title="Systems held">Systems</th>${on('diplomacy') ? '<th title="Honour out of 10: reputation abroad">Honour</th>' : ''}${on('home') ? '<th title="Mandate out of 10: support at home">Mandate</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
+  $('boardCard').innerHTML = `<table class="board"><thead><tr><th>#</th><th style="text-align:left">House</th><th>Prestige</th>${on('diplomacy') && !game.over ? '<th title="What honour and mandate would add if the game ended now">At end</th>' : ''}<th title="Systems held">Systems</th>${on('diplomacy') ? '<th title="Honour out of 10: reputation abroad">Honour</th>' : ''}${on('home') ? '<th title="Mandate out of 10: support at home">Mandate</th>' : ''}</tr></thead><tbody>${rows}</tbody></table>
     ${asc ? `<p class="muted">${asc}</p>` : ''}
-    <p class="muted">Otherwise the game ends after round ${game.maxRounds} and the most prestige wins${on('council') ? ' (honour, mandate and secret objectives add to it at the end; ambitions pay as soon as they are met)' : ''}.${on('gates') ? ` If ${RULES.DARK_LIMIT} gates go dark, everyone loses.` : ''}</p>`;
+    <p class="muted">Otherwise the game ends after round ${game.maxRounds} and the most prestige wins${on('council') ? ' (honour, mandate, and secret objectives add to it at the end; ambitions pay as soon as they are met)' : ''}.${on('gates') ? ` If ${RULES.DARK_LIMIT} gates go dark, everyone loses.` : ''}</p>`;
+}
+// Where your prestige has come from, and how else to earn it
+const sourceRows = e => Object.keys(SOURCES).filter(k => e && e[k]).sort((a, b) => e[b] - e[a]);
+function prestigeHtml() {
+  const h = human(), e = me().earned || {}, b = endBonus(game, h), P = RULES.P;
+  return `<div class="objective" style="border-color:var(--line)"><h3>Prestige: ${me().prestige}</h3>
+    ${sourceRows(e).length ? `<table class="ledger"><tbody>${sourceRows(e).map(k => `<tr><td>${SOURCES[k]}</td><td class="amt">${signed(e[k])}</td></tr>`).join('')}</tbody></table>` : '<span class="muted">None yet.</span>'}
+    ${!game.over && on('diplomacy') ? `<span class="muted">If the game ended now, honour would add <b>${signed(b.honour)}</b> and mandate <b>${signed(b.mandate)}</b>.</span>` : ''}
+    <details><summary>Every way to earn prestige</summary><ul class="plain">
+      <li><b>Hold systems:</b> ${P.system} a round for each of the first ${RULES.PRESTIGE_FULL}, and ${P.system} for every 2 after that.</li>
+      <li><b>Fight:</b> ${P.win} for winning a battle, and ${P.capture} for taking a system.</li>
+      ${on('gates') ? `<li><b>Save gates:</b> a share of the prize for the fuel you give, plus ${P.topRepair} for giving the most. Or sabotage one, in secret.</li>` : ''}
+      ${on('diplomacy') ? `<li><b>Keep your word:</b> ${P.treaty} for every ${RULES.HONOUR.minRounds} rounds of a treaty with a promise in it that runs its full term, up to ${treatyLimit(game)} from each partner.</li><li><b>Win people over:</b> ${P.sway} for each rival’s system that joins you through influence, or ${P.capture} for an unclaimed one.</li>` : ''}
+      ${on('home') ? `<li><b>Be loved at home:</b> ${RULES.PEOPLE.popular} a round with a mandate of 7 or 8, and ${RULES.PEOPLE.acclaimed} with 9 or 10.</li>` : ''}
+      ${on('council') ? `<li><b>Lead the council:</b> ${P.decree} when a decree you tabled passes.</li><li><b>Secret goals:</b> ${P.objective} for your objective, and ${P.ambition} for each ambition.</li>` : ''}
+      <li><b>At the end:</b> each point of honour above 5 adds ${RULES.HONOUR.endBonus}, and each point of mandate above 5 adds ${RULES.MANDATE.endBonus}. Points below 5 cost as much.</li></ul></details></div>`;
 }
 // Your secret objective and ambitions, with how close each is
 function goalsHtml() {
@@ -5387,7 +5647,8 @@ function renderYou() {
     <p class="muted">${H_.tag}. ${PROFILE[h].style}</p>
     ${profileHtml(h)}
     ${on('diplomacy') ? `<div class="objective" style="border-color:var(--line)"><h3>Honour: ${m.honour} of 10 (${honourLabel(m.honour)})</h3><div class="meter"><i style="width:${m.honour * 10}%;background:var(--good)"></i></div>
-      <span class="muted">Your reputation with the other houses. Binding treaties of ${RULES.HONOUR.minRounds}+ rounds that run their full term: +1. Shortfalls: −1. Betrayal: −3. At the end, each point above 5 is worth +${RULES.HONOUR.endBonus} prestige (below 5 costs ${RULES.HONOUR.endBonus}). At ${RULES.HONOUR.lowFee} or less, treaties cost you 1 more influence to seal. At ${RULES.HONOUR.untrusted} or less, nobody will sign peace with you.</span></div>` : ''}
+      <span class="muted">Your reputation with the other houses. Binding treaties of ${RULES.HONOUR.minRounds}+ rounds that run their full term: +1, and ${RULES.P.treaty} prestige for every ${RULES.HONOUR.minRounds} rounds (at most ${treatyLimit(game)} from each partner in a game). Trade or shared sight alone doesn’t count. Shortfalls: −1. Betrayal: −3. At the end, each point above 5 is worth +${RULES.HONOUR.endBonus} prestige (below 5 costs ${RULES.HONOUR.endBonus}). At ${RULES.HONOUR.lowFee} or less, treaties cost you 1 more influence to seal. At ${RULES.HONOUR.untrusted} or less, nobody will sign peace with you.</span></div>` : ''}
+    ${prestigeHtml()}
     ${incomeHtml()}
     ${on('council') ? goalsHtml() : `<p class="muted">Learning game: your secret goals are revealed in round ${LEARN.council}.</p>`}`;
 }
@@ -5445,12 +5706,14 @@ function homeHtml() {
   const queued = (game.mandateQ || []).filter(q => q.h === h);
   const taxHelp = { light: `−${owned.length} credits and +1 mandate a round.`, normal: 'No effect on credits or mandate.', heavy: `+${owned.length} credits and −1 mandate a round.` };
   return `<p class="todo-line">${homeLeft().length ? `<b>${homeLeft().length} decision${homeLeft().length > 1 ? 's' : ''} left here:</b> ${listOf(homeLeft())}.` : '<b>Everything here is decided.</b> You can still change it.'} Your taxes stay as they are until you change them.</p>
+    ${resistHtml()}
     ${eventHtml()}
     ${researchHtml()}
     ${decHtml('Taxes', cap(taxes), taxes === 'normal' ? 'idle' : '', `<div class="row"><div class="seg" role="group" aria-label="Taxes">${TAXES.map(x => `<button data-tax="${x}" aria-pressed="${taxes === x}">${cap(x)}</button>`).join('')}</div><span class="muted">${taxHelp[taxes]}</span></div>
       ${taxWarning() ? `<div class="notice">${taxWarning()}</div>` : ''}`)}
     ${decHtml('Your mandate', `${m.mandate} of 10 · ${lv[2]}`, 'idle', `<div class="meter"><i style="width:${m.mandate * 10}%;background:${mcolor(m.mandate)}"></i></div>
       <span class="muted">How firmly your people back you. ${lv[3]}</span>
+      ${m.mandate < 7 ? `<span class="muted">At 7 you would earn ${RULES.PEOPLE.popular} prestige a round, and at 9, ${RULES.PEOPLE.acclaimed}.</span>` : ''}
       ${queued.length ? `<span class="muted">When the round resolves: ${queued.map(q => (q.d > 0 ? '+' : '') + q.d + ' ' + esc(q.why)).join(', ')}.</span>` : ''}
       ${gov ? `<span class="muted">You are using an order to raise it: ${actionText(gov)}.</span>` : `<span class="muted">To raise it by 1, use an order to <button class="btn small" data-act="gotogovern">Govern…</button></span>`}`)}
     ${restless.length ? `<span class="muted">Restless conquests yield nothing yet${mlevel(game, h) === 'revolt' ? ', and break away while you are in revolt' : ''}: ${restless.map(s => esc(s.name) + ' (to round ' + s.restless + ')').join(', ')}.</span>` : ''}
@@ -5461,9 +5724,10 @@ function homeHtml() {
       <li>−1 for each system taken from you, unless the taker had no claim on you: then your people rally instead. −1 more if it was your home.</li>
       <li>−1 for taking a system from a house you have no claim on (once a round).</li>
       <li>−1 when a gate beside one of your systems goes dark, and when a censure, sanction, or crusade against you passes.</li>
-      <li>−1 when you agree to pay tribute or cede a system.</li>
+      <li>−1 when you agree to pay tribute, give up a system, or lose one to a rival's influence.</li>
       <li>Light taxes +1 a round, heavy taxes −1 a round. A festival or proclamation +1.</li>
       <li>You gain a claim on a house for ${RULES.CLAIM.attack} rounds when it takes your system, fights you in your own system, raids you, or betrays you, and for ${RULES.CLAIM.decree} rounds whenever the council passes a decree against it.</li>
+      <li>A mandate of 7 or 8 earns ${RULES.PEOPLE.popular} prestige a round, and 9 or 10 earns ${RULES.PEOPLE.acclaimed}.</li>
       <li>At the end, each mandate point above 5 is worth +${RULES.MANDATE.endBonus} prestige, and each point below 5 costs ${RULES.MANDATE.endBonus}.</li>
     </ul></details>`;
 }
@@ -5483,6 +5747,7 @@ function reviewHtml() {
   if (o.ultimatum) dip.push(`Ultimatum to ${hname(o.ultimatum.to)}: cede ${esc(sysAt(o.ultimatum.sid).name)} (${RULES.GAMBIT.ultimatum} influence)`);
   const tx = o.taxes || me().taxes || 'normal';
   const home = [`${cap(tx)} taxes`];
+  for (const id of Object.keys(o.resist || {})) home.push(`Answer rivals courting <b>${esc(sysAt(+id).name)}</b> (${o.resist[id]} influence)`);
   home.push(me().project ? `Research: ${TECHS[me().project.lane][techLevel(game, h, me().project.lane)].name}, ready after round ${me().project.done}` : o.research ? `Start research on <b>${nextTech(game, h, o.research).name}</b> (${techCost(game, h, o.research)} credits)` : 'No research under way');
   if (me().event) home.push(`${esc(EVENTS[me().event.k].title)}: ${o.event == null ? 'left alone' : `<b>${esc(eventOption(me().event, o.event)[0])}</b> (${esc(eventEffect(me().event, o.event))})`}`);
   const warns = [];
@@ -5495,6 +5760,7 @@ function reviewHtml() {
   if (failing().length && !gateChosen()) warns.push(`You are sending no fuel to ${listOf(failing().map(id => esc(game.lanes[id].name)), 'or')}. A gate that gets too little goes dark for good.`);
   if (gateSum(-1) && game.darkCount >= RULES.DARK_LIMIT - 2) warns.push(`${game.darkCount} gates are already dark. If ${RULES.DARK_LIMIT} go dark, everyone loses, and you are sabotaging one.`);
   if (eventOpen()) warns.push(`You haven’t settled the matter at home: ${esc(EVENTS[me().event.k].title)}. Left alone, nothing comes of it.`);
+  for (const s of courted()) if (!(o.resist || {})[s.id]) { const k = swayRivals(s).sort((a, b) => swayOf(s, b) - swayOf(s, a))[0]; if (swayOf(s, k) + RULES.SWAY.max + swayCharm(game, k) >= swayNeed(game, s)) warns.push(`${hname(k)} could win over ${esc(s.name)} this round. You can answer in the At home step.`); }
   if (researchOpen()) warns.push('No research is under way, and you can afford to start some.');
   for (const f of game.fleets.filter(x => x.house === h && squads(x) > 0)) {
     const mv = moveOrderFor(f.id), to = mv ? mv.to : f.sys, plan = { ...f, grid: mergedGrid(f) };
@@ -5513,7 +5779,7 @@ function reviewHtml() {
       ${stepLocked('home') ? '' : sec('home', stepTitle('home'), home)}
       ${sec('fleets', `${stepTitle('fleets')} (${o.actions.length} of up to ${ordersFor(game, h)})`, fleets)}
       ${game.learn && nextUnlock() ? `<p class="muted">Learning game: ${LEARN_NAME[nextUnlock().k]} switches on in round ${nextUnlock().round}.</p>` : ''}
-      <p class="muted">After this round's spending you keep ${p.c} credits, ${p.f} fuel and ${p.i} influence, before next round's income.</p>
+      <p class="muted">After this round's spending you keep ${p.c} credits, ${p.f} fuel, and ${p.i} influence, before next round's income.</p>
     </div>`;
 }
 function renderSteps() {
@@ -5598,7 +5864,7 @@ function showAwayReport(lasts, before) {
   const h = human(), after = snapshot(), V = visibleSet(game, h), seen = id => V.has(id), you = HOUSES[h].short;
   const evs = lasts.flatMap(l => l.events).filter(e => seesEvent(e, seen));
   const care = evs.filter(e => e.kind === 'care' && Array.isArray(e.vis));
-  const land = evs.filter(e => e.kind === 'capture' && (e.text.startsWith(you + ' takes') || e.text.includes('from ' + you + '.')));
+  const land = evs.filter(e => e.kind === 'capture' && (e.text.startsWith(you + ' takes') || e.text.includes('from ' + you + '.') || (e.text.startsWith('The people of') && e.text.includes(you))));
   const pacts = evs.filter(e => ['treaty', 'betray', 'breach'].includes(e.kind) && e.text.includes(you));
   const empire = evs.filter(e => (e.kind === 'dark' || e.kind === 'gate' || (e.kind === 'council' && e.text.startsWith('Decree'))) && e.vis === 'all');
   const reps = lasts.flatMap(l => l.reports).filter(r => r.a.house === h || r.b.house === h);
@@ -5640,6 +5906,7 @@ function draftTerms() {
   if (d.backing === 'them') terms.backing = k;
   if (d.backing === 'me') terms.backing = h;
   if (d.tribute !== 'none') terms.tribute = { from: d.tribute === 'me' ? h : k, res: d.tribRes, amt: d.tribAmt };
+  if (d.land !== 'none') { const from = d.land === 'me' ? h : k, open = landOpen(game, from), s = open.find(x => x.id === +d.landSys) || open[0]; if (s) terms.land = landTerm(game, from, s.id); terms.nap = true; }
   if (d.gift !== 'none') terms.gift = { from: d.gift === 'me' ? h : k, res: d.giftRes, amt: d.giftAmt };
   if (d.loan && (h === 'meridian' || k === 'meridian')) terms.loan = { from: 'meridian', amt: d.loan };
   return terms;
@@ -5738,6 +6005,8 @@ function renderDiplo() {
       ${d.tribute !== 'none' ? `<select data-dsel="tribRes" aria-label="Tribute resource">${['credits', 'fuel'].map(r => `<option${d.tribRes === r ? ' selected' : ''}>${r}</option>`).join('')}</select>${stepper('tribAmt', d.tribAmt)}<span class="muted">a round</span>` : ''}</div>
     <div class="row"><b style="font-size:13px">Up front</b>${seg('gift', [['none', 'Nothing'], ['me', 'You pay'], ['them', 'They pay']], d.gift)}
       ${d.gift !== 'none' ? `<select data-dsel="giftRes" aria-label="Up-front resource">${['credits', 'fuel', 'influence'].map(r => `<option${d.giftRes === r ? ' selected' : ''}>${r}</option>`).join('')}</select>${stepper('giftAmt', d.giftAmt)}` : ''}</div>
+    <div class="row"><b style="font-size:13px">Hand over a system</b>${seg('land', [['none', 'No'], ['me', 'You give'], ['them', 'They give']], d.land)}
+      ${d.land !== 'none' ? (landOpen(game, d.land === 'me' ? h : k).length ? `<select data-dsel="landSys" aria-label="System to hand over">${landOpen(game, d.land === 'me' ? h : k).map(s => `<option value="${s.id}"${terms.land && terms.land.sys === s.id ? ' selected' : ''}>${esc(s.name)} (${paysText(s) || 'pays nothing'})</option>`).join('')}</select><span class="muted">Needs non-aggression. Costs the giver 1 mandate.</span>` : '<span class="muted">No system can be handed over: homes and inner worlds stay.</span>') : ''}</div>
     ${h === 'meridian' || k === 'meridian' ? `<div class="row"><b style="font-size:13px">Loan</b>${seg('loan', [[0, 'None'], ...RULES.LOANS.map(n => [n, n + ' cr'])], d.loan)}<span class="muted">${h === 'meridian' ? 'You lend' : 'Meridian lends you'}${d.loan ? ` ${d.loan} credits, repaid at ${loanPayment(d.loan, d.rounds)} a round` : ''}</span></div>` : ''}
     <div class="row"><b style="font-size:13px">Duration</b>${seg('rounds', RULES.DURATIONS.map(n => [n, n + ' rounds']), d.rounds)}</div>
     <span class="muted">${ongoingClauses(terms).length ? 'Offer: ' + esc(termsText(h, k, terms, true)) + ', for ' + terms.rounds + ' rounds. ' : ''}Seal fee: ${sealFee(game, h)} influence for you, ${sealFee(game, k)} for them. Up-front payments stay private; everything else is public.</span>
@@ -5848,6 +6117,7 @@ document.addEventListener('click', e => {
     }
     if (d.step === 'inf') { if (delta > 0 && !affordable({ i: 1 }, 'buy another vote')) return; ui.orders.vote.inf = Math.max(0, ui.orders.vote.inf + delta); decide('vote'); }
     if (d.step === 'cr') { if (delta > 0 && !affordable({ c: 2 }, 'buy another vote')) return; ui.orders.vote.cr = Math.max(0, ui.orders.vote.cr + delta * 2); decide('vote'); }
+    if (d.step === 'sway') { const so = swayOrder(); if (!so || (delta > 0 && p.i < 1)) { if (so) toast('You have no influence left to spend.'); return; } so.inf = Math.max(1, Math.min(RULES.SWAY.max, so.inf + delta)); save(); renderAll(); return; }
     if (d.step === 'gift') { const have = { credits: p.c, fuel: p.f, influence: p.i }[ui.gift.res]; if (delta > 0 && ui.gift.amt + 1 > have) { toast(`You only have ${Math.max(0, have)} ${ui.gift.res} to give after this round's other plans.`); return; } ui.gift.amt = Math.max(0, Math.min(have, ui.gift.amt + delta)); }
     if (d.step === 'motion' && ui.orders.motion) { if (delta > 0 && !affordable({ i: 1 }, 'back the motion with more influence')) return; ui.orders.motion.inf = Math.max(1, ui.orders.motion.inf + delta); }
     Sfx.play('click');
@@ -5871,6 +6141,20 @@ document.addEventListener('click', e => {
   if (d.dseg) { ui.draft[d.dseg] = d.dseg === 'rounds' || d.dseg === 'loan' ? +d.v : d.v; ui.reply = null; renderDiplo(); return; }
   if (d.tax) { ui.orders.taxes = d.tax; save(); renderAll(); return; }
   if (d.govern) { Sfx.play('place'); if (ordersLeft() > 0 && !ui.orders.actions.some(a => a.type === 'govern')) ui.orders.actions.push({ type: 'govern', kind: d.govern }); save(); renderAll(); return; }
+  if (d.act === 'gotosway') { ui.step = 'fleets'; ui.kind = 'sway'; Sfx.play('step'); renderAll(); return; }
+  if (d.sway) {
+    const was = swayOrder(), s = sysAt(+d.sway), lack = swayNeed(game, s) - swayOf(s, human()) - swayCharm(game, human()), n = Math.min(RULES.SWAY.max, Math.max(1, s.owner ? RULES.SWAY.max : lack), proj().i + (was ? was.inf : 0));
+    if (!was && ordersLeft() <= 0) { toast('No orders left. Remove one to free it.'); return; }
+    if (n < 1) { toast('You have no influence left to spend.'); return; }
+    ui.orders.actions = ui.orders.actions.filter(a => a.type !== 'sway'); ui.orders.actions.push({ type: 'sway', sys: +d.sway, inf: n });
+    Sfx.play('place'); save(); renderAll(); return;
+  }
+  if (d.act === 'unsway') { ui.orders.actions = ui.orders.actions.filter(a => a.type !== 'sway'); save(); renderAll(); return; }
+  if (d.resist) {
+    const R = ui.orders.resist || (ui.orders.resist = {}), id = +d.resist;
+    if (R[id]) delete R[id]; else { if (!affordable({ i: RULES.SWAY.resist }, 'answer them')) return; R[id] = RULES.SWAY.resist; }
+    Sfx.play('place'); save(); renderAll(); return;
+  }
   if (d.act === 'ungovern') { ui.orders.actions = ui.orders.actions.filter(a => a.type !== 'govern'); save(); renderAll(); return; }
   if (d.act === 'whisper') { ui.orders.whisper = ui.talk; save(); renderAll(); return; }
   if (d.act === 'unwhisper') { ui.orders.whisper = null; save(); renderAll(); return; }
@@ -6143,7 +6427,7 @@ function showReport(last, seen, past) {
   if (reps.length) html += battlesHtml(reps);
   if (homeEv.length || inc) html += `<div class="homebox"><h3>At home and in the treasury</h3>${homeEv.map(e => `<span>${esc(e.text)}</span>`).join('')}
     ${ledgerHtml(last) || (inc ? `<span class="muted">Income: +${inc.c} credits, +${inc.f} fuel, +${inc.i} influence.</span>` : '')}
-    ${inc ? `<span class="muted">Holding ${inc.held} system${inc.held === 1 ? '' : 's'} earned you ${inc.prestige != null ? inc.prestige : inc.held * RULES.P.system} prestige.</span>` : ''}</div>`;
+    ${last.prestige && last.prestige[h] ? `<span><b>Prestige this round:</b> ${sourceRows(last.prestige[h]).map(k => `${signed(last.prestige[h][k])} ${SOURCES[k].toLowerCase()}`).join(', ') || 'none'}.</span>` : inc ? `<span class="muted">Holding ${inc.held} system${inc.held === 1 ? '' : 's'} earned you ${inc.prestige != null ? inc.prestige : inc.held * RULES.P.system} prestige.</span>` : ''}</div>`;
   if (last.trophies) html += newTrophiesHtml(last);
   const replies = evs.filter(e => e.kind === 'reply');
   if (replies.length) html += `<div class="homebox" style="border-color:var(--gold)"><h3>Replies to your envoys</h3>${replies.map(e => `<span>${esc(e.text)}</span>`).join('')}</div>`;
